@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 
 namespace CL.ActiveEngine.Web
 {
@@ -49,8 +50,11 @@ namespace CL.ActiveEngine.Web
             {
                 app.UseExceptionHandler("/Home/Error");
             }
-
-            app.UseStaticFiles();
+            //EmbeddedFileProvider
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new EmbeddedFileProvider(Assembly.Load("CL.ActiveEngine.UI"), "CL.ActiveEngine.UI")
+            });
             app.UseCookiePolicy();
 
             app.UseMvc(routes =>
