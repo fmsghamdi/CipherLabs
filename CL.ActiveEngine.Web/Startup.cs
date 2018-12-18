@@ -51,10 +51,7 @@ namespace CL.ActiveEngine.Web
                 app.UseExceptionHandler("/Home/Error");
             }
             //EmbeddedFileProvider
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                FileProvider = new EmbeddedFileProvider(Assembly.Load("CL.ActiveEngine.UI"), "CL.ActiveEngine.UI")
-            });
+            app.UseStaticFiles();
             app.UseCookiePolicy();
 
             app.UseMvc(routes =>
