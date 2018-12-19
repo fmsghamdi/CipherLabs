@@ -11,5 +11,9 @@ namespace CL.ActiveEngine.Modules.User.Controllers
         {
             return View();
         }
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
     }
 }
