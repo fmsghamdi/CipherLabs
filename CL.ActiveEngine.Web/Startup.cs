@@ -1,15 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Threading.Tasks;
+﻿using CL.ActiveEngine.Modules.User.Controllers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using System.Reflection;
 
 namespace CL.ActiveEngine.Web
 {
@@ -32,11 +30,23 @@ namespace CL.ActiveEngine.Web
                 options.MinimumSameSitePolicy = SameSiteMode.None;
             });
 
-            //Load Assembly of Active Engine 
-            Assembly assembly = Assembly.Load("CL.ActiveEngine.UI");
+            //Load Modules of Active Engine 
+            //var assembly = typeof(UsersController).GetTypeInfo().Assembly;
+            //var part = new AssemblyPart(assembly); 
             services.AddMvc()
-                .AddApplicationPart(assembly)
-                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2)
+                 //.ConfigureApplicationPartManager(p =>
+                 //{
+                 //    p.ApplicationParts.Add(part);
+                 //    p.FeatureProviders.Add(new ViewComponentFeatureProvider());
+                 //})
+                 ;
+            //Configure emdded resourse
+            services.Configure<RazorViewEngineOptions>(options =>
+            {
+                options.FileProviders.Add(
+                          new EmbeddedFileProvider(typeof(UsersController).GetTypeInfo().Assembly));
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
