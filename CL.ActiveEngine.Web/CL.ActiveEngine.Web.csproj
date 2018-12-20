@@ -17,7 +17,7 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\Modules\CL.ActiveEngine.Modules.User\CL.ActiveEngine.Modules.User.csproj" />
+    <ProjectReference Include="..\Modules\CL.ActiveEngine.Module.Users\CL.ActiveEngine.Module.Users.csproj" />
   </ItemGroup>
 
 
