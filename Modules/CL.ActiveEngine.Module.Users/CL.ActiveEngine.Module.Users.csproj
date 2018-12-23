@@ -406,6 +406,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controllers\UsersController.cs" />
+    <Compile Include="Models\ADUser.cs" />
+    <Compile Include="Models\ADUserSetting.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
