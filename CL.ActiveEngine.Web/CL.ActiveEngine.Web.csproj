@@ -17,11 +17,6 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\CL.ActiveEngine.Modules.User\CL.ActiveEngine.Modules.User.csproj" />
-  </ItemGroup>
-
-
-  <ItemGroup>
     <Content Update="wwwroot\images\img.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
