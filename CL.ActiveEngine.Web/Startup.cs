@@ -1,16 +1,11 @@
 ﻿
-using CL.ActiveEngine.Module.Users.Controllers;
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ApplicationParts;
-using Microsoft.AspNetCore.Mvc.Razor;
-using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
-using System.Reflection;
 
 namespace CL.ActiveEngine.Web
 {
@@ -34,22 +29,22 @@ namespace CL.ActiveEngine.Web
             });
 
             //Load Modules of Active Engine 
-            var assembly = typeof(UsersController).GetTypeInfo().Assembly;
-            var part = new AssemblyPart(assembly);
+            //var assembly = typeof(UsersController).GetTypeInfo().Assembly;
+            //var part = new AssemblyPart(assembly);
             services.AddMvc()
-                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2)
-                 .ConfigureApplicationPartManager(p =>
-                 {
-                     p.ApplicationParts.Add(part);
-                     p.FeatureProviders.Add(new ViewComponentFeatureProvider());
-                 })
-                 ;
+                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+            //.ConfigureApplicationPartManager(p =>
+            //{
+            //    p.ApplicationParts.Add(part);
+            //    p.FeatureProviders.Add(new ViewComponentFeatureProvider());
+            //})
+            //;
             //Configure emdded resourse
-            services.Configure<RazorViewEngineOptions>(options =>
-            {
-                options.FileProviders.Add(
-                          new EmbeddedFileProvider(typeof(UsersController).GetTypeInfo().Assembly));
-            });
+            //services.Configure<RazorViewEngineOptions>(options =>
+            //{
+            //    options.FileProviders.Add(
+            //              new EmbeddedFileProvider(typeof(UsersController).GetTypeInfo().Assembly));
+            //});
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -69,6 +64,9 @@ namespace CL.ActiveEngine.Web
 
             app.UseMvc(routes =>
             {
+                routes.MapRoute(
+                    name: "areaRoute",
+                    template: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
                 routes.MapRoute(
                     name: "default",
                     template: "{controller=Home}/{action=Index}/{id?}");
