@@ -37,6 +37,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 var context = new PrincipalContext(ContextType.Domain);
                 var adUser = UserPrincipal.FindByIdentity(context, IdentityType.SamAccountName, userName);
                 adUser.SetPassword(user.NewPassword);
+               
                 adUser.Save();
             }
             catch (System.Exception)
@@ -47,7 +48,10 @@ namespace CL.ActiveEngine.Web.Controllers
 
             return RedirectToAction("Success");
         }
-
+        public IActionResult UserLock()
+        {
+            return View();
+        }
         public new IActionResult NotFound()
         {
             return View();

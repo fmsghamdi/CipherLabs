@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore;
+﻿using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
+using System.Net;
 
 namespace CL.ActiveEngine.Web
 {
@@ -19,6 +13,10 @@ namespace CL.ActiveEngine.Web
 
         public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
             WebHost.CreateDefaultBuilder(args)
-                .UseStartup<Startup>();
-    }
+                .UseStartup<Startup>()
+            .ConfigureKestrel((context, options) =>
+            {
+                options.Listen(IPAddress.Any, 5000);
+            });
+        }
 }
