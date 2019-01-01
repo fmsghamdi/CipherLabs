@@ -1,6 +1,11 @@
-﻿using CL.ActiveEngine.Web.Models;
+﻿using CL.ActiveEngine.Web.Factory;
+using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
+using System.DirectoryServices.ActiveDirectory;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -37,7 +42,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 var context = new PrincipalContext(ContextType.Domain);
                 var adUser = UserPrincipal.FindByIdentity(context, IdentityType.SamAccountName, userName);
                 adUser.SetPassword(user.NewPassword);
-               
+
                 adUser.Save();
             }
             catch (System.Exception)
@@ -64,6 +69,34 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             return View();
         }
+        #region Wizard
+        //1-First Page
+        public IActionResult Automate()
+        {
+            var dataSourceList = DataSourceFactory.GetDataSourceList();
+            ViewBag.DataSource = new SelectList(dataSourceList, "DataSourceID", "DataSourceName");
+            return View();
+        }
+        [HttpPost]
+        public IActionResult Mapping(int? id)
+        {
+            var tableList = GetTableFromDb(null);
+            ViewBag.TableList = new SelectList(tableList,"TableName","TableName");
+            return View();
+        }
+        public IActionResult Mapping()
+        {
+            return View();
+        }
+        
+        public IActionResult GetColumns()
+        {
+            //Load Table Columns
+            ViewBag.ColumnList = GetTableCoulumn("Students");
+            ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+            return PartialView();
+        }
+        #endregion
         #region Methods
         private ADUser SetUserInfo(string userName)
         {
@@ -80,6 +113,57 @@ namespace CL.ActiveEngine.Web.Controllers
                 LastBadPasswordAttempt = user.LastBadPasswordAttempt,
                 EmailAddress = user.EmailAddress,
             };
+        }
+        private IEnumerable<DbTable> GetTableFromDb(DbSetting setting)
+        {
+            SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true");
+            connection.Open();
+            SqlCommand command = new SqlCommand("select * from INFORMATION_SCHEMA.TABLES", connection);
+            var reader = command.ExecuteReader();
+            List<DbTable> tableList = new List<DbTable>();
+            while (reader.Read())
+            {
+                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
+            }
+            return tableList;
+        }
+
+        private static List<DbColumn> GetTableCoulumn(string tableName)
+        {
+            SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true");
+            connection.Open();
+            SqlCommand command = new SqlCommand($"select * from INFORMATION_SCHEMA.COLUMNS where Table_Name=N'{tableName}'", connection);
+            var reader = command.ExecuteReader();
+            List<DbColumn> columnList = new List<DbColumn>();
+            while (reader.Read())
+            {
+                columnList.Add(new DbColumn
+                {
+                    TableName = reader["TABLE_NAME"].ToString(),
+                    ColumnName = reader["COLUMN_NAME"].ToString()
+                });
+            }
+
+            return columnList;
+        }
+        private List<ActiveDirecotryAttribute> GetActiveDirectoryAttribute()
+        {
+            var attributeList = new List<ActiveDirecotryAttribute>();
+            var context = new DirectoryContext(DirectoryContextType.Forest);
+
+            using (var schema = ActiveDirectorySchema.GetSchema(context))
+            {
+                var schemalist = schema;
+                var userClass = schema.FindClass("user");
+                foreach (ActiveDirectorySchemaProperty property in userClass.GetAllProperties())
+                {
+                    attributeList.Add(new ActiveDirecotryAttribute
+                    {
+                        AttributeName = property.Name
+                    });
+                }
+            }
+            return attributeList;
         }
         #endregion
     }

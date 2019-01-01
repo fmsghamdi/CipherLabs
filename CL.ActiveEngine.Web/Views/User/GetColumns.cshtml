@@ -1,0 +1,32 @@
+﻿@{
+    var columnList = ViewBag.ColumnList as List<DbColumn>;
+}
+<div class="x_title">
+    <h2>Columns Information</h2>
+
+    <div class="clearfix"></div>
+</div>
+<div class="x_content">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Column Name</th>
+                <th>AD attribute to map</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var column in columnList)
+            {
+                <tr>
+                    <th scope="row">1</th>
+                    <td>@column.ColumnName</td>
+                    <td>
+                        <select asp-items="ViewBag.AttributeList"></select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
