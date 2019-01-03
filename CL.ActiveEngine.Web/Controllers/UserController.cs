@@ -88,7 +88,10 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             return View();
         }
-        
+        public IActionResult PasswordOptions()
+        {
+            return View();
+        }
         public IActionResult GetColumns()
         {
             //Load Table Columns

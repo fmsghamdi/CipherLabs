@@ -56,7 +56,7 @@
                                         </label>
                                         <div class="col-md-6 col-sm-6 col-xs-12">
                                             <select id="tableList" asp-items="ViewBag.TableList" required class="form-control col-md-7 col-xs-12">
-                                                <option selected disabled>Select Table</option>                                       
+                                                <option selected disabled>Select Table</option>
                                             </select>
                                         </div>
                                     </div>
@@ -77,12 +77,19 @@
         </div>
     </div>
 </div>
-@section Scripts{ 
+@section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
-        $("#tableList").change(function () {
+        $("#tableList").select2();
+        $("#tableList").on('change', function () {
             $.get("/user/getcolumns", function (data) {
                 $("#columns").html(data);
             });
+
+        });
+        $(document).ajaxComplete(function () {
+            $(".ad-attribute").select2();
         });
     </script>
 }
