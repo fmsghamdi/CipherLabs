@@ -1,4 +1,5 @@
-﻿using CL.ActiveEngine.Web.Factory;
+﻿using CL.ActiveEngine.Web.Data;
+using CL.ActiveEngine.Web.Factory;
 using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -6,6 +7,7 @@ using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
+using System.Threading.Tasks;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -13,6 +15,11 @@ namespace CL.ActiveEngine.Web.Controllers
 {
     public class UserController : Controller
     {
+        private readonly ActiveContext _context;
+        public UserController(ActiveContext context)
+        {
+            _context = context;
+        }
         // GET: /<controller>/
         public IActionResult Index()
         {
@@ -81,7 +88,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public IActionResult Mapping(int? id)
         {
             var tableList = GetTableFromDb(null);
-            ViewBag.TableList = new SelectList(tableList,"TableName","TableName");
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
             return View();
         }
         public IActionResult Mapping()
@@ -101,15 +108,22 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         #endregion
         #region  WizardAjax
-/// <summary>
-/// 1 - Get data source
-/// </summary>
-/// <returns></returns>
+        /// <summary>
+        /// 1 - Get data source
+        /// </summary>
+        /// <returns></returns>
         public IActionResult GetDataSource()
         {
             var dataSourceList = DataSourceFactory.GetDataSourceList();
             ViewBag.DataSource = new SelectList(dataSourceList, "DataSourceID", "DataSourceName");
             return PartialView("_DataSource");
+        }
+        [HttpPost]
+        public async Task<IActionResult> SaveDataSource(SyncDriver driver)
+        {
+            _context.SyncDrivers.Add(driver);
+            await _context.SaveChangesAsync();
+            return View();
         }
         #endregion
         #region Methods

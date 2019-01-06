@@ -29,7 +29,7 @@ namespace CL.ActiveEngine.Web.Migrations
 
                     b.Property<int>("DbType");
 
-                    b.Property<bool?>("IntegratedSecurity");
+                    b.Property<short?>("IntegratedSecurity");
 
                     b.Property<string>("Password");
 

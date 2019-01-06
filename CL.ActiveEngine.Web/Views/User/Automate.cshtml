@@ -16,7 +16,6 @@
 
                         <div class="clearfix"></div>
                     </div>
-                    <form class="form-horizontal form-label-left" method="post" asp-action="mapping" asp-controller="user">
                         <div class="x_content">
                             <!--Start Content-->
                             <div id="empty">
@@ -30,8 +29,6 @@
                             </div>
                             <!-- End Content -->
                         </div>
-
-                    </form>
                 </div>
             </div>
         </div>
@@ -52,12 +49,20 @@
                 var sourceType = $(this).val();
                 if (sourceType == 1)
                     $("#sqlBox").removeClass('hide');
-                else {
-                    alert("Hi");
+                else {                 
                     $("#sqlBox").addClass('hide');
                 }
             });
             //Save DataSource
+            $("#dsStep").click(function () {
+                var formData = $("#dsForm").serialize();
+                $.ajax({
+                    url: "/user/savedatasource",
+                    type: "POST",                  
+                    data:formData,
+                    contentType: "application/x-www-form-urlencoded; charset=UTF-8"                  
+                });
+            });
         });
         $("#startWizard").click(function () {
             //Hide message

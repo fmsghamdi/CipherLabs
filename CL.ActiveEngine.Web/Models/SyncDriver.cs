@@ -15,7 +15,7 @@ namespace CL.ActiveEngine.Web.Models
         public string SyncDescription { get; set; }
         public string ServerName { get; set; }
         public string DatabaseName { get; set; }
-        public bool? IntegratedSecurity { get; set; }
+        public short? IntegratedSecurity { get; set; }
         public string UserName { get; set; }
         [DataType(DataType.Password)]
         public string Password { get; set; }
