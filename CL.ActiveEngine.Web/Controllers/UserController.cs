@@ -100,6 +100,18 @@ namespace CL.ActiveEngine.Web.Controllers
             return PartialView();
         }
         #endregion
+        #region  WizardAjax
+/// <summary>
+/// 1 - Get data source
+/// </summary>
+/// <returns></returns>
+        public IActionResult GetDataSource()
+        {
+            var dataSourceList = DataSourceFactory.GetDataSourceList();
+            ViewBag.DataSource = new SelectList(dataSourceList, "DataSourceID", "DataSourceName");
+            return PartialView("_DataSource");
+        }
+        #endregion
         #region Methods
         private ADUser SetUserInfo(string userName)
         {
