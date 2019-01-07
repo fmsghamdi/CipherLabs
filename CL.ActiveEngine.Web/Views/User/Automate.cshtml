@@ -1,4 +1,5 @@
-﻿<div class="right_col" role="main">
+﻿@model IEnumerable<SyncDriver>
+<div class="right_col" role="main">
     <div class="">
         <div class="page-title">
             <div class="title_left">
@@ -16,19 +17,51 @@
 
                         <div class="clearfix"></div>
                     </div>
-                        <div class="x_content">
-                            <!--Start Content-->
-                            <div id="empty">
-                                <input id="startWizard" type="button" class="btn btn-dark" value="Start Automation" />
+                    <div class="x_content">
+                        <!--Start Content-->
+                        <div id="empty">
+                            <input id="startWizard" type="button" class="btn btn-dark" value="Start Automation" />
+                            @if (Model.Count() > 0)
+                            {
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Sync Name</th>
+                                            <th scope="col">Server Name</th>
+                                            <th scope="col">Database</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var sync in Model)
+                                        {
+                                            <tr>
+                                                <td>@sync.SyncName</td>
+                                                <td>@(sync.ServerName == "." ? "localhost" : sync.ServerName)</td>
+                                                <td>@sync.DatabaseName</td>
+                                                <td>Not Configured</td>
+                                                <td>
+                                                    <a href="#" class="configure" data-sync-id="@sync.SyncDriverID">Configure</a>
+                                                </td>
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
                                 <div class="alert alert-info" role="alert">
                                     it's lonely here, start your first automation by click on <strong>Start Automation</strong>
                                 </div>
-                            </div>
-                            <div id="wizard">
-
-                            </div>
-                            <!-- End Content -->
+                            }
                         </div>
+                        <div id="wizard">
+
+                        </div>
+                        <!-- End Content -->
+                    </div>
                 </div>
             </div>
         </div>
@@ -49,7 +82,7 @@
                 var sourceType = $(this).val();
                 if (sourceType == 1)
                     $("#sqlBox").removeClass('hide');
-                else {                 
+                else {
                     $("#sqlBox").addClass('hide');
                 }
             });
@@ -58,9 +91,9 @@
                 var formData = $("#dsForm").serialize();
                 $.ajax({
                     url: "/user/savedatasource",
-                    type: "POST",                  
-                    data:formData,
-                    contentType: "application/x-www-form-urlencoded; charset=UTF-8"                  
+                    type: "POST",
+                    data: formData,
+                    contentType: "application/x-www-form-urlencoded; charset=UTF-8"
                 });
             });
         });
@@ -88,6 +121,15 @@
                 alert("Hi");
                 $("#sqlBox").addClass('hide');
             }
+        });
+        //Read the configuration
+        $(".configure").click(function () {
+            var syncID = $(this).data("sync-id");
+            //Resuming Automation Wizard
+            $.get("/user/resume/" + syncID, function (data) {
+                $("#empty").hide();
+                $("#wizard").html(data);
+            });
         });
     </script>
 }

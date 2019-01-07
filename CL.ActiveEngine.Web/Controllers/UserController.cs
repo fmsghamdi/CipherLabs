@@ -3,10 +3,12 @@ using CL.ActiveEngine.Web.Factory;
 using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
+using System.Linq;
 using System.Threading.Tasks;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -78,11 +80,21 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         #region Wizard
         //1-First Page
-        public IActionResult Automate()
+        public async Task<IActionResult> Automate()
         {
-            var dataSourceList = DataSourceFactory.GetDataSourceList();
-            ViewBag.DataSource = new SelectList(dataSourceList, "DataSourceID", "DataSourceName");
-            return View();
+            //Load All automation settings
+            var syncList =await _context.SyncDrivers.ToListAsync();
+            return View(syncList);
+        }
+        //X-Resume The automation Wizard
+        public async Task<IActionResult> Resume(int id)
+        {
+            //Load the mapping view
+            var syncData = await _context.SyncDrivers.FindAsync(id);
+            var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
+            var tableList = GetTableFromDb(dbSetting);
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            return PartialView("_MappingData");
         }
         [HttpPost]
         public IActionResult Mapping(int? id)
@@ -145,7 +157,8 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         private IEnumerable<DbTable> GetTableFromDb(DbSetting setting)
         {
-            SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true");
+            var connectionString = $"Server={setting.ServerName};Database={setting.DataBaseName};Trusted_Connection=True;MultipleActiveResultSets=true";
+            SqlConnection connection = new SqlConnection(connectionString);
             connection.Open();
             SqlCommand command = new SqlCommand("select * from INFORMATION_SCHEMA.TABLES", connection);
             var reader = command.ExecuteReader();
