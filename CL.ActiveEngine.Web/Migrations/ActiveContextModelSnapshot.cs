@@ -19,6 +19,25 @@ namespace CL.ActiveEngine.Web.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+            modelBuilder.Entity("CL.ActiveEngine.Web.Models.ColumnAttributeMapping", b =>
+                {
+                    b.Property<int>("MappingID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AttributeName");
+
+                    b.Property<string>("ColumnName");
+
+                    b.Property<int>("SyncDriverID");
+
+                    b.HasKey("MappingID");
+
+                    b.HasIndex("SyncDriverID");
+
+                    b.ToTable("ColumnAttributeMapping");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Web.Models.SyncDriver", b =>
                 {
                     b.Property<int>("SyncDriverID")
@@ -44,6 +63,14 @@ namespace CL.ActiveEngine.Web.Migrations
                     b.HasKey("SyncDriverID");
 
                     b.ToTable("SyncDriver");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Web.Models.ColumnAttributeMapping", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Web.Models.SyncDriver", "SyncDriver")
+                        .WithMany()
+                        .HasForeignKey("SyncDriverID")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618
         }

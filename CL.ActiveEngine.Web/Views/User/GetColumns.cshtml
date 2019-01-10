@@ -1,5 +1,6 @@
 ﻿@{
     var columnList = ViewBag.ColumnList as List<DbColumn>;
+    int rowIndex = 1;
 }
 <div class="x_title">
     <h2>Columns Information</h2>
@@ -19,12 +20,15 @@
             @foreach (var column in columnList)
             {
                 <tr>
-                    <th scope="row">1</th>
-                    <td>@column.ColumnName</td>
+                    <th scope="row">@rowIndex</th>
                     <td>
-                        <select asp-items="ViewBag.AttributeList" class="ad-attribute"></select>
+                        <input type="checkbox" data-name="@column.ColumnName" data-column="@rowIndex" class="column-check" /> @column.ColumnName
+                    </td>
+                    <td>
+                        <select disabled data-ad="@rowIndex" asp-items="ViewBag.AttributeList" class="ad-attribute"></select>
                     </td>
                 </tr>
+                rowIndex = rowIndex + 1;
             }
         </tbody>
     </table>

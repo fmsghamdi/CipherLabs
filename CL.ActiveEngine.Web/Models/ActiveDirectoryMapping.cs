@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace CL.ActiveEngine.Web.Models
+{
+    public class ActiveDirectoryMapping
+    {
+        public int id { get; set; }
+        public string name { get; set; }
+        public string ad { get; set; }
+    }
+}

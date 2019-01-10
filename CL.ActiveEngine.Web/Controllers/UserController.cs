@@ -4,11 +4,11 @@ using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
-using System.Linq;
 using System.Threading.Tasks;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -83,7 +83,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Automate()
         {
             //Load All automation settings
-            var syncList =await _context.SyncDrivers.ToListAsync();
+            var syncList = await _context.SyncDrivers.ToListAsync();
             return View(syncList);
         }
         //X-Resume The automation Wizard
@@ -94,7 +94,37 @@ namespace CL.ActiveEngine.Web.Controllers
             var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
             var tableList = GetTableFromDb(dbSetting);
             ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            return PartialView("_MappingData");
+            //Load All datetimes settings
+            //var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
+            var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
+            SqlConnection connection = new SqlConnection(connectionString);
+            connection.Open();
+            SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
+            var reader = command.ExecuteReader();
+            List<DbDateTime> dateTimeList = new List<DbDateTime>();
+            while (reader.Read())
+            {               
+                dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+            }
+            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+            return PartialView("_SyncSettings");
+        }
+        //3-Save Mapping between Table columns and AD attribute
+        [HttpPost]
+        public IActionResult SaveMapping([FromBody] List<ActiveDirectoryMapping> mappingList)
+        {
+            foreach (var mapping in mappingList)
+            {
+                var columnMapp = new ColumnAttributeMapping
+                {
+                    ColumnName = mapping.name,
+                    AttributeName = mapping.ad,
+                    SyncDriverID = 1
+                };
+                _context.ColumnAttributeMappings.Add(columnMapp);
+            }
+            _context.SaveChangesAsync();
+            return View();
         }
         [HttpPost]
         public IActionResult Mapping(int? id)

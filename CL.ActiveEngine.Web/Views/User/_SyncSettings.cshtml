@@ -1,0 +1,76 @@
+﻿@{
+    var data = ViewBag.DateTimeList;
+
+}
+<div class="x_content">
+
+    <!--  Wizard -->
+    <div id="syncWizard" class="form_wizard wizard_horizontal">
+        <ul class="wizard_steps">
+            <li>
+                <a>
+                    <span class="step_no">1</span>
+                    <span class="step_descr">
+                        Step 1<br />
+                        <small>Select Data Source</small>
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a>
+                    <span class="step_no">2</span>
+                    <span class="step_descr">
+                        Step 2<br />
+                        <small>Matching Columns</small>
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a>
+                    <span class="step_no">3</span>
+                    <span class="step_descr">
+                        Step 3<br />
+                        <small>Confirmtion</small>
+                    </span>
+                </a>
+            </li>
+        </ul>
+        <form class="form-horizontal form-label-left">
+            <div id="step-1">
+                <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        Identifier Column <span class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                        <select asp-items="data" class="form-control col-md-7 col-xs-12"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        Scheduling <span class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                        <select class="form-control col-md-7 col-xs-12">
+                            <option value="1">Daily</option>
+                            <option value="2">Weekly</option>
+                            <option value="3">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        Run At <span class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                        <select class="form-control col-md-7 col-xs-12">
+                            <option value="1">Daily</option>
+                            <option value="2">Weekly</option>
+                            <option value="3">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>

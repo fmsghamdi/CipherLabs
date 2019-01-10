@@ -1,0 +1,31 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace CL.ActiveEngine.Web.Models
+{
+    /// <summary>
+    /// Table That contain the Columns and it's matched attribute from Active Directory
+    /// </summary>
+    public class ColumnAttributeMapping
+    {
+        /// <summary>
+        /// Auto ID
+        /// </summary>
+        [Key]
+        public int MappingID { get; set; }
+        /// <summary>
+        /// Table Column Name
+        /// </summary>
+        public string ColumnName { get; set; }
+        /// <summary>
+        /// AD attribute name
+        /// </summary>
+        public string AttributeName { get; set; }
+
+        #region ForeignKey
+        [ForeignKey("SyncDriver")]
+        public int SyncDriverID { get; set; }
+        public SyncDriver SyncDriver { get; set; }
+        #endregion
+    }
+}

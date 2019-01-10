@@ -12,11 +12,6 @@
 
             <div class="col-md-12 col-sm-12 col-xs-12">
                 <div class="x_panel">
-                    <div class="x_title">
-                        <h2>Wizard Steps</h2>
-
-                        <div class="clearfix"></div>
-                    </div>
                     <div class="x_content">
                         <!--Start Content-->
                         <div id="empty">
@@ -68,8 +63,11 @@
     </div>
 </div>
 @section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $(document).ajaxComplete(function () {
+            var columnList = [];
             $("#IntegratedSecurity").click(function () {
                 var isCheckd = $(this).is(':checked');
                 if (isCheckd) {
@@ -96,6 +94,59 @@
                     contentType: "application/x-www-form-urlencoded; charset=UTF-8"
                 });
             });
+            //Show Tables Columns
+            $("#tableList").change(function () {
+                //Fetch coloumns
+                $.get("/user/getcolumns", function (data) {
+                    $("#columns").html(data);
+                });
+            });
+            //Add select2 to each AD attribute for easy search
+            $(".ad-attribute").select2();
+            $(".column-check").click(function () {
+                var columnID = $(this).data("column");
+                var columnName = $(this).data("name");
+                var attrID = "[data-ad=" + columnID + "]";
+                var ad = $(attrID);              
+                if ($(this).prop('checked') == true) {
+                    ad.prop("disabled", false);
+                    columnList.push({
+                        id: columnID,
+                        name: columnName,
+                        ad: ad.val()
+                    });
+              
+                }
+                else {
+                    ad.prop("disabled", true);
+                  //retrive object from array
+                    objIndex = columnList.findIndex(obj => obj.id == columnID);
+                    //reomve based on element
+                    columnList.splice(objIndex, 1);
+                }
+
+            });
+            $(".ad-attribute").change(function () {
+                var adValue = $(this).val();
+                //Get row id
+                var rowID = $(this).data("ad");
+                //get object index
+                objIndex = columnList.findIndex((obj => obj.id == rowID));
+                //update object value
+                columnList[objIndex].ad = adValue;                
+            });
+            //Save Changes of Step 3 Matching columns
+            $("#saveMapping").off('click').on('click', function () {
+                //alert("x");
+                var jsonData = JSON.stringify(columnList);
+                console.log(jsonData);
+                $.ajax({
+                    url: "/user/savemapping",
+                    type: "POST",
+                    data: jsonData,
+                    contentType: "application/json; charset=UTF-8"
+                });
+            });
         });
         $("#startWizard").click(function () {
             //Hide message
@@ -118,7 +169,7 @@
             if (sourceType == 1)
                 $("#sqlBox").removeClass('hide');
             else {
-                alert("Hi");
+               
                 $("#sqlBox").addClass('hide');
             }
         });
