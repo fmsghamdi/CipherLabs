@@ -4,9 +4,9 @@ using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Threading.Tasks;
@@ -103,10 +103,15 @@ namespace CL.ActiveEngine.Web.Controllers
             var reader = command.ExecuteReader();
             List<DbDateTime> dateTimeList = new List<DbDateTime>();
             while (reader.Read())
-            {               
+            {
                 dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
             }
             ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+            //Get Password Patterns
+            ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
+            //Get Active Directory OU List
+           var ouList= GetActiveDirectoryOu();
+            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
             return PartialView("_SyncSettings");
         }
         //3-Save Mapping between Table columns and AD attribute
@@ -218,6 +223,22 @@ namespace CL.ActiveEngine.Web.Controllers
 
             return columnList;
         }
+        private static List<DbPasswordColumn> GetPasswordPattern(string tableName)
+        {
+            SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true");
+            connection.Open();
+            SqlCommand command = new SqlCommand($"select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME=N'{tableName}' and( DATA_TYPE='float' or DATA_TYPE='int')", connection);
+            var reader = command.ExecuteReader();
+            List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
+            while (reader.Read())
+            {
+                columnList.Add(new DbPasswordColumn
+                {
+                    ColumnName = reader["COLUMN_NAME"].ToString()
+                });
+            }
+            return columnList;
+        }
         private List<ActiveDirecotryAttribute> GetActiveDirectoryAttribute()
         {
             var attributeList = new List<ActiveDirecotryAttribute>();
@@ -236,6 +257,28 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
             return attributeList;
+        }
+        //Retrive all AD OU
+        public List<ADOrganizationUnit> GetActiveDirectoryOu()
+        {
+
+
+
+            DirectoryEntry rootDSE = new DirectoryEntry("LDAP://RootDSE");
+
+            string defaultContext = rootDSE.Properties["defaultNamingContext"][0].ToString();
+            List<ADOrganizationUnit> orgUnits = new List<ADOrganizationUnit>();
+
+            DirectoryEntry startingPoint = new DirectoryEntry($"LDAP://{defaultContext}");
+
+            DirectorySearcher searcher = new DirectorySearcher(startingPoint);
+            searcher.Filter = "(objectCategory=organizationalUnit)";
+
+            foreach (SearchResult res in searcher.FindAll())
+            {
+                orgUnits.Add(new ADOrganizationUnit { OUName = res.Path });
+            }
+            return orgUnits;
         }
         #endregion
     }

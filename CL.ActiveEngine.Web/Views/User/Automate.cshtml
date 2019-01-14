@@ -136,8 +136,7 @@
                 columnList[objIndex].ad = adValue;                
             });
             //Save Changes of Step 3 Matching columns
-            $("#saveMapping").off('click').on('click', function () {
-                //alert("x");
+            $("#saveMapping").off('click').on('click', function () {            
                 var jsonData = JSON.stringify(columnList);
                 console.log(jsonData);
                 $.ajax({
@@ -146,6 +145,18 @@
                     data: jsonData,
                     contentType: "application/json; charset=UTF-8"
                 });
+            });
+            //Change Password type for sechdule
+            $("#passwordType").change(function () {
+                var passType = $(this).val();
+                if (passType == 1) {
+                    $("#fixed").removeClass('hide');
+                    $("#pattern").addClass('hide');
+                }
+                else {
+                    $("#pattern").removeClass('hide');
+                    $("#fixed").addClass('hide');
+                }
             });
         });
         $("#startWizard").click(function () {
