@@ -70,7 +70,7 @@
             var columnList = [];
             $("#IntegratedSecurity").click(function () {
                 var isCheckd = $(this).is(':checked');
-                if (isCheckd) {
+                if (!isCheckd) {
                     $("#credInfo").removeClass('hide');
                 }
                 else
@@ -85,7 +85,7 @@
                 }
             });
             //Save DataSource
-            $("#dsStep").click(function () {
+            $("#dsStep").off('click').on('click',function () {
                 var formData = $("#dsForm").serialize();
                 $.ajax({
                     url: "/user/savedatasource",
