@@ -60,7 +60,7 @@
                     <div class="col-md-6 col-sm-6 col-xs-12">
                         <select asp-items="ViewBag.OUList" class="form-control col-md-7 col-xs-12">
                             <option selected disabled>Select OU</option>
-                          
+
                         </select>
                     </div>
                 </div>
@@ -109,6 +109,9 @@
                         <label> Example : 123456678</label>
                     </div>
                 </div>
+            </div>
+            <div class="text-right">
+                <input type="button" data-sync-id="@ViewBag.SyncID" id="saveSetting" class="btn btn-primary" value="Next" />
             </div>
         </form>
     </div>

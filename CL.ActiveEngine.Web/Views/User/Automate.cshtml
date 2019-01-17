@@ -85,14 +85,17 @@
                 }
             });
             //Save DataSource
-            $("#dsStep").off('click').on('click',function () {
+            $("#dsStep").off('click').on('click', function () {
                 var formData = $("#dsForm").serialize();
                 $.ajax({
                     url: "/user/savedatasource",
                     type: "POST",
                     data: formData,
                     contentType: "application/x-www-form-urlencoded; charset=UTF-8"
-                });
+                }).done(function (data) {
+                    $("#wizard").html(data);
+                })
+                    ;
             });
             //Show Tables Columns
             $("#tableList").change(function () {
@@ -107,7 +110,7 @@
                 var columnID = $(this).data("column");
                 var columnName = $(this).data("name");
                 var attrID = "[data-ad=" + columnID + "]";
-                var ad = $(attrID);              
+                var ad = $(attrID);
                 if ($(this).prop('checked') == true) {
                     ad.prop("disabled", false);
                     columnList.push({
@@ -115,11 +118,11 @@
                         name: columnName,
                         ad: ad.val()
                     });
-              
+
                 }
                 else {
                     ad.prop("disabled", true);
-                  //retrive object from array
+                    //retrive object from array
                     objIndex = columnList.findIndex(obj => obj.id == columnID);
                     //reomve based on element
                     columnList.splice(objIndex, 1);
@@ -133,17 +136,20 @@
                 //get object index
                 objIndex = columnList.findIndex((obj => obj.id == rowID));
                 //update object value
-                columnList[objIndex].ad = adValue;                
+                columnList[objIndex].ad = adValue;
             });
             //Save Changes of Step 3 Matching columns
-            $("#saveMapping").off('click').on('click', function () {            
+            $("#saveMapping").off('click').on('click', function () {
                 var jsonData = JSON.stringify(columnList);
+                var syncID = $(this).data('sync-id');
                 console.log(jsonData);
                 $.ajax({
-                    url: "/user/savemapping",
+                    url: "/user/savemapping/" + syncID,
                     type: "POST",
                     data: jsonData,
                     contentType: "application/json; charset=UTF-8"
+                }).done(function (data) {
+                    $("#wizard").html(data);
                 });
             });
             //Change Password type for sechdule
@@ -180,7 +186,7 @@
             if (sourceType == 1)
                 $("#sqlBox").removeClass('hide');
             else {
-               
+
                 $("#sqlBox").addClass('hide');
             }
         });

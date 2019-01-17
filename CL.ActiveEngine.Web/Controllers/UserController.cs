@@ -116,7 +116,7 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         //3-Save Mapping between Table columns and AD attribute
         [HttpPost]
-        public IActionResult SaveMapping([FromBody] List<ActiveDirectoryMapping> mappingList)
+        public IActionResult SaveMapping(int id,[FromBody] List<ActiveDirectoryMapping> mappingList)
         {
             foreach (var mapping in mappingList)
             {
@@ -124,12 +124,31 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     ColumnName = mapping.name,
                     AttributeName = mapping.ad,
-                    SyncDriverID = 1
+                    SyncDriverID = id
                 };
                 _context.ColumnAttributeMappings.Add(columnMapp);
             }
             _context.SaveChangesAsync();
-            return View();
+            //Set the view bag for synsettings
+            //Set Bag Option
+            var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
+            SqlConnection connection = new SqlConnection(connectionString);
+            connection.Open();
+            SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
+            var reader = command.ExecuteReader();
+            List<DbDateTime> dateTimeList = new List<DbDateTime>();
+            while (reader.Read())
+            {
+                dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+            }
+            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+            //Get Password Patterns
+            ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
+            //Get Active Directory OU List
+            var ouList = GetActiveDirectoryOu();
+            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
+            ViewBag.SyncID = id;
+            return PartialView("_SyncSettings");
         }
         [HttpPost]
         public IActionResult Mapping(int? id)
@@ -170,7 +189,15 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
-            return View();
+            //Return the get coloumn
+            var dbSetting = new DbSetting { ServerName = driver.ServerName, DataBaseName = driver.DatabaseName };
+            var tableList = GetTableFromDb(dbSetting);
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            //Set SyncID for save
+            ViewBag.SyncID = driver.SyncDriverID;
+
+           
+            return PartialView("_MappingData");
         }
         #endregion
         #region Methods
