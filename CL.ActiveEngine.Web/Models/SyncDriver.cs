@@ -19,5 +19,18 @@ namespace CL.ActiveEngine.Web.Models
         public string UserName { get; set; }
         [DataType(DataType.Password)]
         public string Password { get; set; }
+        #region OptionalDate
+     
+        public DateTime? LastRun { get; set; }
+        public string PKName { get; set; }      
+        public string OrderByName { get; set; }     
+        public SchedulingOption Scheduling { get; set; }      
+        public string OUName { get; set; }      
+        public string RunAt { get; set; }      
+        public PaswordTypeOption PasswordType { get; set; }       
+        public string PasswordFixedValue { get; set; }      
+        public string PasswordSuffix { get; set; }      
+        public string PasswordSuffixValue { get; set; }
+        #endregion
     }
 }

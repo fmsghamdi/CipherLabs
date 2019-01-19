@@ -50,7 +50,27 @@ namespace CL.ActiveEngine.Web.Migrations
 
                     b.Property<short?>("IntegratedSecurity");
 
+                    b.Property<DateTime?>("LastRun");
+
+                    b.Property<string>("OUName");
+
+                    b.Property<string>("OrderByName");
+
+                    b.Property<string>("PKName");
+
                     b.Property<string>("Password");
+
+                    b.Property<string>("PasswordFixedValue");
+
+                    b.Property<string>("PasswordSuffix");
+
+                    b.Property<string>("PasswordSuffixValue");
+
+                    b.Property<int>("PasswordType");
+
+                    b.Property<string>("RunAt");
+
+                    b.Property<int>("Scheduling");
 
                     b.Property<string>("ServerName");
 
