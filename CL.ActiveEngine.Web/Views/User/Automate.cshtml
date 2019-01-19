@@ -65,6 +65,9 @@
 @section Scripts{
     <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
     <script src="~/vendors/select2/dist/js/select2.js"></script>
+    <script src="~/build/js/jquery.validate.js"></script>
+    <script src="~/build/js/jquery.validate.unobtrusive.js"></script>
+
     <script>
         $(document).ajaxComplete(function () {
             var columnList = [];
@@ -164,7 +167,22 @@
                     $("#fixed").addClass('hide');
                 }
             });
+            //Save DataSource
+            //$("#saveSetting").off('click').on('click', function (event) {
+            //    var isFormValid = $("#settingForm").valid();
+               
+            //    var formData = $("#settingForm").serialize();
+            //    var id = $(this).data('sync-id');
+            //    $.ajax({
+            //        url: "/user/savesetting/" + id,
+            //        type: "POST",
+            //        data: formData,
+            //        contentType: "application/x-www-form-urlencoded; charset=UTF-8"
+            //    })
+            //});
+            $.validator.unobtrusive.parse("#settingForm");
         });
+        //End Ajaxcomplete
         $("#startWizard").click(function () {
             //Hide message
             $("#empty").hide();

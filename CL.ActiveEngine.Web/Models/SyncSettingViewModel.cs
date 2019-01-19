@@ -1,0 +1,26 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace CL.ActiveEngine.Web.Models
+{
+    public class SyncSettingViewModel
+    {
+        [Required(ErrorMessage ="Select the Primary Key column")]
+        public string PKName { get; set; }
+        [Required(ErrorMessage ="Select Order by Column")]
+        public string OrderByName { get; set; }
+        [Required(ErrorMessage ="Select Scheduling time")]
+        public SchedulingOption Scheduling { get; set; }
+        [Required(ErrorMessage = "Select Orgnization Unit")]
+        public string OUName { get; set; }
+        [Required(ErrorMessage = "Select Run At ")]
+        public string RunAt { get; set; }
+        [Required(ErrorMessage ="Select Password Type")]
+        public PaswordTypeOption PasswordType { get; set; }
+        [Required(ErrorMessage = "Select Password fixed value")]
+        public string PasswordFixedValue { get; set; }
+        [Required(ErrorMessage ="Select Password suffix")]
+        public string PasswordSuffix { get; set; }
+        [Required(ErrorMessage = "Select Password suffix value")]
+        public string PasswordSuffixValue { get; set; }
+    }
+}

@@ -89,18 +89,18 @@ namespace CL.ActiveEngine.Web.Controllers
         //X-Resume The automation Wizard
         public async Task<IActionResult> Resume(int id)
         {
-            //Load the mapping view
-            var syncData = await _context.SyncDrivers.FindAsync(id);
-            var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
-            var tableList = GetTableFromDb(dbSetting);
-            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            //Load All datetimes settings
-            //var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
+            // //Load the mapping view
+            // var syncData = await _context.SyncDrivers.FindAsync(id);
+            // var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
+            // var tableList = GetTableFromDb(dbSetting);
+            // ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            // //Load All datetimes settings
+            // //var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
             var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
             SqlConnection connection = new SqlConnection(connectionString);
             connection.Open();
             SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
-            var reader = command.ExecuteReader();
+            var reader = await command.ExecuteReaderAsync();
             List<DbDateTime> dateTimeList = new List<DbDateTime>();
             while (reader.Read())
             {
@@ -110,13 +110,23 @@ namespace CL.ActiveEngine.Web.Controllers
             //Get Password Patterns
             ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
             //Get Active Directory OU List
-           var ouList= GetActiveDirectoryOu();
+            var ouList = GetActiveDirectoryOu();
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
+            ViewBag.SyncID = id;
+            //Get Primary Key List
+            command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = N'Students'",connection);
+            reader = await command.ExecuteReaderAsync();
+            List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
+            while (reader.Read())
+            {
+                pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
+            }
+            ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
             return PartialView("_SyncSettings");
         }
         //3-Save Mapping between Table columns and AD attribute
         [HttpPost]
-        public IActionResult SaveMapping(int id,[FromBody] List<ActiveDirectoryMapping> mappingList)
+        public IActionResult SaveMapping(int id, [FromBody] List<ActiveDirectoryMapping> mappingList)
         {
             foreach (var mapping in mappingList)
             {
@@ -149,6 +159,13 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
             ViewBag.SyncID = id;
             return PartialView("_SyncSettings");
+        }
+
+        //4-Save Settings
+        [HttpPost]
+        public IActionResult SaveSetting(int id,SyncSettingViewModel setting)
+        {
+            return View();
         }
         [HttpPost]
         public IActionResult Mapping(int? id)
@@ -196,7 +213,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Set SyncID for save
             ViewBag.SyncID = driver.SyncDriverID;
 
-           
+
             return PartialView("_MappingData");
         }
         #endregion
