@@ -89,13 +89,13 @@ namespace CL.ActiveEngine.Web.Controllers
         //X-Resume The automation Wizard
         public async Task<IActionResult> Resume(int id)
         {
-            // //Load the mapping view
-            // var syncData = await _context.SyncDrivers.FindAsync(id);
-            // var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
-            // var tableList = GetTableFromDb(dbSetting);
-            // ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            // //Load All datetimes settings
-            // //var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
+            //Load the mapping view
+            var syncData = await _context.SyncDrivers.FindAsync(id);
+            var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
+            var tableList = GetTableFromDb(dbSetting);
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            //Load All datetimes settings
+            //var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
             var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
             SqlConnection connection = new SqlConnection(connectionString);
             connection.Open();
@@ -122,21 +122,26 @@ namespace CL.ActiveEngine.Web.Controllers
                 pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
             }
             ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
-            return PartialView("_SyncSettings");
+            ViewBag.ColumnList = GetTableCoulumn("Students");
+            ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+            return PartialView("_MappingData");
         }
         //3-Save Mapping between Table columns and AD attribute
         [HttpPost]
-        public IActionResult SaveMapping(int id, [FromBody] List<ActiveDirectoryMapping> mappingList)
+        public IActionResult SaveMapping(int id,  List<ActiveDirectoryMapping> mappingList)
         {
             foreach (var mapping in mappingList)
             {
-                var columnMapp = new ColumnAttributeMapping
+                if (mapping.columnSelected)
                 {
-                    ColumnName = mapping.name,
-                    AttributeName = mapping.ad,
-                    SyncDriverID = id
-                };
-                _context.ColumnAttributeMappings.Add(columnMapp);
+                    var columnMapp = new ColumnAttributeMapping
+                    {
+                        ColumnName = mapping.name,
+                        AttributeName = mapping.ad,
+                        SyncDriverID = id
+                    };
+                    _context.ColumnAttributeMappings.Add(columnMapp);
+                }
             }
             _context.SaveChangesAsync();
             //Set the view bag for synsettings

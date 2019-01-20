@@ -7,8 +7,9 @@ namespace CL.ActiveEngine.Web.Models
 {
     public class ActiveDirectoryMapping
     {
-        public int id { get; set; }
+        public bool columnSelected { get; set; }
         public string name { get; set; }
+        public string prefix { get; set; }
         public string ad { get; set; }
     }
 }

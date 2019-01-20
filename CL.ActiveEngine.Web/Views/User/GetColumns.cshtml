@@ -1,6 +1,8 @@
-﻿@{
+﻿@model List<ActiveDirectoryMapping>
+@{
     var columnList = ViewBag.ColumnList as List<DbColumn>;
     int rowIndex = 1;
+    int index = 0;
 }
 <div class="x_title">
     <h2>Columns Information</h2>
@@ -8,6 +10,8 @@
     <div class="clearfix"></div>
 </div>
 <div class="x_content">
+
+
     <table class="table table-striped">
         <thead>
             <tr>
@@ -17,20 +21,35 @@
             </tr>
         </thead>
         <tbody>
+
             @foreach (var column in columnList)
             {
                 <tr>
                     <th scope="row">@rowIndex</th>
                     <td>
-                        <input type="checkbox" data-name="@column.ColumnName" data-column="@rowIndex" class="column-check" /> @column.ColumnName
+                        <input type="hidden" asp-for="@Model[index].name" value="@column.ColumnName" />
+                        <input data-column="@rowIndex" asp-for="@Model[index].columnSelected" class="column-check" /> @column.ColumnName
                     </td>
                     <td>
-                        <select disabled data-ad="@rowIndex" asp-items="ViewBag.AttributeList" class="ad-attribute"></select>
+                        <div class="form-group">
+                            <div class="col-md-2 col-sm-12 col-xs-12 form-group">
+                                <input asp-for="@Model[index].prefix" disabled type="text" placeholder="Prefix" data-prefix="@rowIndex" class="form-control">
+
+                            </div>
+                            <div class="col-md-5 col-sm-12 col-xs-12 form-group">
+                                <select asp-for="@Model[index].ad" disabled data-ad="@rowIndex" asp-items="ViewBag.AttributeList" class="ad-attribute"></select>
+                                <label>Example: s(cn)</label>
+                            </div>
+                        </div>
+
                     </td>
                 </tr>
                 rowIndex = rowIndex + 1;
+                index = index + 1;
             }
+
         </tbody>
+
     </table>
 
 </div>

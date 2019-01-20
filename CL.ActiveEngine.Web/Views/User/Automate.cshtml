@@ -97,8 +97,7 @@
                     contentType: "application/x-www-form-urlencoded; charset=UTF-8"
                 }).done(function (data) {
                     $("#wizard").html(data);
-                })
-                    ;
+                });
             });
             //Show Tables Columns
             $("#tableList").change(function () {
@@ -110,25 +109,17 @@
             //Add select2 to each AD attribute for easy search
             $(".ad-attribute").select2();
             $(".column-check").click(function () {
-                var columnID = $(this).data("column");
-                var columnName = $(this).data("name");
+                columnID = $(this).data("column");
                 var attrID = "[data-ad=" + columnID + "]";
+                var prefix = $("[data-prefix=" + columnID + "]");
                 var ad = $(attrID);
                 if ($(this).prop('checked') == true) {
                     ad.prop("disabled", false);
-                    columnList.push({
-                        id: columnID,
-                        name: columnName,
-                        ad: ad.val()
-                    });
-
+                    prefix.prop("disabled", false);
                 }
                 else {
                     ad.prop("disabled", true);
-                    //retrive object from array
-                    objIndex = columnList.findIndex(obj => obj.id == columnID);
-                    //reomve based on element
-                    columnList.splice(objIndex, 1);
+                    prefix.prop("disabled", true);
                 }
 
             });
@@ -145,12 +136,13 @@
             $("#saveMapping").off('click').on('click', function () {
                 var jsonData = JSON.stringify(columnList);
                 var syncID = $(this).data('sync-id');
-                console.log(jsonData);
+                var formData = $("#mappingForm").serialize();
+
                 $.ajax({
                     url: "/user/savemapping/" + syncID,
                     type: "POST",
-                    data: jsonData,
-                    contentType: "application/json; charset=UTF-8"
+                    data: formData,
+                    contentType: "application/x-www-form-urlencoded; charset=UTF-8"
                 }).done(function (data) {
                     $("#wizard").html(data);
                 });
@@ -170,7 +162,7 @@
             //Save DataSource
             //$("#saveSetting").off('click').on('click', function (event) {
             //    var isFormValid = $("#settingForm").valid();
-               
+
             //    var formData = $("#settingForm").serialize();
             //    var id = $(this).data('sync-id');
             //    $.ajax({
