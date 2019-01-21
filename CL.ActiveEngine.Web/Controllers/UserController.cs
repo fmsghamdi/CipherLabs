@@ -114,7 +114,7 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
             ViewBag.SyncID = id;
             //Get Primary Key List
-            command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = N'Students'",connection);
+            command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = N'Students'", connection);
             reader = await command.ExecuteReaderAsync();
             List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
             while (reader.Read())
@@ -128,7 +128,7 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         //3-Save Mapping between Table columns and AD attribute
         [HttpPost]
-        public IActionResult SaveMapping(int id,  List<ActiveDirectoryMapping> mappingList)
+        public IActionResult SaveMapping(int id, List<ActiveDirectoryMapping> mappingList)
         {
             foreach (var mapping in mappingList)
             {
@@ -136,14 +136,15 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     var columnMapp = new ColumnAttributeMapping
                     {
-                        ColumnName = mapping.name,
+                        Prefix = mapping.prefix?.Replace(" ", string.Empty),
+                        ColumnName =  mapping.name,//Remove spaces
                         AttributeName = mapping.ad,
                         SyncDriverID = id
                     };
                     _context.ColumnAttributeMappings.Add(columnMapp);
                 }
             }
-            _context.SaveChangesAsync();
+            //_context.SaveChangesAsync();
             //Set the view bag for synsettings
             //Set Bag Option
             var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
@@ -168,7 +169,7 @@ namespace CL.ActiveEngine.Web.Controllers
 
         //4-Save Settings
         [HttpPost]
-        public IActionResult SaveSetting(int id,SyncSettingViewModel setting)
+        public IActionResult SaveSetting(int id, SyncSettingViewModel setting)
         {
             return View();
         }

@@ -21,7 +21,8 @@ namespace CL.ActiveEngine.Web.Models
         /// AD attribute name
         /// </summary>
         public string AttributeName { get; set; }
-
+        public string Prefix { get; set; }
+        public int Order { get; set; }
         #region ForeignKey
         [ForeignKey("SyncDriver")]
         public int SyncDriverID { get; set; }

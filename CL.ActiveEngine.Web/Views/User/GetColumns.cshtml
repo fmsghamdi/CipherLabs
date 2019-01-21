@@ -18,6 +18,7 @@
                 <th>#</th>
                 <th>Column Name</th>
                 <th>AD attribute to map</th>
+                <th>Column Order</th>
             </tr>
         </thead>
         <tbody>
@@ -37,11 +38,18 @@
 
                             </div>
                             <div class="col-md-5 col-sm-12 col-xs-12 form-group">
-                                <select asp-for="@Model[index].ad" disabled data-ad="@rowIndex" asp-items="ViewBag.AttributeList" class="ad-attribute"></select>
-                                <label>Example: s(cn)</label>
+                                <select asp-for="@Model[index].ad" disabled data-ad="@rowIndex" asp-items="ViewBag.AttributeList" class="ad-attribute"></select>                           
                             </div>
                         </div>
 
+                    </td>
+                    <td>
+                        <div class="form-group">
+                            <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+                                <input asp-for="@Model[index].Order" disabled type="text"  data-order="@rowIndex" class="form-control">
+
+                            </div>
+                            </div>
                     </td>
                 </tr>
                 rowIndex = rowIndex + 1;

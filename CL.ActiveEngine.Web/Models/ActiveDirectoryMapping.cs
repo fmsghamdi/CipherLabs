@@ -10,6 +10,7 @@ namespace CL.ActiveEngine.Web.Models
         public bool columnSelected { get; set; }
         public string name { get; set; }
         public string prefix { get; set; }
+        public int Order { get; set; }
         public string ad { get; set; }
     }
 }

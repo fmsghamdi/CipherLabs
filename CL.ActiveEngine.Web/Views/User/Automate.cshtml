@@ -70,7 +70,7 @@
 
     <script>
         $(document).ajaxComplete(function () {
-            var columnList = [];
+         
             $("#IntegratedSecurity").click(function () {
                 var isCheckd = $(this).is(':checked');
                 if (!isCheckd) {
@@ -112,14 +112,18 @@
                 columnID = $(this).data("column");
                 var attrID = "[data-ad=" + columnID + "]";
                 var prefix = $("[data-prefix=" + columnID + "]");
+                var coloumOrder = $("[data-order=" + columnID + "]");
                 var ad = $(attrID);
                 if ($(this).prop('checked') == true) {
                     ad.prop("disabled", false);
                     prefix.prop("disabled", false);
+                    coloumOrder.prop("disabled", false);
                 }
                 else {
                     ad.prop("disabled", true);
                     prefix.prop("disabled", true);
+                    coloumOrder.prop("disabled", true);
+
                 }
 
             });
@@ -134,7 +138,6 @@
             });
             //Save Changes of Step 3 Matching columns
             $("#saveMapping").off('click').on('click', function () {
-                var jsonData = JSON.stringify(columnList);
                 var syncID = $(this).data('sync-id');
                 var formData = $("#mappingForm").serialize();
 

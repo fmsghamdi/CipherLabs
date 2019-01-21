@@ -29,6 +29,8 @@ namespace CL.ActiveEngine.Web.Migrations
 
                     b.Property<string>("ColumnName");
 
+                    b.Property<string>("Prefix");
+
                     b.Property<int>("SyncDriverID");
 
                     b.HasKey("MappingID");
