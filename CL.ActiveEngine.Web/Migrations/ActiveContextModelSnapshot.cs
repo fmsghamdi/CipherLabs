@@ -29,6 +29,8 @@ namespace CL.ActiveEngine.Web.Migrations
 
                     b.Property<string>("ColumnName");
 
+                    b.Property<int>("Order");
+
                     b.Property<string>("Prefix");
 
                     b.Property<int>("SyncDriverID");
@@ -79,6 +81,8 @@ namespace CL.ActiveEngine.Web.Migrations
                     b.Property<string>("SyncDescription");
 
                     b.Property<string>("SyncName");
+
+                    b.Property<int>("SyncStatus");
 
                     b.Property<string>("UserName");
 
