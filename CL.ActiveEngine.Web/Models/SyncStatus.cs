@@ -7,6 +7,7 @@ namespace CL.ActiveEngine.Web.Models
 {
     public enum SyncStatus
     {
+        NotConfigured=0,
         NotRun=1,
         Running,
         Completed,

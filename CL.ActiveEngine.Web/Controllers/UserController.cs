@@ -1,4 +1,6 @@
 ﻿using CL.ActiveEngine.Web.Data;
+using CL.ActiveEngine.Web.Data.Automation;
+using CL.ActiveEngine.Web.Extensions;
 using CL.ActiveEngine.Web.Factory;
 using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -89,46 +91,72 @@ namespace CL.ActiveEngine.Web.Controllers
         //X-Resume The automation Wizard
         public async Task<IActionResult> Resume(int id)
         {
-            //Load the mapping view
+            ////Load the mapping view
             var syncData = await _context.SyncDrivers.FindAsync(id);
-            var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
-            var tableList = GetTableFromDb(dbSetting);
-            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            //Load All datetimes settings
-            //var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
-            var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
-            SqlConnection connection = new SqlConnection(connectionString);
-            connection.Open();
-            SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
-            var reader = await command.ExecuteReaderAsync();
-            List<DbDateTime> dateTimeList = new List<DbDateTime>();
-            while (reader.Read())
+            if (syncData.SyncStatus == SyncStatus.NotConfigured) ///Load Mapping Table
             {
-                dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+                //Retrive connection
+                if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
+                {
+                    var sqlSetting = syncData.MapConnection();                  
+                    var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, sqlSetting);
+                    var command = connection.CreateCommand();
+                    command.CommandText = SchemaInformationView.SchemaTableView;
+                    var reader = await command.ExecuteReaderAsync();
+                    List<DbTable> tableList = new List<DbTable>();
+                    while (reader.Read())
+                    {
+                        tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                    }
+                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+                    return PartialView("_MappingData");
+                }
             }
-            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
-            //Get Password Patterns
-            ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
-            //Get Active Directory OU List
-            var ouList = GetActiveDirectoryOu();
-            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
-            ViewBag.SyncID = id;
-            //Get Primary Key List
-            command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = N'Students'", connection);
-            reader = await command.ExecuteReaderAsync();
-            List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
-            while (reader.Read())
-            {
-                pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
-            }
-            ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
-            ViewBag.ColumnList = GetTableCoulumn("Students");
-            ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+            //var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
+            //var tableList = GetTableFromDb(dbSetting);
+            //ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            ////Load All datetimes settings
+            ////var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
+            //var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
+            //SqlConnection connection = new SqlConnection(connectionString);
+            //connection.Open();
+            //SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
+            //var reader = await command.ExecuteReaderAsync();
+            //List<DbDateTime> dateTimeList = new List<DbDateTime>();
+            //while (reader.Read())
+            //{
+            //    dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+            //}
+            //ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+            ////Get Password Patterns
+            //ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
+            ////Get Active Directory OU List
+            //var ouList = GetActiveDirectoryOu();
+            //ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
+            //ViewBag.SyncID = id;
+            ////Get Primary Key List
+            //command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = N'Students'", connection);
+            //reader = await command.ExecuteReaderAsync();
+            //List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
+            //while (reader.Read())
+            //{
+            //    pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
+            //}
+            //ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
+            //ViewBag.ColumnList = GetTableCoulumn("Students");
+            //ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+
+            //Check if Mapping exist so load to final step
             return PartialView("_MappingData");
         }
-        //3-Save Mapping between Table columns and AD attribute
+        /// <summary>
+        /// 3- Mapping the attribute between Db and Active Directory
+        /// </summary>
+        /// <param name="id">Sync ID</param>
+        /// <param name="mappingList">Mapping List</param>
+        /// <returns></returns>
         [HttpPost]
-        public IActionResult SaveMapping(int id, List<ActiveDirectoryMapping> mappingList)
+        public async Task<IActionResult> SaveMapping(int id, List<ActiveDirectoryMapping> mappingList)
         {
             foreach (var mapping in mappingList)
             {
@@ -137,33 +165,39 @@ namespace CL.ActiveEngine.Web.Controllers
                     var columnMapp = new ColumnAttributeMapping
                     {
                         Prefix = mapping.prefix?.Replace(" ", string.Empty),
-                        ColumnName =  mapping.name,//Remove spaces
+                        ColumnName = mapping.name,//Remove spaces
                         AttributeName = mapping.ad,
                         SyncDriverID = id
                     };
                     _context.ColumnAttributeMappings.Add(columnMapp);
                 }
             }
-            //_context.SaveChangesAsync();
-            //Set the view bag for synsettings
-            //Set Bag Option
-            var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
-            SqlConnection connection = new SqlConnection(connectionString);
-            connection.Open();
-            SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
-            var reader = command.ExecuteReader();
-            List<DbDateTime> dateTimeList = new List<DbDateTime>();
-            while (reader.Read())
-            {
-                dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
-            }
-            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
-            //Get Password Patterns
-            ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
-            //Get Active Directory OU List
-            var ouList = GetActiveDirectoryOu();
-            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
-            ViewBag.SyncID = id;
+            await _context.SaveChangesAsync();
+            //Load SyncDriver
+            var syncData = await _context.SyncDrivers.FindAsync(id);
+            var sqlSetting = DbFactory.GetSqlSetting();
+            sqlSetting.ServerName = syncData.ServerName;
+            sqlSetting.DataBaseName = syncData.DatabaseName;
+            sqlSetting.IntegratedSecurity = syncData.IntegratedSecurity;
+            sqlSetting.UserName = syncData.UserName;
+            sqlSetting.Password = syncData.Password;
+            //var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
+            //SqlConnection connection = new SqlConnection(connectionString);
+            //connection.Open();
+            //SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
+            //var reader = command.ExecuteReader();
+            //List<DbDateTime> dateTimeList = new List<DbDateTime>();
+            //while (reader.Read())
+            //{
+            //    dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+            //}
+            //ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+            ////Get Password Patterns
+            //ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
+            ////Get Active Directory OU List
+            //var ouList = GetActiveDirectoryOu();
+            //ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
+            //ViewBag.SyncID = id;
             return PartialView("_SyncSettings");
         }
 
@@ -207,13 +241,22 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DataSource = new SelectList(dataSourceList, "DataSourceID", "DataSourceName");
             return PartialView("_DataSource");
         }
+        /// <summary>
+        /// 2- Save Data Source
+        /// </summary>
+        /// <param name="driver"></param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> SaveDataSource(SyncDriver driver)
         {
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
             //Return the get coloumn
-            var dbSetting = new DbSetting { ServerName = driver.ServerName, DataBaseName = driver.DatabaseName };
+            var dbSetting = new DbSetting
+            {
+                ServerName = driver.ServerName,
+                DataBaseName = driver.DatabaseName
+            };
             var tableList = GetTableFromDb(dbSetting);
             ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
             //Set SyncID for save

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CL.ActiveEngine.Web.Factory;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -10,7 +11,7 @@ namespace CL.ActiveEngine.Web.Models
     {
         [Key]
         public int SyncDriverID { get; set; }
-        public int DbType { get; set; }
+        public DbType DbType { get; set; }
         public string SyncName { get; set; }
         public string SyncDescription { get; set; }
         public string ServerName { get; set; }
