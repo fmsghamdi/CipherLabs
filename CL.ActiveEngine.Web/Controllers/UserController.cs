@@ -109,6 +109,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
                     }
                     ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+                    ViewBag.SyncID = syncData.SyncDriverID;
                     return PartialView("_MappingData");
                 }
             }
@@ -222,10 +223,29 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             return View();
         }
-        public IActionResult GetColumns()
+        public async Task<IActionResult> GetColumns(int id,string t)
         {
             //Load Table Columns
-            ViewBag.ColumnList = GetTableCoulumn("Students");
+            //ViewBag.ColumnList = GetTableCoulumn(t);
+            var syncDriver =await _context.SyncDrivers.FindAsync(id);
+            var connection = await DbFactory.CreateConnectionAsync(syncDriver.DbType, syncDriver.MapConnection());
+            var command = connection.CreateCommand();
+            command.CommandText = SchemaInformationView.SchemaColumnView;
+            var parm = command.CreateParameter();
+            parm.ParameterName = "@tableName";
+            parm.Value = t;
+            command.Parameters.Add(parm);
+            var reader =await command.ExecuteReaderAsync();
+            List<DbColumn> columnList = new List<DbColumn>();
+            while (reader.Read())
+            {
+                columnList.Add(new DbColumn
+                {
+                    TableName = reader["TABLE_NAME"].ToString(),
+                    ColumnName = reader["COLUMN_NAME"].ToString()
+                });
+            }
+            ViewBag.ColumnList = columnList;
             ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
             return PartialView();
         }

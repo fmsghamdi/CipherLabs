@@ -70,7 +70,7 @@
 
     <script>
         $(document).ajaxComplete(function () {
-         
+
             $("#IntegratedSecurity").click(function () {
                 var isCheckd = $(this).is(':checked');
                 if (!isCheckd) {
@@ -101,8 +101,11 @@
             });
             //Show Tables Columns
             $("#tableList").change(function () {
+                var tableName = $(this).val();
+                var syncID = $("#saveMapping").data('sync-id');
+
                 //Fetch coloumns
-                $.get("/user/getcolumns", function (data) {
+                $.get("/user/getcolumns/" + syncID + "?t=" + tableName, function (data) {
                     $("#columns").html(data);
                 });
             });
