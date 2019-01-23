@@ -10,7 +10,29 @@ namespace CL.ActiveEngine.Web.Data.Automation
     /// </summary>
     public class SchemaInformationView
     {
+        /// <summary>
+        /// Get All Table list
+        /// </summary>
         public const string SchemaTableView = "select TABLE_NAME from INFORMATION_SCHEMA.TABLES";
+
+        /// <summary>
+        /// Get All columns list based on table name
+        /// </summary>
         public const string SchemaColumnView = "select * from INFORMATION_SCHEMA.COLUMNS where Table_Name=@tableName";
+        /// <summary>
+        /// Get all datetime column based on table name
+        /// </summary>
+        public const string SchemaColumnDateTimeView = "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
+            " where DATA_TYPE='datetime' and TABLE_NAME=@tableName";
+        /// <summary>
+        /// Get Primart Key list based on Table
+        /// </summary>
+        public const string SchemaPKColumnView = "select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = @tableName";
+
+        /// <summary>
+        /// Get Only Numbers data type columns
+        /// </summary>
+        public const string ScemaNumbersView = "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
+            " where TABLE_NAME=@tableName and(DATA_TYPE= 'float' or DATA_TYPE = 'int')";
     }
 }

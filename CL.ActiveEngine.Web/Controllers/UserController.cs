@@ -157,7 +157,7 @@ namespace CL.ActiveEngine.Web.Controllers
         /// <param name="mappingList">Mapping List</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> SaveMapping(int id, List<ActiveDirectoryMapping> mappingList)
+        public async Task<IActionResult> SaveMapping(int id,string t, List<ActiveDirectoryMapping> mappingList)
         {
             foreach (var mapping in mappingList)
             {
@@ -165,40 +165,63 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     var columnMapp = new ColumnAttributeMapping
                     {
-                        Prefix = mapping.prefix?.Replace(" ", string.Empty),
-                        ColumnName = mapping.name,//Remove spaces
+                        Prefix = mapping.prefix?.Replace(" ", string.Empty),//Remove spaces
+                        ColumnName = mapping.name,
                         AttributeName = mapping.ad,
                         SyncDriverID = id
                     };
                     _context.ColumnAttributeMappings.Add(columnMapp);
                 }
             }
-            await _context.SaveChangesAsync();
+            //await _context.SaveChangesAsync();
             //Load SyncDriver
             var syncData = await _context.SyncDrivers.FindAsync(id);
-            var sqlSetting = DbFactory.GetSqlSetting();
-            sqlSetting.ServerName = syncData.ServerName;
-            sqlSetting.DataBaseName = syncData.DatabaseName;
-            sqlSetting.IntegratedSecurity = syncData.IntegratedSecurity;
-            sqlSetting.UserName = syncData.UserName;
-            sqlSetting.Password = syncData.Password;
-            //var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
-            //SqlConnection connection = new SqlConnection(connectionString);
-            //connection.Open();
-            //SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
-            //var reader = command.ExecuteReader();
-            //List<DbDateTime> dateTimeList = new List<DbDateTime>();
-            //while (reader.Read())
-            //{
-            //    dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
-            //}
-            //ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
-            ////Get Password Patterns
-            //ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
-            ////Get Active Directory OU List
-            //var ouList = GetActiveDirectoryOu();
-            //ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
-            //ViewBag.SyncID = id;
+            var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, syncData.MapConnection());
+            var command = connection.CreateCommand();
+            command.CommandText = SchemaInformationView.SchemaColumnDateTimeView;
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@tableName";
+            parameter.Value = t;
+            command.Parameters.Add(parameter);
+            var reader = await command.ExecuteReaderAsync();
+            //Read DateTime forTable
+            List<DbDateTime> dateTimeList = new List<DbDateTime>();
+            while (reader.Read())
+            {
+                dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+            }
+            //Close Reader
+            reader.Close();
+            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+
+            //Get Primary Key List
+            command.CommandText = SchemaInformationView.SchemaPKColumnView;
+           
+            reader = await command.ExecuteReaderAsync();
+            List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
+            while (reader.Read())
+            {
+                pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
+            }
+            reader.Close();
+            ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
+            //Set Pirmary Key Bag
+            var ouList = GetActiveDirectoryOu();
+            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
+            //Set SyncId Bag
+            ViewBag.SyncID = id;
+            //Passwrd Pattern Bag           
+            command.CommandText = SchemaInformationView.ScemaNumbersView;
+            reader = await command.ExecuteReaderAsync();
+            List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
+            while (reader.Read())
+            {
+                columnList.Add(new DbPasswordColumn
+                {
+                    ColumnName = reader["COLUMN_NAME"].ToString()
+                });
+            }
+            ViewBag.PatternList = new SelectList(columnList, "ColumnName", "ColumnName");          
             return PartialView("_SyncSettings");
         }
 

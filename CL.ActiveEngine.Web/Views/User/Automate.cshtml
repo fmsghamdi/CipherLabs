@@ -142,10 +142,11 @@
             //Save Changes of Step 3 Matching columns
             $("#saveMapping").off('click').on('click', function () {
                 var syncID = $(this).data('sync-id');
+                var table = $("#tableList").val();
                 var formData = $("#mappingForm").serialize();
 
                 $.ajax({
-                    url: "/user/savemapping/" + syncID,
+                    url: "/user/savemapping/" + syncID+"?t="+table,
                     type: "POST",
                     data: formData,
                     contentType: "application/x-www-form-urlencoded; charset=UTF-8"
