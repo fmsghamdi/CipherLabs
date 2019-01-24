@@ -84,6 +84,10 @@ namespace CL.ActiveEngine.Web.Migrations
 
                     b.Property<int>("SyncStatus");
 
+                    b.Property<string>("TableName");
+
+                    b.Property<string>("TnsConnection");
+
                     b.Property<string>("UserName");
 
                     b.HasKey("SyncDriverID");

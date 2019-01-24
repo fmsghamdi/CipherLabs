@@ -18,6 +18,8 @@ namespace CL.ActiveEngine.Web.Models
         public string DatabaseName { get; set; }
         public short? IntegratedSecurity { get; set; }
         public string UserName { get; set; }
+        public string TnsConnection { get; set; }
+        public string TableName { get; set; }
         public SyncStatus SyncStatus { get; set; }
         [DataType(DataType.Password)]
         public string Password { get; set; }

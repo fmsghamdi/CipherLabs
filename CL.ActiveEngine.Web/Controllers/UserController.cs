@@ -173,9 +173,14 @@ namespace CL.ActiveEngine.Web.Controllers
                     _context.ColumnAttributeMappings.Add(columnMapp);
                 }
             }
-            //await _context.SaveChangesAsync();
+           
             //Load SyncDriver
             var syncData = await _context.SyncDrivers.FindAsync(id);
+            //Set Table Name
+            syncData.TableName = t;
+            _context.Entry(syncData).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            //Load Table and columns
             var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, syncData.MapConnection());
             var command = connection.CreateCommand();
             command.CommandText = SchemaInformationView.SchemaColumnDateTimeView;
@@ -300,7 +305,16 @@ namespace CL.ActiveEngine.Web.Controllers
                 ServerName = driver.ServerName,
                 DataBaseName = driver.DatabaseName
             };
-            var tableList = GetTableFromDb(dbSetting);
+            //var tableList = GetTableFromDb(dbSetting);
+            var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, driver.MapConnection());
+            var command = connection.CreateCommand();
+            command.CommandText = SchemaInformationView.SchemaTableView;
+            var reader = await command.ExecuteReaderAsync();
+            List<DbTable> tableList = new List<DbTable>();
+            while (reader.Read())
+            {
+                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
+            }
             ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
             //Set SyncID for save
             ViewBag.SyncID = driver.SyncDriverID;
