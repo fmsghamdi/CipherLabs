@@ -93,7 +93,8 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             ////Load the mapping view
             var syncData = await _context.SyncDrivers.FindAsync(id);
-            if (syncData.SyncStatus == SyncStatus.NotConfigured) ///Load Mapping Table
+            ///Load Setting Table
+            if (syncData.SyncStatus == SyncStatus.NotConfigured || syncData.SyncStatus==SyncStatus.Configured) 
             {
                 //Retrive connection
                 if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
@@ -101,7 +102,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     //Check the state of sync 
                     if (!string.IsNullOrEmpty(syncData.TableName))//Load sync setting
                     {
-                        await SetupSyncSetting(syncData.SyncDriverID, syncData.TableName, syncData);
+                        await SetupSyncSetting(syncData.SyncDriverID, syncData.TableName, syncData);                                                
                         return PartialView("_SyncSettings");
                     }
                     else
@@ -246,9 +247,26 @@ namespace CL.ActiveEngine.Web.Controllers
 
         //4-Save Settings
         [HttpPost]
-        public IActionResult SaveSetting(int id, SyncSettingViewModel setting)
+        public async Task<IActionResult> SaveSetting(int id, SyncSettingViewModel setting)
         {
-            return View();
+            //Load Sync Driver for setting
+            var driver = await _context.SyncDrivers.FindAsync(id);
+            driver.OUName = setting.OUName;
+            driver.RunAt = setting.RunAt;
+            driver.Scheduling = setting.Scheduling;
+            driver.PKName = setting.PKName;
+            driver.OrderByName = setting.OrderByName;
+            driver.PasswordType = setting.PasswordType;
+            driver.PasswordSuffix = setting.PasswordSuffix;
+            driver.PasswordSuffixValue = setting.PasswordSuffixValue;
+            driver.PasswordFixedValue = setting.PasswordFixedValue;
+            driver.SyncStatus = SyncStatus.Configured;
+            //Save Changes
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            //Load All drivers
+            var driverList = _context.SyncDrivers.ToListAsync();
+            return View("Automate",driverList);
         }
         [HttpPost]
         public IActionResult Mapping(int? id)

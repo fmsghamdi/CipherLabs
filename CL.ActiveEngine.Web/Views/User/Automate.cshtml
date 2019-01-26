@@ -35,9 +35,9 @@
                                                 <td>@sync.SyncName</td>
                                                 <td>@(sync.ServerName == "." ? "localhost" : sync.ServerName)</td>
                                                 <td>@sync.DatabaseName</td>
-                                                <td>Not Configured</td>
+                                                <td>@sync.SyncStatus</td>
                                                 <td>
-                                                    <a href="#" class="configure" data-sync-id="@sync.SyncDriverID">Configure</a>
+                                                    <a href="#" class="configure" data-sync-id="@sync.SyncDriverID">Edit</a>
                                                 </td>
                                             </tr>
                                         }

@@ -31,7 +31,7 @@
                 </a>
             </li>
         </ul>
-        <form id="settingForm" method="post" class="form-horizontal form-label-left">
+        <form id="settingForm" method="post" class="form-horizontal form-label-left" asp-route-id="@ViewBag.SyncID" asp-action="SaveSetting" asp-controller="User">
             <div id="step-1">
                 <div class="form-group">
                     <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
