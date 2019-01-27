@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using CL.ActiveEngine.Core.Data;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading;
@@ -13,13 +14,19 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
     {
         private readonly ILogger _logger;
         private Timer _timer;
+        private ActiveContext _context;
+        public IServiceProvider Services { get; }
 
-        public StudentHostedService(ILogger<StudentHostedService> logger)
+        public StudentHostedService(ILogger<StudentHostedService> logger, ActiveContext context, IServiceProvider services)
         {
             _logger = logger;
+            Services = services;
+            _context = context;
+
         }
         private void DoWork(object state)
         {
+
             _logger.LogInformation("Timed Background Service is working.");
         }
         public Task StartAsync(CancellationToken cancellationToken)
