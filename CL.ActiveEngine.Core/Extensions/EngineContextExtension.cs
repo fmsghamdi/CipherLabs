@@ -3,13 +3,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
-namespace CL.ActiveEngine.Core.Extensions
+namespace Microsoft.Extensions.DependencyInjection
 {
+    /// <summary>
+    /// Active Engine Db Context
+    /// </summary>
     public static class EngineContextExtension
     {
-        public static void AddActiveEngineContext(this IServiceCollection services, Action<DbContextOptionsBuilder> options)
+        public static void AddActiveEngineContext(this IServiceCollection services,string connectionString)
         {
-            services.AddDbContext<ActiveContext>(options);
+            services.AddDbContext<ActiveContext>(options=>options.UseSqlServer(connectionString));
             
         }
 }
