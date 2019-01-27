@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace StudentJob
+namespace CL.ActiveEngine.AD.Jobs
 {
     public class Program
     {
