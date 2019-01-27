@@ -13,7 +13,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DB.Sample.Sql", "DB.Sample.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Jobs", "Jobs", "{0EF7B8A1-6A3C-4A68-93CE-763C0BA68326}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentJob", "Jobs\StudentJob\StudentJob.csproj", "{044630B9-F30D-4682-86A1-D50A6BA07018}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StudentJob", "Jobs\StudentJob\StudentJob.csproj", "{044630B9-F30D-4682-86A1-D50A6BA07018}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Core", "CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj", "{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -37,6 +39,10 @@ Global
 		{044630B9-F30D-4682-86A1-D50A6BA07018}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{044630B9-F30D-4682-86A1-D50A6BA07018}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{044630B9-F30D-4682-86A1-D50A6BA07018}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
