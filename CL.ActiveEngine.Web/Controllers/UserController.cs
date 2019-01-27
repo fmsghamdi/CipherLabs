@@ -1,7 +1,7 @@
-﻿using CL.ActiveEngine.Web.Data;
+﻿using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Core.Extensions;
+using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Web.Data.Automation;
-using CL.ActiveEngine.Web.Extensions;
-using CL.ActiveEngine.Web.Factory;
 using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;

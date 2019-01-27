@@ -1,7 +1,7 @@
 ﻿using CL.ActiveEngine.Core.Models;
 using System.Collections.Generic;
 
-namespace CL.ActiveEngine.Core.Factory
+namespace CL.ActiveEngine.Core.Models
 {
     public class DataSourceFactory
     {

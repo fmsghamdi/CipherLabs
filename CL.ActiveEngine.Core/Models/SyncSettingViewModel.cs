@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace CL.ActiveEngine.Web.Models
+namespace CL.ActiveEngine.Core.Models
 {
     public class SyncSettingViewModel
     {

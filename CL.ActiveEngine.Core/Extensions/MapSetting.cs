@@ -1,11 +1,8 @@
-﻿using CL.ActiveEngine.Web.Factory;
-using CL.ActiveEngine.Web.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿
 
-namespace CL.ActiveEngine.Web.Extensions
+using CL.ActiveEngine.Core.Models;
+
+namespace CL.ActiveEngine.Core.Extensions
 {
     //Map database settings to row settings
     public static class MapSetting

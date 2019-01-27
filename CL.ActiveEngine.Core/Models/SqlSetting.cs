@@ -1,4 +1,4 @@
-﻿namespace CL.ActiveEngine.Core.Factory
+﻿namespace CL.ActiveEngine.Core.Models
 {
     public class SqlSetting : IDbSetting
     {

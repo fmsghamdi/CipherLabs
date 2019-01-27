@@ -1,4 +1,4 @@
-﻿using CL.ActiveEngine.Core.Factory;
+﻿using CL.ActiveEngine.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;

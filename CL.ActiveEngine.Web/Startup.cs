@@ -1,6 +1,4 @@
-﻿
-
-using CL.ActiveEngine.Web.Data;
+﻿using CL.ActiveEngine.Web.Data;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -8,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
+using CL.ActiveEngine.Core.Extensions;
 namespace CL.ActiveEngine.Web
 {
     public class Startup
@@ -29,8 +27,12 @@ namespace CL.ActiveEngine.Web
                 options.CheckConsentNeeded = context => true;
                 options.MinimumSameSitePolicy = SameSiteMode.None;
             });
-            services.AddDbContext<ActiveContext>(options =>
-                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+            services.AddActiveEngineContext(options =>
+            {
+                options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"));
+            });
+            //services.AddActiveEngineContext<ActiveContext>(options =>
+            //        options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
             //Load Modules of Active Engine 
             //var assembly = typeof(UsersController).GetTypeInfo().Assembly;
             //var part = new AssemblyPart(assembly);

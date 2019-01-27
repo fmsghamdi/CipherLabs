@@ -2,7 +2,7 @@
 using System.Data.SqlClient;
 using System.Threading.Tasks;
 
-namespace CL.ActiveEngine.Core.Factory
+namespace CL.ActiveEngine.Core.Models
 {
     /// <summary>
     /// A Datbase factory to create a connection based on ConnectionType
