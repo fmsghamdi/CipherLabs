@@ -1,7 +1,10 @@
-﻿using CL.ActiveEngine.Core.Data;
+﻿//using CL.ActiveEngine.Core.Configurations;
+using CL.ActiveEngine.Core.Data;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,18 +17,23 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
     {
         private readonly ILogger _logger;
         private Timer _timer;
-        private ActiveContext _context;
         public IServiceProvider Services { get; }
 
-        public StudentHostedService(ILogger<StudentHostedService> logger, ActiveContext context, IServiceProvider services)
+        public StudentHostedService(ILogger<StudentHostedService> logger, IServiceProvider services)
         {
             _logger = logger;
             Services = services;
-            _context = context;
 
         }
         private void DoWork(object state)
         {
+            using (var scope = Services.CreateScope())
+            {
+                var factory = scope.ServiceProvider.GetRequiredService<ActiveContext>();
+                //var context=factory.CreateDbContext(null);
+                var list = factory.SyncDrivers.ToList();
+            }
+           
 
             _logger.LogInformation("Timed Background Service is working.");
         }
@@ -33,7 +41,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         {
             _logger.LogInformation("Timed Background Service is starting.");
 
-            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromMinutes(1));
+            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromHours(1));
 
             return Task.CompletedTask;
         }
