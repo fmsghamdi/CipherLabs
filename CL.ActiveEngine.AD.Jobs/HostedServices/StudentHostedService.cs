@@ -1,10 +1,10 @@
 ﻿//using CL.ActiveEngine.Core.Configurations;
+using CL.ActiveEngine.AD.Jobs.Workflows;
 using CL.ActiveEngine.Core.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -25,15 +25,16 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
             Services = services;
 
         }
-        private void DoWork(object state)
+        private async void DoWork(object state)
         {
             using (var scope = Services.CreateScope())
             {
-                var factory = scope.ServiceProvider.GetRequiredService<ActiveContext>();
-                //var context=factory.CreateDbContext(null);
-                var list = factory.SyncDrivers.ToList();
+                var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
+                StudentADWorkflow workflow = new StudentADWorkflow(context);
+                await workflow.StartProcessingAsync();
+
             }
-           
+
 
             _logger.LogInformation("Timed Background Service is working.");
         }
