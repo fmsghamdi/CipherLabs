@@ -11,6 +11,7 @@ using System.Data.SqlClient;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
+using System.Linq;
 using System.Threading.Tasks;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -169,20 +170,34 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> SaveMapping(int id, string t, List<ActiveDirectoryMapping> mappingList)
         {
-            foreach (var mapping in mappingList)
+            //Mapping after group by
+            var grouped = mappingList.GroupBy(c => c.ad);
+            foreach (var group in grouped)
             {
-                if (mapping.columnSelected)
+                if (group.Key != null)
                 {
-                    var columnMapp = new ColumnAttributeMapping
-                    {
-                        Prefix = mapping.prefix?.Replace(" ", string.Empty),//Remove spaces
-                        ColumnName = mapping.name,
-                        AttributeName = mapping.ad,
-                        SyncDriverID = id
-                    };
-                    _context.ColumnAttributeMappings.Add(columnMapp);
+                    ColumnAttributeMapping col = new ColumnAttributeMapping();
+                    col.AttributeName = group.Key;
+                    col.ColumnName = string.Join(",", group.OrderBy(c => c.Order).Select(c => c.name).ToList());
+                    col.Prefix = group.Select(c => c.prefix?.Replace(" ", string.Empty)).FirstOrDefault();//Remove spaces
+                    col.SyncDriverID = id;
+                    _context.ColumnAttributeMappings.Add(col);
                 }
             }
+            //foreach (var mapping in mappingList)
+            //{
+            //    if (mapping.columnSelected)
+            //    {
+            //        var columnMapp = new ColumnAttributeMapping
+            //        {
+            //            Prefix = mapping.prefix?.Replace(" ", string.Empty),//Remove spaces
+            //            ColumnName = mapping.name,
+            //            AttributeName = mapping.ad,
+            //            SyncDriverID = id
+            //        };
+            //        _context.ColumnAttributeMappings.Add(columnMapp);
+            //    }
+            //}
 
             //Load SyncDriver
             var syncData = await _context.SyncDrivers.FindAsync(id);

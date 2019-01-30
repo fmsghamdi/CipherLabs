@@ -25,19 +25,40 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             //Load the connection map
             var syncColumns = _context.ColumnAttributeMappings
                 .Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
-            // Get Colummns list 
+            var grouped = syncColumns.GroupBy(c => c.AttributeName);
+            foreach(var group in grouped)
+            {
+                ColumnAttributeMapping col = new ColumnAttributeMapping();
+                col.AttributeName = group.Key;
+                col.ColumnName = string.Join(",",group.OrderBy(c => c.Order).Select(c=>c.ColumnName).ToList());
+            }
+            //foreach(var g in grouped)
+            //{
+            //    g.k
+            //}
+            //// Get Colummns list 
             //string columnList = string.Join(",", syncColumns.Select(c => c.ColumnName).ToList());
-            ////Build select statment
+            //////Build select statment
             //var selectQuery = $"select top 10 {columnList} from {driver.TableName}";
             //var command = connection.CreateCommand();
             //command.CommandText = selectQuery;
             //var reader = command.ExecuteReader();
-            //while(reader.Read())
+            //while (reader.Read())
             //{
-               
+            //    foreach(var name in syncColumns)
+            //    {
+            //        reader[name.ColumnName]
+            //    }
             //}
             //Build AD
 
         }
     }
+    public class Mapper
+    {
+        public dynamic ColumnName { get; set; }
+        public dynamic AttributeName { get; set; }
+        public dynamic Order { get;set; }
+    }
+    
 }
