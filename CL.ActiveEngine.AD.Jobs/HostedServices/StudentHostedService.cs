@@ -42,7 +42,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         {
             _logger.LogInformation("Timed Background Service is starting.");
 
-            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromHours(1));
+            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromHours(20));
 
             return Task.CompletedTask;
         }

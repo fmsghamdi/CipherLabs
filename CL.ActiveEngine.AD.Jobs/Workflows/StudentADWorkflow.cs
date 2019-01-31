@@ -1,7 +1,7 @@
-﻿using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder;
+using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,44 +21,61 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             //Load Driver
             var driver = _context.SyncDrivers.FirstOrDefault();
             //First Build the connection
-            var connection =await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
+            var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             //Load the connection map
-            var syncColumns = _context.ColumnAttributeMappings
-                .Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
-            var grouped = syncColumns.GroupBy(c => c.AttributeName);
-            foreach(var group in grouped)
+            var syncColumns = _context.ColumnAttributeMappings;
+            // Get Colummns list 
+            string columnList = string.Join(",", syncColumns.Select(c => c.ColumnName).ToList());
+            ////Build select statment
+            var selectQuery = $"select top 1 {columnList} from {driver.TableName}";
+            var command = connection.CreateCommand();
+            command.CommandText = selectQuery;
+            var reader = command.ExecuteReader();
+            List<Mapper> mapperList = new List<Mapper>();
+            while (reader.Read())
             {
-                ColumnAttributeMapping col = new ColumnAttributeMapping();
-                col.AttributeName = group.Key;
-                col.ColumnName = string.Join(",",group.OrderBy(c => c.Order).Select(c=>c.ColumnName).ToList());
-            }
-            //foreach(var g in grouped)
-            //{
-            //    g.k
-            //}
-            //// Get Colummns list 
-            //string columnList = string.Join(",", syncColumns.Select(c => c.ColumnName).ToList());
-            //////Build select statment
-            //var selectQuery = $"select top 10 {columnList} from {driver.TableName}";
-            //var command = connection.CreateCommand();
-            //command.CommandText = selectQuery;
-            //var reader = command.ExecuteReader();
-            //while (reader.Read())
-            //{
-            //    foreach(var name in syncColumns)
-            //    {
-            //        reader[name.ColumnName]
-            //    }
-            //}
-            //Build AD
+                foreach (var column in syncColumns)
+                {
+                    StringBuilder columnBuilder = new StringBuilder();
+                    Mapper map = new Mapper();
 
+                    var cols = column.ColumnName.Split(',');
+
+                    
+                    foreach (var ccol in cols)
+                    {
+                        columnBuilder.Append(column.Prefix);
+                        columnBuilder.Append(reader[ccol]);
+                        columnBuilder.Append(" ");
+                    }
+                    map.ColumnValue = columnBuilder.ToString();
+                    map.AttributeName = column.AttributeName;
+                    mapperList.Add(map);
+
+                    //Mapper map = new Mapper();
+                    //map.ColumnName = reader[name.ColumnName];
+                    //map.AttributeName = reader[name.AttributeName];
+                    //map.Prefix = reader["Prefix"];
+                    //mapperList.Add(map);
+                }
+            }
+            //Build AD
+            //Set mapping options
+            SyncSettingViewModel setting = new SyncSettingViewModel();
+            setting.PasswordFixedValue = driver.PasswordFixedValue;
+            setting.PasswordType = driver.PasswordType;
+            setting.PasswordSuffix = driver.PasswordSuffix;
+            setting.PasswordSuffixValue = driver.PasswordSuffixValue;
+            //Now Call the builder
+            UserBuilder builder = new UserBuilder(driver.OUName);
+            builder.CreateUser(mapperList, setting);
         }
     }
     public class Mapper
     {
-        public dynamic ColumnName { get; set; }
+        public dynamic ColumnValue { get; set; }
         public dynamic AttributeName { get; set; }
-        public dynamic Order { get;set; }
+        public dynamic Prefix { get; set; }
     }
-    
+
 }
