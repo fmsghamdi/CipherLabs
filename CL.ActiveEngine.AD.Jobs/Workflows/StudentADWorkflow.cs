@@ -41,12 +41,14 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
 
                     var cols = column.ColumnName.Split(',');
 
-                    
+                    int colIndex = 1;
                     foreach (var ccol in cols)
                     {
                         columnBuilder.Append(column.Prefix);
                         columnBuilder.Append(reader[ccol]);
-                        columnBuilder.Append(" ");
+                        if (colIndex < cols.Count())
+                            columnBuilder.Append(" ");
+                        colIndex++;
                     }
                     map.ColumnValue = columnBuilder.ToString();
                     map.AttributeName = column.AttributeName;
