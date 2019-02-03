@@ -1,9 +1,5 @@
-﻿using CL.ActiveEngine.Core.Models;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Core.Models
 {
@@ -23,18 +19,21 @@ namespace CL.ActiveEngine.Core.Models
         public SyncStatus SyncStatus { get; set; }
         [DataType(DataType.Password)]
         public string Password { get; set; }
-        #region OptionalDate
-     
+        #region OptionalData
+
         public DateTime? LastRun { get; set; }
-        public string PKName { get; set; }      
-        public string OrderByName { get; set; }     
-        public SchedulingOption Scheduling { get; set; }      
-        public string OUName { get; set; }      
-        public string RunAt { get; set; }      
-        public PaswordTypeOption PasswordType { get; set; }       
-        public string PasswordFixedValue { get; set; }      
-        public string PasswordSuffix { get; set; }      
+        public string PKName { get; set; }
+        public string OrderByName { get; set; }
+        public SchedulingOption Scheduling { get; set; }
+        public string OUName { get; set; }
+        public string RunAt { get; set; }
+        public PaswordTypeOption PasswordType { get; set; }
+        public string PasswordFixedValue { get; set; }
+        public string PasswordSuffix { get; set; }
         public string PasswordSuffixValue { get; set; }
+        public string EmailPrefix { get; set; }
+        public string EmailColumn { get; set; }
+        public string EmailDomain { get; set; }
         #endregion
     }
 }

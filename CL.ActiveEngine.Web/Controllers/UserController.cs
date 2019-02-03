@@ -275,13 +275,14 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.PasswordSuffix = setting.PasswordSuffix;
             driver.PasswordSuffixValue = setting.PasswordSuffixValue;
             driver.PasswordFixedValue = setting.PasswordFixedValue;
+            driver.EmailColumn = setting.EmailColumn;
+            driver.EmailDomain = setting.EmailDomain;
+            driver.EmailPrefix = setting.EmailPrefix;
             driver.SyncStatus = SyncStatus.Configured;
             //Save Changes
             _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();
-            //Load All drivers
-            var driverList = _context.SyncDrivers.ToListAsync();
-            return View("Automate",driverList);
+            return RedirectToAction("Automate");
         }
         [HttpPost]
         public IActionResult Mapping(int? id)
