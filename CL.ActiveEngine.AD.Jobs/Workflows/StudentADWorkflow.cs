@@ -36,7 +36,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
             for (int i = 0; i < pages; i++)
             {
-                var selectQuery = $"select  {columnList} from {driver.TableName}" +
+                var selectQuery = $"select {driver.PKName},{driver.EmailColumn}, {columnList} from {driver.TableName}" +
                     $" order by {driver.OrderByName} offset {i * pageSize} rows fetch next {pageSize} rows only";
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
@@ -45,13 +45,12 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 while (reader.Read())
                 {
                     List<Mapper> userMap = new List<Mapper>();
+                  
                     foreach (var column in syncColumns)
                     {
-                        StringBuilder columnBuilder = new StringBuilder();
                         Mapper map = new Mapper();
-
+                        StringBuilder columnBuilder = new StringBuilder();
                         var cols = column.ColumnName.Split(',');
-
                         int colIndex = 1;
                         foreach (var ccol in cols)
                         {
@@ -64,20 +63,19 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                         map.ColumnValue = columnBuilder.ToString();
                         map.AttributeName = column.AttributeName;
                         userMap.Add(map);
+                        //Set Email
+                        map.Emiil = string.Concat(driver.EmailPrefix, reader[driver.EmailColumn], "@", driver.EmailDomain).Trim();
+                        //Set Password
+                        if (driver.PasswordType == PaswordTypeOption.Fixed)
+                            map.Password = driver.PasswordFixedValue;
+                        else
+                            map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
                     }
                     mapperList.Add(Guid.NewGuid().ToString(), userMap);
                 }
-                //Build AD
-                //Set mapping options
-                SyncSettingViewModel setting = new SyncSettingViewModel();
-                setting.PasswordFixedValue = driver.PasswordFixedValue;
-                setting.PasswordType = driver.PasswordType;
-                setting.PasswordSuffix = driver.PasswordSuffix;
-                setting.PasswordSuffixValue = driver.PasswordSuffixValue;
-                //Now Call the builder
-                UserBuilder builder = new UserBuilder(driver.OUName);
-                var mmm = mapperList;
-                builder.CreateUser(mapperList, setting);
+                //Call the builder
+
+                UserBuilder.CreateUser(driver.OUName, mapperList);
             }
         }
     }
@@ -86,6 +84,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         public dynamic ColumnValue { get; set; }
         public dynamic AttributeName { get; set; }
         public dynamic Prefix { get; set; }
+        public dynamic Emiil { get; set; }
+        public dynamic Password { get; set; }
     }
 
 }
