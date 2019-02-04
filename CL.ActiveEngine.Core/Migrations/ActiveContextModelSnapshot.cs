@@ -101,6 +101,29 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("SyncDriver");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncTransaction", b =>
+                {
+                    b.Property<int>("SyncTransactionID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("FailedSync");
+
+                    b.Property<int>("SuccessSync");
+
+                    b.Property<int>("SyncDriverID");
+
+                    b.Property<DateTime?>("SyncFinished");
+
+                    b.Property<DateTime>("SyncStarted");
+
+                    b.Property<int>("TotalCounts");
+
+                    b.HasKey("SyncTransactionID");
+
+                    b.ToTable("SyncTransaction");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.ColumnAttributeMapping", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")

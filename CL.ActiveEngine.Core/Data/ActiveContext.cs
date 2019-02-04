@@ -14,12 +14,13 @@ namespace CL.ActiveEngine.Core.Data
         }
         public DbSet<SyncDriver> SyncDrivers { get; set; }
         public DbSet<ColumnAttributeMapping> ColumnAttributeMappings { get; set; }
+        public DbSet<SyncTransaction> SyncTransactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<SyncDriver>().ToTable("SyncDriver");
             modelBuilder.Entity<ColumnAttributeMapping>().ToTable("ColumnAttributeMapping");
-
+            modelBuilder.Entity<SyncTransaction>().ToTable("SyncTransaction");
         }
     }
 }
