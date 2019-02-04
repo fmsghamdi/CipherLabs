@@ -13,7 +13,6 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             foreach (KeyValuePair<string, List<Mapper>> mapKey in mapperList)
             {
                 var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password, m.Emiil }).FirstOrDefault();
-
                 DirectoryEntry newUser;
                 newUser = SearchBuilder.FindUser(OUName, basicInformation.ColumnValue);
                 if (newUser == null) //mean we need to create otherwise just update it
