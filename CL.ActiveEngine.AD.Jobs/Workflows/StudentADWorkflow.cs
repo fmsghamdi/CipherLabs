@@ -2,6 +2,7 @@
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,13 +14,15 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
     public class StudentADWorkflow
     {
         private readonly ActiveContext _context;
-
-        public StudentADWorkflow(ActiveContext context)
+        private ILogger _logger;
+        public StudentADWorkflow(ActiveContext context, ILogger<StudentADWorkflow> logger)
         {
             _context = context;
+            _logger = logger;
         }
         public async Task StartProcessingAsync()
         {
+            _logger.LogWarning("Enter the WF");
             //Load Driver
             var driver = _context.SyncDrivers.FirstOrDefault();
             //First Build the connection
@@ -45,7 +48,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 while (reader.Read())
                 {
                     List<Mapper> userMap = new List<Mapper>();
-                  
+
                     foreach (var column in syncColumns)
                     {
                         Mapper map = new Mapper();

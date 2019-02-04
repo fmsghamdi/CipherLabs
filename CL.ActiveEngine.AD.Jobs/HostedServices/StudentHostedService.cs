@@ -30,12 +30,11 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
             using (var scope = Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
-                StudentADWorkflow workflow = new StudentADWorkflow(context);
+                var wfLogger = scope.ServiceProvider.GetRequiredService<ILogger<StudentADWorkflow>>();
+                StudentADWorkflow workflow = new StudentADWorkflow(context,wfLogger);
                 await workflow.StartProcessingAsync();
 
             }
-
-
             _logger.LogInformation("Timed Background Service is working.");
         }
         public Task StartAsync(CancellationToken cancellationToken)
