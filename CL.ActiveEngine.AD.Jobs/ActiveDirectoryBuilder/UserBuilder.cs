@@ -14,7 +14,10 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             {
                 var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password, m.Emiil }).FirstOrDefault();
 
-                DirectoryEntry newUser = dirEntry.Children.Add($"CN={basicInformation.ColumnValue}", "user");
+                DirectoryEntry newUser;
+                newUser = SearchBuilder.FindUser(OUName, basicInformation.ColumnValue);
+                if (newUser == null) //mean we need to create otherwise just update it
+                    newUser = dirEntry.Children.Add($"CN={basicInformation.ColumnValue}", "user");
                 //Set new samAccountName
                 newUser.Properties["samAccountName"].Value = basicInformation.ColumnValue;
                 foreach (var map in mapKey.Value)
