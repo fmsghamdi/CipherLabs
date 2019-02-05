@@ -45,6 +45,24 @@ namespace CL.ActiveEngine.Core.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SyncTransaction",
+                columns: table => new
+                {
+                    SyncTransactionID = table.Column<int>(nullable: false)
+                        .Annotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn),
+                    TotalCounts = table.Column<int>(nullable: false),
+                    SuccessSync = table.Column<int>(nullable: false),
+                    FailedSync = table.Column<int>(nullable: false),
+                    SyncStarted = table.Column<DateTime>(nullable: false),
+                    SyncFinished = table.Column<DateTime>(nullable: true),
+                    SyncDriverID = table.Column<int>(nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SyncTransaction", x => x.SyncTransactionID);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ColumnAttributeMapping",
                 columns: table => new
                 {
@@ -77,6 +95,9 @@ namespace CL.ActiveEngine.Core.Migrations
         {
             migrationBuilder.DropTable(
                 name: "ColumnAttributeMapping");
+
+            migrationBuilder.DropTable(
+                name: "SyncTransaction");
 
             migrationBuilder.DropTable(
                 name: "SyncDriver");

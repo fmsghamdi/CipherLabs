@@ -23,7 +23,6 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         {
             _logger = logger;
             Services = services;
-
         }
         private async void DoWork(object state)
         {

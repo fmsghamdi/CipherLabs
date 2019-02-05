@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CL.ActiveEngine.Core.Migrations
 {
     [DbContext(typeof(ActiveContext))]
-    [Migration("20190204204421_AddedSyncTransaction")]
-    partial class AddedSyncTransaction
+    [Migration("20190205200933_Init")]
+    partial class Init
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {

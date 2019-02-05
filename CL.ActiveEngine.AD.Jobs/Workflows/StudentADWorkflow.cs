@@ -5,6 +5,7 @@ using CL.ActiveEngine.Core.Models;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -36,6 +37,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             int rowsCount = 10; //just for rext
             int pageSize = 5;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
+            int totalCounts = await TotalRowsAsync(connection, driver.TableName);
+            await SaveTransactionAsync(driver, totalCounts);
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
             for (int i = 0; i < pages; i++)
             {
@@ -81,7 +84,33 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 UserBuilder.CreateUser(driver.OUName, mapperList);
             }
         }
+
+        private async Task SaveTransactionAsync(SyncDriver driver, int totalCounts)
+        {
+            _context.SyncTransactions.Add(new SyncTransaction
+            {
+                SyncDriverID = driver.SyncDriverID,
+                FailedSync = 0,
+                SuccessSync=0,
+                SyncStarted=DateTime.Now,
+                TotalCounts=totalCounts,
+               
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<int> TotalRowsAsync(DbConnection connection, string tableName)
+        {
+            object totalRows;
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = $"select count(1) from {tableName}";
+                totalRows = await command.ExecuteScalarAsync();
+            }
+            return (int)totalRows;
+        }
     }
+
     public class Mapper
     {
         public dynamic ColumnValue { get; set; }
