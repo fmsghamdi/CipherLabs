@@ -94,6 +94,8 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("TnsConnection");
 
+                    b.Property<string>("UpdateChekerName");
+
                     b.Property<string>("UserName");
 
                     b.HasKey("SyncDriverID");
@@ -107,6 +109,8 @@ namespace CL.ActiveEngine.Core.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int>("CurrentPage");
+
                     b.Property<int>("FailedSync");
 
                     b.Property<int>("SuccessSync");
@@ -114,6 +118,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<int>("SyncDriverID");
 
                     b.Property<DateTime?>("SyncFinished");
+
+                    b.Property<int>("SyncMode");
 
                     b.Property<DateTime>("SyncStarted");
 

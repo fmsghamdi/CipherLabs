@@ -24,6 +24,7 @@ namespace CL.ActiveEngine.Core.Models
         public DateTime? LastRun { get; set; }
         public string PKName { get; set; }
         public string OrderByName { get; set; }
+        public string UpdateChekerName { get; set; }
         public SchedulingOption Scheduling { get; set; }
         public string OUName { get; set; }
         public string RunAt { get; set; }

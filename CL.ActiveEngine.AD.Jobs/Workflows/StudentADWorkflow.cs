@@ -2,6 +2,7 @@
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -37,8 +38,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             int rowsCount = 10; //just for rext
             int pageSize = 5;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
-            int totalCounts = await TotalRowsAsync(connection, driver.TableName);
-            await SaveTransactionAsync(driver, totalCounts);
+           
+            await SaveTransactionAsync(driver,connection,0);
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
             for (int i = 0; i < pages; i++)
             {
@@ -81,22 +82,48 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
 
-                UserBuilder.CreateUser(driver.OUName, mapperList);
+                await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
             }
         }
 
-        private async Task SaveTransactionAsync(SyncDriver driver, int totalCounts)
+        private async Task SaveTransactionAsync(SyncDriver driver,DbConnection connection,int currentPage)
         {
-            _context.SyncTransactions.Add(new SyncTransaction
+            //Save Trnsaction based on driver id
+            int totalCounts = 0;
+            var syncTransaction = await _context.SyncTransactions
+                .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full)
+                .FirstOrDefaultAsync();
+            if (syncTransaction != null)  //now need to check if completed or not
             {
-                SyncDriverID = driver.SyncDriverID,
-                FailedSync = 0,
-                SuccessSync=0,
-                SyncStarted=DateTime.Now,
-                TotalCounts=totalCounts,
-               
-            });
+                if (syncTransaction.TotalCounts == syncTransaction.SuccessSync)
+                {
+                    //Thats mean we need to run partial Sync
+                    //Call total count
+                    totalCounts = await TotalRowsAsync(connection, driver.TableName);
+                    syncTransaction.TotalCounts = totalCounts;
+                    _context.Entry(syncTransaction).State = EntityState.Modified;
+                    await _context.SaveChangesAsync();
+                    
+                }
+            }
+            else
+            {
+                totalCounts = await TotalRowsAsync(connection, driver.TableName);
+                //mean we need to run a full sync
+                syncTransaction = new SyncTransaction
+                {
+                    SyncDriverID = driver.SyncDriverID,
+                    FailedSync = 0,
+                    SuccessSync = 0,
+                    SyncStarted = DateTime.Now,
+                    TotalCounts = totalCounts,
+                    CurrentPage = currentPage,
+                    SyncMode=SyncMode.Full
+                };
+                 _context.SyncTransactions.Add(syncTransaction);
+            }
             await _context.SaveChangesAsync();
+
         }
 
         public async Task<int> TotalRowsAsync(DbConnection connection, string tableName)

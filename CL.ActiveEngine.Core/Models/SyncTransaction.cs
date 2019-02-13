@@ -12,7 +12,9 @@ namespace CL.ActiveEngine.Core.Models
         public int SuccessSync { get; set; }
         public int FailedSync { get; set; }
         public DateTime SyncStarted { get; set; }
-        public DateTime? SyncFinished { get; set; }
+        public DateTime? SyncFinished { get; set; }    
+        public SyncMode SyncMode { get; set; }
+        public int CurrentPage { get; set; }
         #region PK
         public int SyncDriverID { get; set; }
         #endregion
