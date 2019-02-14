@@ -27,6 +27,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             _logger.LogWarning("Enter the WF");
             //Load Driver
             var driver = _context.SyncDrivers.FirstOrDefault();
+
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             //Load the connection map
@@ -35,16 +36,18 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             string columnList = string.Join(",", syncColumns.Select(c => c.ColumnName).ToList());
             ////Build select statment
             //Get total row count
-            int rowsCount = 10; //just for rext
+            int rowsCount = 15; //just for rext
             int pageSize = 5;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
-           
-            await SaveTransactionAsync(driver,connection,0);
+
+            var currentSync = await InitTransactionSync(driver, connection);
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
-            for (int i = 0; i < pages; i++)
+            int lastPageSyncIndex = currentSync.CurrentPage;
+            await UpdateDriverStatusAsync(driver);
+            for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
                 var selectQuery = $"select {driver.PKName},{driver.EmailColumn}, {columnList} from {driver.TableName}" +
-                    $" order by {driver.OrderByName} offset {i * pageSize} rows fetch next {pageSize} rows only";
+                    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -82,47 +85,101 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
 
-                await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
+                var syncResult = await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
+                await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
             }
         }
-
-        private async Task SaveTransactionAsync(SyncDriver driver,DbConnection connection,int currentPage)
+        /// <summary>
+        /// Update Driver Status to runing 
+        /// </summary>
+        /// <param name="driver">SyncDriver</param>
+        /// <returns></returns>
+        private async Task UpdateDriverStatusAsync(SyncDriver driver)
         {
+            driver.SyncStatus = SyncStatus.Running;
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+        }
+
+        private async Task UpdateSyncTransactionAsync(SyncDriver driver, SyncTransaction syncTransaction, DbConnection connection, int success, int error, int currentPage)
+        {
+            syncTransaction.CurrentPage = currentPage;
+            syncTransaction.SuccessSync += success;
+            syncTransaction.FailedSync += error;
+            driver.LastRun = DateTime.Now;
+            //Now check if the total sync equal sucess sync
+            if (syncTransaction.TotalCounts == syncTransaction.SuccessSync)
+            {
+                //We need to close this sync and start new one
+                syncTransaction.SyncFinished = DateTime.Now;
+                driver.SyncStatus = SyncStatus.Completed;
+            }
+            //Update Trnasaction
+            _context.Entry(syncTransaction).State = EntityState.Modified;
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+        }
+
+        private async Task<SyncTransaction> InitTransactionSync(SyncDriver driver, DbConnection connection)
+        {
+            //Get the partial
+            var partialSync = _context.SyncTransactions
+                .Where(sync => sync.SyncMode == SyncMode.Partial)
+                .OrderByDescending(sync => sync.SyncDriverID).FirstOrDefault();
+            if (partialSync != null)
+            {
+                return partialSync;
+            }
+
             //Save Trnsaction based on driver id
             int totalCounts = 0;
-            var syncTransaction = await _context.SyncTransactions
+            var fullSync = await _context.SyncTransactions
                 .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full)
                 .FirstOrDefaultAsync();
-            if (syncTransaction != null)  //now need to check if completed or not
+            if (fullSync != null)  //now need to check if completed or not
             {
-                if (syncTransaction.TotalCounts == syncTransaction.SuccessSync)
+                if (fullSync.SuccessSync ==25)// fullSync.TotalCounts)
                 {
-                    //Thats mean we need to run partial Sync
-                    //Call total count
-                    totalCounts = await TotalRowsAsync(connection, driver.TableName);
-                    syncTransaction.TotalCounts = totalCounts;
-                    _context.Entry(syncTransaction).State = EntityState.Modified;
+                    //Count the insert or update date
+                    totalCounts = await TotalRowsUpdateAsync(connection, driver);
+                    //Mean we need to create partial sync 
+                    partialSync = new SyncTransaction
+                    {
+                        SyncDriverID = driver.SyncDriverID,
+                        FailedSync = 0,
+                        SuccessSync = 0,
+                        SyncStarted = DateTime.Now,
+                        TotalCounts = totalCounts,
+                        CurrentPage = 0,
+                        SyncMode = SyncMode.Partial
+                    };
+                    _context.SyncTransactions.Add(partialSync);
                     await _context.SaveChangesAsync();
-                    
+                    return partialSync;
                 }
+                else
+                    return fullSync;
             }
             else
             {
+                //Count the total of rows
                 totalCounts = await TotalRowsAsync(connection, driver.TableName);
                 //mean we need to run a full sync
-                syncTransaction = new SyncTransaction
+                fullSync = new SyncTransaction
                 {
                     SyncDriverID = driver.SyncDriverID,
                     FailedSync = 0,
                     SuccessSync = 0,
                     SyncStarted = DateTime.Now,
                     TotalCounts = totalCounts,
-                    CurrentPage = currentPage,
-                    SyncMode=SyncMode.Full
+                    CurrentPage = 0,
+                    SyncMode = SyncMode.Full
                 };
-                 _context.SyncTransactions.Add(syncTransaction);
+                _context.SyncTransactions.Add(fullSync);
+                await _context.SaveChangesAsync();
+                return fullSync;
             }
-            await _context.SaveChangesAsync();
+
 
         }
 
@@ -132,6 +189,17 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = $"select count(1) from {tableName}";
+                totalRows = await command.ExecuteScalarAsync();
+            }
+            return (int)totalRows;
+        }
+        public async Task<int> TotalRowsUpdateAsync(DbConnection connection, SyncDriver driver)
+        {
+            object totalRows;
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = $"select count(1) from {driver.TableName} where {driver.OrderByName} > '{driver.LastRun}'" +
+                    $" or ({driver.UpdateChekerName} is not null and {driver.UpdateChekerName}> '{driver.LastRun}' )";
                 totalRows = await command.ExecuteScalarAsync();
             }
             return (int)totalRows;
