@@ -13,12 +13,21 @@ namespace CL.ActiveEngine.Core.Data.Automation
         /// </summary>
         public string SchemaTableView => "select TABLE_NAME FROM ALL_SYNONYMS where OWNER=:owner";
 
-        public string SchemaColumnView => throw new NotImplementedException();
+        public string SchemaColumnView => "SELECT TABLE_NAME,COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name =:tableName";
 
-        public string SchemaColumnDateTimeView => throw new NotImplementedException();
+        public string SchemaColumnDateTimeView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='DATE'";
 
-        public string SchemaPKColumnView => throw new NotImplementedException();
+//        string colum = @" SELECT cols.table_name, cols.column_name
+//    FROM all_constraints cons, all_cons_columns cols
+//   WHERE     cols.table_name = :table_name
+//         AND cons.constraint_type = 'P'
+//         AND cons.constraint_name = cols.constraint_name
+//         AND cons.owner = cols.owner
+//ORDER BY cols.table_name, cols.position";
 
-        public string SchemaOnlyNumberView => throw new NotImplementedException();
+        public string SchemaPKColumnView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='NUMBER'";
+
+
+        public string SchemaOnlyNumberView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='NUMBER'";
     }
 }

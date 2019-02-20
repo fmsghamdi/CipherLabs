@@ -96,13 +96,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncData = await _context.SyncDrivers.FindAsync(id);
             ///Load Setting Table
             if (syncData.SyncStatus == SyncStatus.NotConfigured || syncData.SyncStatus == SyncStatus.Configured)
-            {
-                //Check the state of sync 
-                //if (!string.IsNullOrEmpty(syncData.TableName))//Load sync setting
-                //{
-                //    await SetupSyncSetting(syncData.SyncDriverID, syncData.TableName, syncData);
-                //    return PartialView("_SyncSettings");
-                //}
+            {               
                 //Retrive connection
                 if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
                 {
@@ -128,7 +122,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     var command = connection.CreateCommand();
                     command.CommandText = DbFactory.CreateSchemaView(DbType.Oracle).SchemaTableView;
                     var ownerParm = command.CreateParameter();
-                    ownerParm.ParameterName = ":owner";
+                    ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
                     ownerParm.Value = syncData.UserName.ToUpper();
                     command.Parameters.Add(ownerParm);
                     var reader = await command.ExecuteReaderAsync();
@@ -168,20 +162,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     _context.ColumnAttributeMappings.Add(col);
                 }
             }
-            //foreach (var mapping in mappingList)
-            //{
-            //    if (mapping.columnSelected)
-            //    {
-            //        var columnMapp = new ColumnAttributeMapping
-            //        {
-            //            Prefix = mapping.prefix?.Replace(" ", string.Empty),//Remove spaces
-            //            ColumnName = mapping.name,
-            //            AttributeName = mapping.ad,
-            //            SyncDriverID = id
-            //        };
-            //        _context.ColumnAttributeMappings.Add(columnMapp);
-            //    }
-            //}
+           
 
             //Load SyncDriver
             var syncData = await _context.SyncDrivers.FindAsync(id);
@@ -196,11 +177,12 @@ namespace CL.ActiveEngine.Web.Controllers
 
         private async Task SetupSyncSetting(int id, string t, SyncDriver syncData)
         {
-            var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, syncData.MapConnection());
+            var connection = await DbFactory.CreateConnectionAsync(syncData.DbType, syncData.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaColumnDateTimeView;
+            command.CommandText =DbFactory.CreateSchemaView(syncData.DbType).SchemaColumnDateTimeView;
+
             var parameter = command.CreateParameter();
-            parameter.ParameterName = "@tableName";
+            parameter.ParameterName = DbFactory.CreateDbParameter(syncData.DbType).TableName;
             parameter.Value = t;
             command.Parameters.Add(parameter);
             var reader = await command.ExecuteReaderAsync();
@@ -215,7 +197,7 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
 
             //Get Primary Key List
-            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaPKColumnView;
+            command.CommandText =DbFactory.CreateSchemaView(syncData.DbType).SchemaPKColumnView;
 
             reader = await command.ExecuteReaderAsync();
             List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
@@ -230,8 +212,14 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
             //Set SyncId Bag
             ViewBag.SyncID = id;
-            //Passwrd Pattern Bag           
-            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaOnlyNumberView;
+
+            //Passwrd Pattern Bag   
+            command = connection.CreateCommand();
+            command.CommandText =DbFactory.CreateSchemaView(syncData.DbType).SchemaOnlyNumberView;
+            parameter = command.CreateParameter();
+            parameter.ParameterName = DbFactory.CreateDbParameter(syncData.DbType).TableName;
+            parameter.Value = t;
+            command.Parameters.Add(parameter);
             reader = await command.ExecuteReaderAsync();
             List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
             while (reader.Read())
@@ -292,8 +280,11 @@ namespace CL.ActiveEngine.Web.Controllers
             var connection = await DbFactory.CreateConnectionAsync(syncDriver.DbType, syncDriver.MapConnection());
             var command = connection.CreateCommand();
             command.CommandText =DbFactory.CreateSchemaView(syncDriver.DbType).SchemaColumnView;
-            var parm = command.CreateParameter();
-            parm.ParameterName = "@tableName";
+            //Get Parameter provider 
+            var dbParameter = DbFactory.CreateDbParameter(syncDriver.DbType);
+            var parm = command.CreateParameter();    
+
+            parm.ParameterName = dbParameter.TableName;
             parm.Value = t;
             command.Parameters.Add(parm);
             var reader = await command.ExecuteReaderAsync();

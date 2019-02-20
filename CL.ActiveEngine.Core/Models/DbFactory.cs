@@ -35,5 +35,13 @@ namespace CL.ActiveEngine.Core.Models
                 return new OracleSchemaInformationView();
             return null; //In case of more Provider
         }
+        public static IDbParameter CreateDbParameter(DbType dbType)
+        {
+            if (dbType == DbType.SQLServer)
+                return new SQLDbParameter();
+            else if (dbType == DbType.Oracle)
+                return new OracleDbParameter();
+            return null; //In case of more Provider
+        }
     }
 }
