@@ -81,10 +81,13 @@
             });
             $("#dataSource").change(function () {
                 var sourceType = $(this).val();
-                if (sourceType == 1)
+                if (sourceType == 1) {
                     $("#sqlBox").removeClass('hide');
+                    $("#oraclBox").addClass('hide');
+                }
                 else {
                     $("#sqlBox").addClass('hide');
+                    $("#oracleBox").removeClass('hide');
                 }
             });
             //Save DataSource

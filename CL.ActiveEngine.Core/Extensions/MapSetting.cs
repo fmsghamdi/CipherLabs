@@ -1,6 +1,8 @@
 ﻿
 
+using CL.ActiveEngine.Core.Drivers;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.ViewModel;
 
 namespace CL.ActiveEngine.Core.Extensions
 {
@@ -20,7 +22,45 @@ namespace CL.ActiveEngine.Core.Extensions
                     UserName = driver.UserName
                 };
             }
+            if(driver.DbType==DbType.Oracle)
+            {
+                return new OracleSetting
+                {
+                    Passowrd = driver.Password,
+                    TnsName = driver.TnsConnection,
+                    UserName = driver.UserName
+                };
+            }
             return null;
+        }
+        /// <summary>
+        /// Map from ViewModel driver
+        /// </summary>
+        /// <param name="driverViewModel">SyncDriver ViewModel</param>
+        /// <returns></returns>
+        public static SyncDriver MapFromViewModel(this SyncDriverViewModel driverViewModel)
+        {
+            SyncDriver driver = new SyncDriver();
+            driver.DatabaseName = driverViewModel.DatabaseName;
+            driver.DbType = driverViewModel.DbType;
+            driver.IntegratedSecurity = driverViewModel.IntegratedSecurity;
+            driver.TableName = driverViewModel.TableName;                       
+            if (driver.DbType == DbType.SQLServer)
+            {
+                driver.UserName = driverViewModel.SQLUserName;
+                driver.Password = driverViewModel.SQLPassword;
+                driver.ServerName = driverViewModel.ServerName;
+            }
+            else
+            {
+                driver.UserName = driverViewModel.OracleUserName;
+                driver.Password = driverViewModel.OraclePassword;
+            }
+            driver.TnsConnection = driverViewModel.TnsConnection;
+            driver.SyncName = driverViewModel.SyncName;
+            driver.SyncDescription = driverViewModel.SyncDescription;
+            driver.DbType = driverViewModel.DbType;
+            return driver;
         }
     }
 }

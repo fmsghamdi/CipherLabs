@@ -1,7 +1,7 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
-using CL.ActiveEngine.Web.Data.Automation;
+using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -95,69 +95,53 @@ namespace CL.ActiveEngine.Web.Controllers
             ////Load the mapping view
             var syncData = await _context.SyncDrivers.FindAsync(id);
             ///Load Setting Table
-            if (syncData.SyncStatus == SyncStatus.NotConfigured || syncData.SyncStatus==SyncStatus.Configured) 
+            if (syncData.SyncStatus == SyncStatus.NotConfigured || syncData.SyncStatus == SyncStatus.Configured)
             {
+                //Check the state of sync 
+                //if (!string.IsNullOrEmpty(syncData.TableName))//Load sync setting
+                //{
+                //    await SetupSyncSetting(syncData.SyncDriverID, syncData.TableName, syncData);
+                //    return PartialView("_SyncSettings");
+                //}
                 //Retrive connection
                 if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
                 {
-                    //Check the state of sync 
-                    if (!string.IsNullOrEmpty(syncData.TableName))//Load sync setting
+
+                    var sqlSetting = syncData.MapConnection();
+                    var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, sqlSetting);
+                    var command = connection.CreateCommand();
+                    command.CommandText = DbFactory.CreateSchemaView(DbType.SQLServer).SchemaTableView;
+                    var reader = await command.ExecuteReaderAsync();
+                    List<DbTable> tableList = new List<DbTable>();
+                    while (reader.Read())
                     {
-                        await SetupSyncSetting(syncData.SyncDriverID, syncData.TableName, syncData);                                                
-                        return PartialView("_SyncSettings");
+                        tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
                     }
-                    else
+                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+                    ViewBag.SyncID = syncData.SyncDriverID;
+                    return PartialView("_MappingData");
+                }
+                if (syncData.DbType == DbType.Oracle)
+                {
+                    var oracleSetting = syncData.MapConnection();
+                    var connection = await DbFactory.CreateConnectionAsync(DbType.Oracle, oracleSetting);
+                    var command = connection.CreateCommand();
+                    command.CommandText = DbFactory.CreateSchemaView(DbType.Oracle).SchemaTableView;
+                    var ownerParm = command.CreateParameter();
+                    ownerParm.ParameterName = ":owner";
+                    ownerParm.Value = syncData.UserName.ToUpper();
+                    command.Parameters.Add(ownerParm);
+                    var reader = await command.ExecuteReaderAsync();
+                    List<DbTable> tableList = new List<DbTable>();
+                    while (reader.Read())
                     {
-                        var sqlSetting = syncData.MapConnection();
-                        var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, sqlSetting);
-                        var command = connection.CreateCommand();
-                        command.CommandText = SchemaInformationView.SchemaTableView;
-                        var reader = await command.ExecuteReaderAsync();
-                        List<DbTable> tableList = new List<DbTable>();
-                        while (reader.Read())
-                        {
-                            tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
-                        }
-                        ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-                        ViewBag.SyncID = syncData.SyncDriverID;
-                        return PartialView("_MappingData");
+                        tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
                     }
+                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+                    ViewBag.SyncID = syncData.SyncDriverID;
+                    return PartialView("_MappingData");
                 }
             }
-            //var dbSetting = new DbSetting { ServerName = syncData.ServerName, DataBaseName = syncData.DatabaseName };
-            //var tableList = GetTableFromDb(dbSetting);
-            //ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            ////Load All datetimes settings
-            ////var dateTimeList= select* from INFORMATION_SCHEMA.COLUMNS where Table_Name
-            //var connectionString = $"Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true";
-            //SqlConnection connection = new SqlConnection(connectionString);
-            //connection.Open();
-            //SqlCommand command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE='datetime' and TABLE_NAME=N'Students'", connection);
-            //var reader = await command.ExecuteReaderAsync();
-            //List<DbDateTime> dateTimeList = new List<DbDateTime>();
-            //while (reader.Read())
-            //{
-            //    dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
-            //}
-            //ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
-            ////Get Password Patterns
-            //ViewBag.PatternList = new SelectList(GetPasswordPattern("Students"), "ColumnName", "ColumnName");
-            ////Get Active Directory OU List
-            //var ouList = GetActiveDirectoryOu();
-            //ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
-            //ViewBag.SyncID = id;
-            ////Get Primary Key List
-            //command = new SqlCommand("select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = N'Students'", connection);
-            //reader = await command.ExecuteReaderAsync();
-            //List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
-            //while (reader.Read())
-            //{
-            //    pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
-            //}
-            //ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
-            //ViewBag.ColumnList = GetTableCoulumn("Students");
-            //ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
-
             //Check if Mapping exist so load to final step
             return PartialView("_MappingData");
         }
@@ -214,7 +198,7 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, syncData.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText = SchemaInformationView.SchemaColumnDateTimeView;
+            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaColumnDateTimeView;
             var parameter = command.CreateParameter();
             parameter.ParameterName = "@tableName";
             parameter.Value = t;
@@ -231,7 +215,7 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
 
             //Get Primary Key List
-            command.CommandText = SchemaInformationView.SchemaPKColumnView;
+            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaPKColumnView;
 
             reader = await command.ExecuteReaderAsync();
             List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
@@ -247,7 +231,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Set SyncId Bag
             ViewBag.SyncID = id;
             //Passwrd Pattern Bag           
-            command.CommandText = SchemaInformationView.ScemaNumbersView;
+            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaOnlyNumberView;
             reader = await command.ExecuteReaderAsync();
             List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
             while (reader.Read())
@@ -307,7 +291,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncDriver = await _context.SyncDrivers.FindAsync(id);
             var connection = await DbFactory.CreateConnectionAsync(syncDriver.DbType, syncDriver.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText = SchemaInformationView.SchemaColumnView;
+            command.CommandText =DbFactory.CreateSchemaView(syncDriver.DbType).SchemaColumnView;
             var parm = command.CreateParameter();
             parm.ParameterName = "@tableName";
             parm.Value = t;
@@ -344,20 +328,21 @@ namespace CL.ActiveEngine.Web.Controllers
         /// <param name="driver"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> SaveDataSource(SyncDriver driver)
+        public async Task<IActionResult> SaveDataSource(SyncDriverViewModel driverViewModel)
         {
+            SyncDriver driver = driverViewModel.MapFromViewModel();
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
-            //Return the get coloumn
-            var dbSetting = new DbSetting
-            {
-                ServerName = driver.ServerName,
-                DataBaseName = driver.DatabaseName
-            };
+            ////Return the get coloumn
+            //var dbSetting = new DbSetting
+            //{
+            //    ServerName = driver.ServerName,
+            //    DataBaseName = driver.DatabaseName
+            //};
             //var tableList = GetTableFromDb(dbSetting);
             var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, driver.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText = SchemaInformationView.SchemaTableView;
+            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaTableView;
             var reader = await command.ExecuteReaderAsync();
             List<DbTable> tableList = new List<DbTable>();
             while (reader.Read())

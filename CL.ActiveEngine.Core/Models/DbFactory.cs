@@ -1,4 +1,6 @@
-﻿using System.Data.Common;
+﻿using CL.ActiveEngine.Core.Data.Automation;
+using Oracle.ManagedDataAccess.Client;
+using System.Data.Common;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
 
@@ -17,11 +19,21 @@ namespace CL.ActiveEngine.Core.Models
                 await connection.OpenAsync();
                 return connection;
             }
+            else if(databaseType==DbType.Oracle)
+            {
+                var connection = new OracleConnection(dbSetting.ConnectionName());
+                await connection.OpenAsync();
+                return connection;
+            }
             return null;
         }
-        public static SqlSetting GetSqlSetting()
+        public static ISchemaInformationView CreateSchemaView(DbType dataBaseType)
         {
-            return new SqlSetting();
+            if (dataBaseType == DbType.SQLServer)
+                return new SQLSchemaInformationView();
+            else if (dataBaseType == DbType.Oracle)
+                return new OracleSchemaInformationView();
+            return null; //In case of more Provider
         }
     }
 }
