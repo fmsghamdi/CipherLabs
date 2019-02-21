@@ -30,6 +30,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
 
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
+            var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
             //Load the connection map
             var syncColumns = _context.ColumnAttributeMappings;
             // Get Colummns list 
@@ -46,8 +47,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             await UpdateDriverStatusAsync(driver);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
-                var selectQuery = $"select {driver.PKName},{driver.EmailColumn}, {columnList} from {driver.TableName}" +
-                    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
+                //var selectQuery = $"select {driver.PKName},{driver.EmailColumn}, {columnList} from {driver.TableName}" +
+                //    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
+                string selectQuery = "";
+                if (driver.DbType == DbType.SQLServer)
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn, columnList, driver.TableName, driver.OrderByName, currentPage, pageSize);
+                else
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn, columnList, driver.TableName,driver.OrderByName, currentPage * pageSize, pageSize*(currentPage+1));
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -85,8 +91,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
 
-                var syncResult = await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
-                await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
+                //var syncResult = await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
+                //await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
             }
         }
         /// <summary>
@@ -138,7 +144,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 .FirstOrDefaultAsync();
             if (fullSync != null)  //now need to check if completed or not
             {
-                if (fullSync.SuccessSync ==25)// fullSync.TotalCounts)
+                if (fullSync.SuccessSync == 25)// fullSync.TotalCounts)
                 {
                     //Count the insert or update date
                     totalCounts = await TotalRowsUpdateAsync(connection, driver);
@@ -185,13 +191,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
 
         public async Task<int> TotalRowsAsync(DbConnection connection, string tableName)
         {
-            object totalRows;
+            object totalRows = 0;
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = $"select count(1) from {tableName}";
                 totalRows = await command.ExecuteScalarAsync();
             }
-            return (int)totalRows;
+            return int.Parse(totalRows.ToString());
         }
         public async Task<int> TotalRowsUpdateAsync(DbConnection connection, SyncDriver driver)
         {

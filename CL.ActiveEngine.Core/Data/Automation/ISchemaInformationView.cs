@@ -26,5 +26,6 @@
         /// Get Only Numbers data type columns
         /// </summary>
         string SchemaOnlyNumberView { get; }
+        string PaginationView { get;  }
     }
 }

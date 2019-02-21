@@ -40,5 +40,7 @@
 
         public string SchemaOnlyNumberView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
                                               " where TABLE_NAME=@tableName and(DATA_TYPE= 'float' or DATA_TYPE = 'int')";
+
+        public string PaginationView => "select {0},{1}, {2} from {3} order by {4} offset {5} * {6} rows fetch next {6} rows only";
     }
 }
