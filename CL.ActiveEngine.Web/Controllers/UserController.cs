@@ -331,9 +331,17 @@ namespace CL.ActiveEngine.Web.Controllers
             //    DataBaseName = driver.DatabaseName
             //};
             //var tableList = GetTableFromDb(dbSetting);
-            var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, driver.MapConnection());
+            var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText =DbFactory.CreateSchemaView(DbType.SQLServer).SchemaTableView;
+            command.CommandText =DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;
+            if(driverViewModel.DbType==DbType.Oracle)
+            {
+                var ownerName=DbFactory.CreateDbParameter(driverViewModel.DbType).OwnerName;
+                var ownerParm = command.CreateParameter();
+                ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
+                ownerParm.Value = driverViewModel.OracleUserName.ToUpper();
+                command.Parameters.Add(ownerParm);
+            }
             var reader = await command.ExecuteReaderAsync();
             List<DbTable> tableList = new List<DbTable>();
             while (reader.Read())
