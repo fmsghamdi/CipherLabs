@@ -297,7 +297,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     ColumnName = reader["COLUMN_NAME"].ToString()
                 });
             }
-            ViewBag.ColumnList = columnList;
+            ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
             ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
             return PartialView();
         }

@@ -113,7 +113,7 @@
                 });
             });
             //Add select2 to each AD attribute for easy search
-            $(".ad-attribute").select2();
+            $(".ad-attribute").select2({ width: '100%' });
             $(".column-check").click(function () {
                 columnID = $(this).data("column");
                 var attrID = "[data-ad=" + columnID + "]";
@@ -149,7 +149,7 @@
                 var formData = $("#mappingForm").serialize();
 
                 $.ajax({
-                    url: "/user/savemapping/" + syncID+"?t="+table,
+                    url: "/user/savemapping/" + syncID + "?t=" + table,
                     type: "POST",
                     data: formData,
                     contentType: "application/x-www-form-urlencoded; charset=UTF-8"
@@ -169,19 +169,85 @@
                     $("#fixed").addClass('hide');
                 }
             });
-            //Save DataSource
-            //$("#saveSetting").off('click').on('click', function (event) {
-            //    var isFormValid = $("#settingForm").valid();
 
-            //    var formData = $("#settingForm").serialize();
-            //    var id = $(this).data('sync-id');
-            //    $.ajax({
-            //        url: "/user/savesetting/" + id,
-            //        type: "POST",
-            //        data: formData,
-            //        contentType: "application/x-www-form-urlencoded; charset=UTF-8"
-            //    })
-            //});
+            /*Mapping Region*/
+            var arr;
+            $("#valueType").change(function () {
+                var value = $(this).val();
+                if (value == 1) {
+                    $("#valueBox").removeClass('hide');
+                    $("#adBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+
+                    $("#fixedValue").removeClass('hide');
+                    $("#db").addClass('hide');
+
+                }
+                else if (value == 2) {
+
+                    $("#valueBox").removeClass('hide');
+                    $("#adBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+                    $("#db").removeClass('hide');
+                    $("#ad").removeClass('hide');
+
+                    $("#fixedValue").addClass('hide');
+                }
+                else {
+                    $("#valueBox").addClass('hide');
+                    $("#adBox").addClass('hide');
+                    $("#fixedValue").hide();
+                    $("#db").addClass('hide');
+                    $("#ad").addClass('hide');
+                }
+            });
+            $("#addMapping").click(function () {
+                var columnValue, adAttribute, valueType,prefixValue;
+                valueType = $("#valueType").val();
+                prefixValue = $("#prefixValue").val();
+                if (valueType == 0) {
+                    alert("Select Value Type");
+                    return;
+                }
+                else {
+                    if (valueType == 1 && !$("#fixedValue").val()) {
+                        alert("Please enter value");
+                        return;
+                    }
+                    if (valueType == 2 && $("#db").val() == 0) {
+                        alert("Please enter Database value");
+                        return;
+                    }
+                    if ($("#ad").val() == 0) {
+                        alert("Please Select Active Directory attribute");
+                        return;
+                    }
+                }
+                //Retrive value from textarea
+                if (arr == null) {
+                    arr = new Array();
+
+                }
+                else {
+                    arr = JSON.parse($("#output").val());
+                    console.log(arr);
+                }
+                if (valueType == 1) //Fixed value
+                    columnValue = $("#fixedValue").val();
+                else
+                    columnValue = $("#db").val();
+
+                adAttribute = $("#ad").val();
+                arr.push({
+                    columnValue: columnValue,
+                    adAttribute: adAttribute,
+                    prefix:prefixValue
+                });
+             
+                var textedJson = JSON.stringify(arr, null, 2);
+                $('#output').val(textedJson);
+            });
+            /*End Mapping Region*/
             $.validator.unobtrusive.parse("#settingForm");
         });
         //End Ajaxcomplete
