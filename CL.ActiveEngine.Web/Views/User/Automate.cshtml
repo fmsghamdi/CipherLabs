@@ -114,6 +114,7 @@
             });
             //Add select2 to each AD attribute for easy search
             $(".ad-attribute").select2({ width: '100%' });
+            $("#OUName").select2({ width: '100%' }); 
             $(".column-check").click(function () {
                 columnID = $(this).data("column");
                 var attrID = "[data-ad=" + columnID + "]";
@@ -146,13 +147,12 @@
             $("#saveMapping").off('click').on('click', function () {
                 var syncID = $(this).data('sync-id');
                 var table = $("#tableList").val();
-                var formData = $("#mappingForm").serialize();
+                var formData = $("#output").val();
 
                 $.ajax({
                     url: "/user/savemapping/" + syncID + "?t=" + table,
                     type: "POST",
-                    data: formData,
-                    contentType: "application/x-www-form-urlencoded; charset=UTF-8"
+                    data: { output: formData }
                 }).done(function (data) {
                     $("#wizard").html(data);
                 });
@@ -169,7 +169,14 @@
                     $("#fixed").addClass('hide');
                 }
             });
-
+            $("#enableEmail").change(function () {
+                var isCheckd = $(this).is(':checked');
+                if (isCheckd) {
+                    $("#emailBox").removeClass('hide');
+                }
+                else
+                    $("#emailBox").addClass('hide');
+            });
             /*Mapping Region*/
             var arr;
             $("#valueType").change(function () {
@@ -202,9 +209,10 @@
                 }
             });
             $("#addMapping").click(function () {
-                var columnValue, adAttribute, valueType,prefixValue;
+                var columnValue, adAttribute, valueType, prefixValue,postfixValue, dynamicValue;
                 valueType = $("#valueType").val();
                 prefixValue = $("#prefixValue").val();
+                postfixValue = $("#postfixValue").val();
                 if (valueType == 0) {
                     alert("Select Value Type");
                     return;
@@ -233,17 +241,24 @@
                     console.log(arr);
                 }
                 if (valueType == 1) //Fixed value
+                {
                     columnValue = $("#fixedValue").val();
-                else
+                    dynamicValue = "false";
+                }
+                else {
                     columnValue = $("#db").val();
+                    dynamicValue = "true";
+                }
 
                 adAttribute = $("#ad").val();
                 arr.push({
                     columnValue: columnValue,
                     adAttribute: adAttribute,
-                    prefix:prefixValue
+                    prefix: prefixValue,
+                    postfix:postfixValue,
+                    dynamic: dynamicValue
                 });
-             
+                $("#prefixValue").val("");
                 var textedJson = JSON.stringify(arr, null, 2);
                 $('#output').val(textedJson);
             });

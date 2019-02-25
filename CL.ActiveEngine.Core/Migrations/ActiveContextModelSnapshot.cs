@@ -29,7 +29,9 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("ColumnName");
 
-                    b.Property<int>("Order");
+                    b.Property<bool>("DynamicType");
+
+                    b.Property<string>("PostFix");
 
                     b.Property<string>("Prefix");
 

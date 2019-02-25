@@ -6,6 +6,7 @@ using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.DirectoryServices;
@@ -94,9 +95,14 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             ////Load the mapping view
             var syncData = await _context.SyncDrivers.FindAsync(id);
+            if (syncData.SyncStatus == SyncStatus.Configured || syncData.TableName != null) //Move to configure page
+            {
+                await SetupSyncSetting(syncData);
+                return PartialView("_SyncSettings");
+            }
             ///Load Setting Table
-            if (syncData.SyncStatus == SyncStatus.NotConfigured || syncData.SyncStatus == SyncStatus.Configured)
-            {               
+            if (syncData.SyncStatus == SyncStatus.NotConfigured)
+            {
                 //Retrive connection
                 if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
                 {
@@ -136,6 +142,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     return PartialView("_MappingData");
                 }
             }
+          
             //Check if Mapping exist so load to final step
             return PartialView("_MappingData");
         }
@@ -146,44 +153,46 @@ namespace CL.ActiveEngine.Web.Controllers
         /// <param name="mappingList">Mapping List</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> SaveMapping(int id, string t, List<ActiveDirectoryMapping> mappingList)
+        public async Task<IActionResult> SaveMapping(int id, string t, string output)
         {
-            //Mapping after group by
-            var grouped = mappingList.GroupBy(c => c.ad);
-            foreach (var group in grouped)
+            var mappingList = JsonConvert.DeserializeObject<List<ActiveDirectoryMapping>>(output);
+
+
+            foreach (var map in mappingList)
             {
-                if (group.Key != null)
-                {
-                    ColumnAttributeMapping col = new ColumnAttributeMapping();
-                    col.AttributeName = group.Key;
-                    col.ColumnName = string.Join(",", group.OrderBy(c => c.Order).Select(c => c.name).ToList());
-                    col.Prefix = group.Select(c => c.prefix?.Replace(" ", string.Empty)).FirstOrDefault();//Remove spaces
-                    col.SyncDriverID = id;
-                    _context.ColumnAttributeMappings.Add(col);
-                }
+
+                ColumnAttributeMapping col = new ColumnAttributeMapping();
+                col.AttributeName = map.AdAttribute;
+                col.ColumnName = map.ColumnValue;
+                col.Prefix = map.Prefix ?? null;
+                col.PostFix = map.PostFix ?? null; 
+                col.DynamicType = map.Dynamic;
+                col.SyncDriverID = id;
+                _context.ColumnAttributeMappings.Add(col);
+
             }
-           
 
             //Load SyncDriver
             var syncData = await _context.SyncDrivers.FindAsync(id);
             //Set Table Name
             syncData.TableName = t;
+
             _context.Entry(syncData).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             //Load Table and columns
-            await SetupSyncSetting(id, t, syncData);
+            await SetupSyncSetting(syncData);
             return PartialView("_SyncSettings");
         }
 
-        private async Task SetupSyncSetting(int id, string t, SyncDriver syncData)
+        private async Task SetupSyncSetting(SyncDriver syncData)
         {
             var connection = await DbFactory.CreateConnectionAsync(syncData.DbType, syncData.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText =DbFactory.CreateSchemaView(syncData.DbType).SchemaColumnDateTimeView;
+            command.CommandText = DbFactory.CreateSchemaView(syncData.DbType).SchemaColumnDateTimeView;
 
             var parameter = command.CreateParameter();
             parameter.ParameterName = DbFactory.CreateDbParameter(syncData.DbType).TableName;
-            parameter.Value = t;
+            parameter.Value = syncData.TableName;
             command.Parameters.Add(parameter);
             var reader = await command.ExecuteReaderAsync();
             //Read DateTime forTable
@@ -197,7 +206,7 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
 
             //Get Primary Key List
-            command.CommandText =DbFactory.CreateSchemaView(syncData.DbType).SchemaPKColumnView;
+            command.CommandText = DbFactory.CreateSchemaView(syncData.DbType).SchemaPKColumnView;
 
             reader = await command.ExecuteReaderAsync();
             List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
@@ -211,14 +220,14 @@ namespace CL.ActiveEngine.Web.Controllers
             var ouList = GetActiveDirectoryOu();
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
             //Set SyncId Bag
-            ViewBag.SyncID = id;
+            ViewBag.SyncID = syncData.SyncDriverID;
 
             //Passwrd Pattern Bag   
             command = connection.CreateCommand();
-            command.CommandText =DbFactory.CreateSchemaView(syncData.DbType).SchemaOnlyNumberView;
+            command.CommandText = DbFactory.CreateSchemaView(syncData.DbType).SchemaOnlyNumberView;
             parameter = command.CreateParameter();
             parameter.ParameterName = DbFactory.CreateDbParameter(syncData.DbType).TableName;
-            parameter.Value = t;
+            parameter.Value = syncData.TableName;
             command.Parameters.Add(parameter);
             reader = await command.ExecuteReaderAsync();
             List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
@@ -279,10 +288,10 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncDriver = await _context.SyncDrivers.FindAsync(id);
             var connection = await DbFactory.CreateConnectionAsync(syncDriver.DbType, syncDriver.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText =DbFactory.CreateSchemaView(syncDriver.DbType).SchemaColumnView;
+            command.CommandText = DbFactory.CreateSchemaView(syncDriver.DbType).SchemaColumnView;
             //Get Parameter provider 
             var dbParameter = DbFactory.CreateDbParameter(syncDriver.DbType);
-            var parm = command.CreateParameter();    
+            var parm = command.CreateParameter();
 
             parm.ParameterName = dbParameter.TableName;
             parm.Value = t;
@@ -333,10 +342,10 @@ namespace CL.ActiveEngine.Web.Controllers
             //var tableList = GetTableFromDb(dbSetting);
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText =DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;
-            if(driverViewModel.DbType==DbType.Oracle)
+            command.CommandText = DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;
+            if (driverViewModel.DbType == DbType.Oracle)
             {
-                var ownerName=DbFactory.CreateDbParameter(driverViewModel.DbType).OwnerName;
+                var ownerName = DbFactory.CreateDbParameter(driverViewModel.DbType).OwnerName;
                 var ownerParm = command.CreateParameter();
                 ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
                 ownerParm.Value = driverViewModel.OracleUserName.ToUpper();

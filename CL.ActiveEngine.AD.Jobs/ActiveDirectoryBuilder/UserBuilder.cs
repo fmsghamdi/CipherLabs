@@ -10,7 +10,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
 {
     public class UserBuilder
     {
-        public static async Task<(int success, int error)> CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context)
+        public static (int success, int error) CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context)
         {
             int succesSyncCount = 0, failedSyncCount = 0;
             try

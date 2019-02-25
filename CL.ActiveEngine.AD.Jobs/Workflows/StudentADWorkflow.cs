@@ -32,13 +32,14 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
             //Load the connection map
-            var syncColumns = _context.ColumnAttributeMappings;
+            var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
             // Get Colummns list 
-            string columnList = string.Join(",", syncColumns.Select(c => c.ColumnName).ToList());
+            string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).ToList()); //Load only dynamic data
+            var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList(); //Load only static values
             ////Build select statment
             //Get total row count
-            int rowsCount = 15; //just for rext
-            int pageSize = 5;
+            int rowsCount = 1; //just for rext
+            int pageSize = 1;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
             var currentSync = await InitTransactionSync(driver, connection);
@@ -50,10 +51,10 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 //var selectQuery = $"select {driver.PKName},{driver.EmailColumn}, {columnList} from {driver.TableName}" +
                 //    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
                 string selectQuery = "";
-                if (driver.DbType == DbType.SQLServer)
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn, columnList, driver.TableName, driver.OrderByName, currentPage, pageSize);
+                if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage, pageSize);
                 else
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn, columnList, driver.TableName,driver.OrderByName, currentPage * pageSize, pageSize*(currentPage+1));
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1));
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -70,17 +71,25 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                         int colIndex = 1;
                         foreach (var ccol in cols)
                         {
-                            columnBuilder.Append(column.Prefix);
-                            columnBuilder.Append(reader[ccol]);
-                            if (colIndex < cols.Count())
-                                columnBuilder.Append(" ");
-                            colIndex++;
+                            if (column.DynamicType == true) //Mean value from db
+                            {
+                                columnBuilder.Append(column.Prefix);
+                                columnBuilder.Append(reader[ccol]);
+                                if (colIndex < cols.Count())
+                                    columnBuilder.Append(" ");
+                                colIndex++;
+                            }
+                            else //static Value
+                            {
+                                columnBuilder.Append(ccol);
+                            }
                         }
                         map.ColumnValue = columnBuilder.ToString();
                         map.AttributeName = column.AttributeName;
                         userMap.Add(map);
-                        //Set Email
-                        map.Emiil = string.Concat(driver.EmailPrefix, reader[driver.EmailColumn], "@", driver.EmailDomain).Trim();
+                        if (!string.IsNullOrEmpty(map.Emiil))
+                            //Set Email
+                            map.Emiil = string.Concat(driver.EmailPrefix, reader[driver.EmailColumn], "@", driver.EmailDomain).Trim();
                         //Set Password
                         if (driver.PasswordType == PaswordTypeOption.Fixed)
                             map.Password = driver.PasswordFixedValue;
@@ -91,8 +100,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
 
-                //var syncResult = await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
-                //await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
+                var syncResult =  UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
+                await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
             }
         }
         /// <summary>

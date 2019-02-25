@@ -22,7 +22,8 @@ namespace CL.ActiveEngine.Core.Models
         /// </summary>
         public string AttributeName { get; set; }
         public string Prefix { get; set; }
-        public int Order { get; set; }
+        public string PostFix { get; set; }
+        public bool DynamicType { get; set; }
         #region ForeignKey
         [ForeignKey("SyncDriver")]
         public int SyncDriverID { get; set; }

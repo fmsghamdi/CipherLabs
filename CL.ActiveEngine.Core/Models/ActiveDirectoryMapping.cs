@@ -7,10 +7,10 @@ namespace CL.ActiveEngine.Core.Models
 {
     public class ActiveDirectoryMapping
     {
-        public bool columnSelected { get; set; }
-        public string name { get; set; }
-        public string prefix { get; set; }
-        public int Order { get; set; }
-        public string ad { get; set; }
+        public string ColumnValue { get; set; }
+        public string AdAttribute { get; set; }
+        public string Prefix { get; set; }
+        public string PostFix { get; set; }
+        public bool Dynamic { get; set; }
     }
 }
