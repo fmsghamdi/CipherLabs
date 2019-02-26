@@ -31,10 +31,7 @@ namespace CL.ActiveEngine.Core.Models
         public PaswordTypeOption PasswordType { get; set; }
         public string PasswordFixedValue { get; set; }
         public string PasswordSuffix { get; set; }
-        public string PasswordSuffixValue { get; set; }
-        public string EmailPrefix { get; set; }
-        public string EmailColumn { get; set; }
-        public string EmailDomain { get; set; }
+        public string PasswordSuffixValue { get; set; }      
         #endregion
     }
 }

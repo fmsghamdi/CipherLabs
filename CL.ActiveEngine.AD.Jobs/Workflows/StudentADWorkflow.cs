@@ -38,8 +38,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList(); //Load only static values
             ////Build select statment
             //Get total row count
-            int rowsCount = await TotalRowsAsync(connection,driver.TableName); //just for rext
-            int pageSize = 100;
+            int rowsCount = 1;// await TotalRowsAsync(connection,driver.TableName); //just for rext
+            int pageSize = 1;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
             var currentSync = await InitTransactionSync(driver, connection);
@@ -52,9 +52,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 //    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
                 string selectQuery = "";
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage, pageSize,driver.PasswordSuffixValue);
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList,driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
                 else
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1),driver.PasswordSuffixValue);
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList,driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1), driver.PasswordSuffixValue);
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -84,12 +84,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                                 columnBuilder.Append(ccol);
                             }
                         }
-                        map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";;
+                        map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
                         map.AttributeName = column.AttributeName;
                         userMap.Add(map);
-                        if (!string.IsNullOrEmpty(map.Emiil))
-                            //Set Email
-                            map.Emiil = string.Concat(driver.EmailPrefix, reader[driver.EmailColumn], "@", driver.EmailDomain).Trim();
                         //Set Password
                         if (driver.PasswordType == PaswordTypeOption.Fixed)
                             map.Password = driver.PasswordFixedValue;
@@ -100,7 +97,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
 
-                var syncResult =  UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
+                var syncResult = UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
                 await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
             }
         }
@@ -226,7 +223,6 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         public dynamic ColumnValue { get; set; }
         public dynamic AttributeName { get; set; }
         public dynamic Prefix { get; set; }
-        public dynamic Emiil { get; set; }
         public dynamic Password { get; set; }
     }
 

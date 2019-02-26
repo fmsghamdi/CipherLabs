@@ -30,7 +30,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string SchemaOnlyNumberView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='NUMBER'";
 
-        public string PaginationView => @"SELECT {0},{1}, {2},{7}
+        public string PaginationView => @"SELECT {0},{1}, {2},
                                             FROM (SELECT t.*,
                                             ROW_NUMBER () OVER (ORDER BY t.{4} ASC)
                                             line_number

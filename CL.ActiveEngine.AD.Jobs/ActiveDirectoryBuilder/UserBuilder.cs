@@ -19,7 +19,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                 foreach (KeyValuePair<string, List<Mapper>> mapKey in mapperList)
                 {
 
-                    var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password, m.Emiil }).FirstOrDefault();
+                    var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password }).FirstOrDefault();
                     DirectoryEntry newUser;
                     newUser = SearchBuilder.FindUser(OUName, basicInformation.ColumnValue);
                     if (newUser == null) //mean we need to create otherwise just update it
@@ -36,17 +36,21 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                     if (map.AttributeName.ToLower() != "cn")
                                         newUser.Properties[map.AttributeName].Value = map.ColumnValue;
                             }
-                            //Enable User Account
-                            newUser.CommitChanges();
-                            int val = (int)newUser.Properties["userAccountControl"].Value;
-                            newUser.Properties["userAccountControl"].Value = val & ~0x2;
-                            newUser.Invoke("SetPassword", new object[] {  basicInformation.Password });
-                            newUser.CommitChanges();
-                            ////Password never expire
-                            //int exp = (int)newUser.Properties["userAccountControl"].Value;
-                            //newUser.Properties["userAccountControl"].Value = exp | 0x0001;
+                         
                             newUser.CommitChanges();
 
+                            newUser.Invoke("SetPassword", new object[] { "#bluecipher11" });// basicInformation.Password });
+                            newUser.CommitChanges();
+
+                           
+                            var val = (int)newUser.Properties["userAccountControl"].Value;
+                            newUser.Properties["userAccountControl"].Value = val | 0x10000 ;
+                            newUser.CommitChanges();
+
+                            //UF_ACCOUNTDISABLE 0x0002
+                            val = (int)newUser.Properties["userAccountControl"].Value;
+                            newUser.Properties["userAccountControl"].Value = val & ~0x0002;
+                            newUser.CommitChanges();
                             newUser.Close();
                             succesSyncCount++;
                         }

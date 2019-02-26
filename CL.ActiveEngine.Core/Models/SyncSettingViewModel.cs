@@ -24,15 +24,6 @@ namespace CL.ActiveEngine.Core.Models
         public string PasswordSuffix { get; set; }
         [Required(ErrorMessage = "Select Password suffix value")]
         public string PasswordSuffixValue { get; set; }
-
-
-        [Display(Name = "Email Prefix")]
-        public string EmailPrefix { get; set; }
-        [Required(ErrorMessage = "Select EMail Column value")]
-        [Display(Name = "Email Column")]
-        public string EmailColumn { get; set; }
-        [Display(Name = "Email Domain")]
-        [Required(ErrorMessage = "Select Email Domain")]
-        public string EmailDomain { get; set; }
+        
     }
 }

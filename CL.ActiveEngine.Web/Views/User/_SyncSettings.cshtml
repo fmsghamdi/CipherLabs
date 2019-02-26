@@ -103,30 +103,7 @@
                     <div class="col-md-6 col-sm-6 col-xs-12">
                         <input  type="checkbox" id="enableEmail" />
                     </div>
-                </div>
-                <div class="hide" id="emailBox">
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                            Email Pattern
-                        </label>
-                        <div class="col-md-1 col-sm-12 col-xs-12 form-group">
-                            <input type="text" asp-for="EmailPrefix" placeholder="Prefix" class="form-control">
-                        </div>
-                        <div class="col-md-2 col-sm-12 col-xs-12 form-group">
-                            <select asp-for="EmailColumn" asp-items="ViewBag.PatternList" class="form-control col-md-7 col-xs-12">
-                                <option selected value="" disabled>Select Column</option>
-                            </select>
-                            <span asp-validation-for="EmailColumn"></span>
-                        </div>
-                        <div class="input-group col-md-2 col-sm-12 col-xs-12">
-                            <span class="input-group-btn">
-                                <button type="button" disabled class="btn btn-primary">@@</button>
-                            </span>
-                            <input type="text" asp-for="EmailDomain" class="form-control">
-                            <span asp-validation-for="EmailDomain"></span>
-                        </div>
-                    </div>
-                </div>
+                </div>                
                 <div class="form-group">
                     <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
                         Password Type <span class="required">*</span>

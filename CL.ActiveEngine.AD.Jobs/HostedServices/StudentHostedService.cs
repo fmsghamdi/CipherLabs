@@ -34,7 +34,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
                 await workflow.StartProcessingAsync();
 
             }
-            _logger.LogInformation("Timed Background Service is working.");
+            _logger.LogInformation("Timed Background Service is Finished.");
         }
         public Task StartAsync(CancellationToken cancellationToken)
         {

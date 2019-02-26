@@ -54,12 +54,6 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("DbType");
 
-                    b.Property<string>("EmailColumn");
-
-                    b.Property<string>("EmailDomain");
-
-                    b.Property<string>("EmailPrefix");
-
                     b.Property<short?>("IntegratedSecurity");
 
                     b.Property<DateTime?>("LastRun");
