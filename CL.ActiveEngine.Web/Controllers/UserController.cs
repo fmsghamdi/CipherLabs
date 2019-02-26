@@ -12,7 +12,6 @@ using System.Data.SqlClient;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
-using System.Linq;
 using System.Threading.Tasks;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -95,57 +94,94 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             ////Load the mapping view
             var syncData = await _context.SyncDrivers.FindAsync(id);
-            if (syncData.SyncStatus == SyncStatus.Configured || syncData.TableName != null) //Move to configure page
+
+            //Retrive connection
+            if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
+            {
+                return await GetSqlServerSetting(syncData);
+            }
+            if (syncData.DbType == DbType.Oracle)
+            {
+                return await GetOracleSetting(syncData);
+            }
+            //Check if Mapping exist so load to final step
+            return PartialView("_MappingData");
+        }
+        public async Task<IActionResult> Mapping(int id)
+        {
+            ////Load the mapping view
+            var syncData = await _context.SyncDrivers.FindAsync(id);
+
+            //Retrive connection
+            if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
+            {
+                return await GetSqlServerSetting(syncData);
+            }
+            if (syncData.DbType == DbType.Oracle)
+            {
+                return await GetOracleSetting(syncData);
+            }
+            //Check if Mapping exist so load to final step
+            return PartialView("_MappingData");
+        }
+
+        public async Task<IActionResult> Settings(int id)
+        {
+            ////Load the mapping view
+            var syncData = await _context.SyncDrivers.FindAsync(id);
+
+            //Retrive connection
+            if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
             {
                 await SetupSyncSetting(syncData);
                 return PartialView("_SyncSettings");
             }
-            ///Load Setting Table
-            if (syncData.SyncStatus == SyncStatus.NotConfigured)
+            if (syncData.DbType == DbType.Oracle)
             {
-                //Retrive connection
-                if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
-                {
-
-                    var sqlSetting = syncData.MapConnection();
-                    var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, sqlSetting);
-                    var command = connection.CreateCommand();
-                    command.CommandText = DbFactory.CreateSchemaView(DbType.SQLServer).SchemaTableView;
-                    var reader = await command.ExecuteReaderAsync();
-                    List<DbTable> tableList = new List<DbTable>();
-                    while (reader.Read())
-                    {
-                        tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
-                    }
-                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-                    ViewBag.SyncID = syncData.SyncDriverID;
-                    return PartialView("_MappingData");
-                }
-                if (syncData.DbType == DbType.Oracle)
-                {
-                    var oracleSetting = syncData.MapConnection();
-                    var connection = await DbFactory.CreateConnectionAsync(DbType.Oracle, oracleSetting);
-                    var command = connection.CreateCommand();
-                    command.CommandText = DbFactory.CreateSchemaView(DbType.Oracle).SchemaTableView;
-                    var ownerParm = command.CreateParameter();
-                    ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
-                    ownerParm.Value = syncData.UserName.ToUpper();
-                    command.Parameters.Add(ownerParm);
-                    var reader = await command.ExecuteReaderAsync();
-                    List<DbTable> tableList = new List<DbTable>();
-                    while (reader.Read())
-                    {
-                        tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
-                    }
-                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-                    ViewBag.SyncID = syncData.SyncDriverID;
-                    return PartialView("_MappingData");
-                }
+                await SetupSyncSetting(syncData);
+                return PartialView("_SyncSettings");
             }
-          
             //Check if Mapping exist so load to final step
+            return PartialView("_SyncSettings");
+        }
+        private async Task<IActionResult> GetOracleSetting(SyncDriver syncData)
+        {
+            var oracleSetting = syncData.MapConnection();
+            var connection = await DbFactory.CreateConnectionAsync(DbType.Oracle, oracleSetting);
+            var command = connection.CreateCommand();
+            command.CommandText = DbFactory.CreateSchemaView(DbType.Oracle).SchemaTableView;
+            var ownerParm = command.CreateParameter();
+            ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
+            ownerParm.Value = syncData.UserName.ToUpper();
+            command.Parameters.Add(ownerParm);
+            var reader = await command.ExecuteReaderAsync();
+            List<DbTable> tableList = new List<DbTable>();
+            while (reader.Read())
+            {
+                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
+            }
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            ViewBag.SyncID = syncData.SyncDriverID;
             return PartialView("_MappingData");
         }
+
+        private async Task<IActionResult> GetSqlServerSetting(SyncDriver syncData)
+        {
+            var sqlSetting = syncData.MapConnection();
+            var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, sqlSetting);
+            var command = connection.CreateCommand();
+            command.CommandText = DbFactory.CreateSchemaView(DbType.SQLServer).SchemaTableView;
+            var reader = await command.ExecuteReaderAsync();
+            List<DbTable> tableList = new List<DbTable>();
+            while (reader.Read())
+            {
+                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
+            }
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            ViewBag.SyncID = syncData.SyncDriverID;
+            return PartialView("_MappingData");
+        }
+
         /// <summary>
         /// 3- Mapping the attribute between Db and Active Directory
         /// </summary>
@@ -165,7 +201,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 col.AttributeName = map.AdAttribute;
                 col.ColumnName = map.ColumnValue;
                 col.Prefix = map.Prefix ?? null;
-                col.PostFix = map.PostFix ?? null; 
+                col.PostFix = map.PostFix ?? null;
                 col.DynamicType = map.Dynamic;
                 col.SyncDriverID = id;
                 _context.ColumnAttributeMappings.Add(col);
@@ -263,17 +299,17 @@ namespace CL.ActiveEngine.Web.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction("Automate");
         }
-        [HttpPost]
-        public IActionResult Mapping(int? id)
-        {
-            var tableList = GetTableFromDb(null);
-            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            return View();
-        }
-        public IActionResult Mapping()
-        {
-            return View();
-        }
+        //[HttpPost]
+        //public IActionResult Mapping(int? id)
+        //{
+        //    var tableList = GetTableFromDb(null);
+        //    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+        //    return View();
+        //}
+        //public IActionResult Mapping()
+        //{
+        //    return View();
+        //}
         public IActionResult PasswordOptions()
         {
             return View();

@@ -37,7 +37,16 @@
                                                 <td>@sync.DatabaseName</td>
                                                 <td>@sync.SyncStatus</td>
                                                 <td>
-                                                    <a href="#" class="configure" data-sync-id="@sync.SyncDriverID">Edit</a>
+                                                    @if (sync.SyncStatus == SyncStatus.NotConfigured)
+                                                    {
+                                                        <a href="#" id="configure" data-sync-id="@sync.SyncDriverID">Edit</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="#" id="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> @:|
+                                                        <a href="#" id="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
+                                                    }
+
                                                 </td>
                                             </tr>
                                         }
@@ -292,10 +301,28 @@
             }
         });
         //Read the configuration
-        $(".configure").click(function () {
+        $("#configure").click(function () {
             var syncID = $(this).data("sync-id");
             //Resuming Automation Wizard
             $.get("/user/resume/" + syncID, function (data) {
+                $("#empty").hide();
+                $("#wizard").html(data);
+            });
+        });
+        //Read the configuration
+        $("#configureMap").click(function () {
+            var syncID = $(this).data("sync-id");
+            //Resuming Automation Wizard
+            $.get("/user/mapping/" + syncID, function (data) {
+                $("#empty").hide();
+                $("#wizard").html(data);
+            });
+        });
+        //Read the configuration
+        $("#configureSync").click(function () {
+            var syncID = $(this).data("sync-id");
+            //Resuming Automation Wizard
+            $.get("/user/settings/" + syncID, function (data) {
                 $("#empty").hide();
                 $("#wizard").html(data);
             });
