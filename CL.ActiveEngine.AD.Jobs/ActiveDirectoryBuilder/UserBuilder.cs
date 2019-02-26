@@ -40,7 +40,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.CommitChanges();
                             int val = (int)newUser.Properties["userAccountControl"].Value;
                             newUser.Properties["userAccountControl"].Value = val & ~0x2;
-                            newUser.Invoke("SetPassword", new object[] { "#bluecipher11" });// {basicInformation.Password });
+                            newUser.Invoke("SetPassword", new object[] {  basicInformation.Password });
                             newUser.CommitChanges();
                             ////Password never expire
                             //int exp = (int)newUser.Properties["userAccountControl"].Value;
@@ -52,10 +52,8 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                         }
                         catch (Exception ex)
                         {
-
                             newUser.Close();
                             failedSyncCount++;
-
                         }
                     }
                     else //Update only the new values
@@ -69,7 +67,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                 if (!string.IsNullOrWhiteSpace(map.ColumnValue))
                                     if (map.AttributeName.ToLower() != "cn")
                                     {
-                                        if (newUser.Properties[map.AttributeName].Value != map.ColumnValue)//Mean need update
+                                        if (newUser.Properties[map.AttributeName].Value.ToString() != map.ColumnValue)//Mean need update
                                         {
                                             newUser.Properties[map.AttributeName].Value = map.ColumnValue;
                                             userUpdated = true;
