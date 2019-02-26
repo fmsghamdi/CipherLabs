@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
 {
@@ -16,7 +15,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             try
             {
                 DirectoryEntry dirEntry = new DirectoryEntry(OUName);
-               
+
                 foreach (KeyValuePair<string, List<Mapper>> mapKey in mapperList)
                 {
 
@@ -24,35 +23,71 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                     DirectoryEntry newUser;
                     newUser = SearchBuilder.FindUser(OUName, basicInformation.ColumnValue);
                     if (newUser == null) //mean we need to create otherwise just update it
-                        newUser = dirEntry.Children.Add($"CN={basicInformation.ColumnValue}", "user");
-                    //Handle the exception
-                    try
                     {
-                        //Set new samAccountName
-                        newUser.Properties["samAccountName"].Value = basicInformation.ColumnValue;
-                        foreach (var map in mapKey.Value)
+                        try
                         {
-                            //Prevent duplication of CN
-                            if (!string.IsNullOrWhiteSpace(map.ColumnValue))
-                                if (map.AttributeName.ToLower() != "cn")
-                                    newUser.Properties[map.AttributeName].Value = map.ColumnValue;
-                        }
-                        //Enable User Account
-                        newUser.CommitChanges();
-                        int val = (int)newUser.Properties["userAccountControl"].Value;
-                        newUser.Properties["userAccountControl"].Value = val & ~0x2;
-                        newUser.Invoke("SetPassword", new object[] { "#bluecipher11" });
-                        newUser.Properties["mail"].Value = basicInformation.Emiil;
-                        newUser.CommitChanges();
-                        newUser.Close();
-                        succesSyncCount++;
-                    }
-                    catch (Exception ex)
-                    {
-                        dirEntry.Close();
-                        newUser.Close();
-                        failedSyncCount++;
+                            newUser = dirEntry.Children.Add($"CN={basicInformation.ColumnValue}", "user");
+                            //Set new samAccountName
+                            newUser.Properties["samAccountName"].Value = basicInformation.ColumnValue;
+                            foreach (var map in mapKey.Value)
+                            {
+                                //Prevent duplication of CN
+                                if (!string.IsNullOrWhiteSpace(map.ColumnValue))
+                                    if (map.AttributeName.ToLower() != "cn")
+                                        newUser.Properties[map.AttributeName].Value = map.ColumnValue;
+                            }
+                            //Enable User Account
+                            newUser.CommitChanges();
+                            int val = (int)newUser.Properties["userAccountControl"].Value;
+                            newUser.Properties["userAccountControl"].Value = val & ~0x2;
+                            newUser.Invoke("SetPassword", new object[] { "#bluecipher11" });// {basicInformation.Password });
+                            newUser.CommitChanges();
+                            ////Password never expire
+                            //int exp = (int)newUser.Properties["userAccountControl"].Value;
+                            //newUser.Properties["userAccountControl"].Value = exp | 0x0001;
+                            newUser.CommitChanges();
 
+                            newUser.Close();
+                            succesSyncCount++;
+                        }
+                        catch (Exception ex)
+                        {
+
+                            newUser.Close();
+                            failedSyncCount++;
+
+                        }
+                    }
+                    else //Update only the new values
+                    {
+                        try
+                        {
+                            bool userUpdated = false;
+                            foreach (var map in mapKey.Value)
+                            {
+                                //Prevent duplication of CN
+                                if (!string.IsNullOrWhiteSpace(map.ColumnValue))
+                                    if (map.AttributeName.ToLower() != "cn")
+                                    {
+                                        if (newUser.Properties[map.AttributeName].Value != map.ColumnValue)//Mean need update
+                                        {
+                                            newUser.Properties[map.AttributeName].Value = map.ColumnValue;
+                                            userUpdated = true;
+                                        }
+                                    }
+                            }
+                            if (userUpdated)
+                                //Enable User Account
+                                newUser.CommitChanges();
+
+                            succesSyncCount++;
+                        }
+                        catch (Exception ex)
+                        {
+                            newUser.Close();
+                            failedSyncCount++;
+
+                        }
                     }
                 }
                 //Close directory entry

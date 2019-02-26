@@ -52,9 +52,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 //    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
                 string selectQuery = "";
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage, pageSize);
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage, pageSize,driver.PasswordSuffixValue);
                 else
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1));
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, driver.EmailColumn ?? "0", columnList, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1),driver.PasswordSuffixValue);
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -84,7 +84,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                                 columnBuilder.Append(ccol);
                             }
                         }
-                        map.ColumnValue = columnBuilder.ToString();
+                        map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";;
                         map.AttributeName = column.AttributeName;
                         userMap.Add(map);
                         if (!string.IsNullOrEmpty(map.Emiil))
