@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Data.Automation;
+using CL.ActiveEngine.Core.User;
 using Oracle.ManagedDataAccess.Client;
 using System.Data.Common;
 using System.Data.SqlClient;
@@ -41,6 +42,14 @@ namespace CL.ActiveEngine.Core.Models
                 return new SQLDbParameter();
             else if (dbType == DbType.Oracle)
                 return new OracleDbParameter();
+            return null; //In case of more Provider
+        }
+        public static IDriverSetting CreateDriverSetting(DbType dbType)
+        {
+            if (dbType == DbType.SQLServer)
+                return new SqlDriverSetting();
+            else if (dbType == DbType.Oracle)
+                return new OracleDriverSetting();
             return null; //In case of more Provider
         }
     }

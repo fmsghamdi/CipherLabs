@@ -38,8 +38,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList(); //Load only static values
             ////Build select statment
             //Get total row count
-            int rowsCount = 1;// await TotalRowsAsync(connection,driver.TableName); //just for rext
-            int pageSize = 1;
+            int rowsCount =  await TotalRowsAsync(connection,driver.TableName); //just for rext
+            int pageSize = 100;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
             var currentSync = await InitTransactionSync(driver, connection);

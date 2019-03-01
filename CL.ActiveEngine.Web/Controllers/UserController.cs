@@ -1,6 +1,7 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Web.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using System.Data.SqlClient;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
@@ -93,34 +93,23 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Resume(int id)
         {
             ////Load the mapping view
-            var syncData = await _context.SyncDrivers.FindAsync(id);
-
+            var syncDriver = await _context.SyncDrivers.FindAsync(id);
             //Retrive connection
-            if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
-            {
-                return await GetSqlServerSetting(syncData);
-            }
-            if (syncData.DbType == DbType.Oracle)
-            {
-                return await GetOracleSetting(syncData);
-            }
+            var driverSetting = DbFactory.CreateDriverSetting(syncDriver.DbType);
+            var tableList = await driverSetting.GetDbTableAsync(syncDriver);
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            ViewBag.SyncID = syncDriver.SyncDriverID;
             //Check if Mapping exist so load to final step
             return PartialView("_MappingData");
         }
         public async Task<IActionResult> Mapping(int id)
         {
-            ////Load the mapping view
-            var syncData = await _context.SyncDrivers.FindAsync(id);
-
+            var syncDriver = await _context.SyncDrivers.FindAsync(id);
             //Retrive connection
-            if (syncData.DbType == DbType.SQLServer) //Load Setting from Sql
-            {
-                return await GetSqlServerSetting(syncData);
-            }
-            if (syncData.DbType == DbType.Oracle)
-            {
-                return await GetOracleSetting(syncData);
-            }
+            var driverSetting = DbFactory.CreateDriverSetting(syncDriver.DbType);
+            var tableList = await driverSetting.GetDbTableAsync(syncDriver);
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            ViewBag.SyncID = syncDriver.SyncDriverID;
             //Check if Mapping exist so load to final step
             return PartialView("_MappingData");
         }
@@ -144,43 +133,8 @@ namespace CL.ActiveEngine.Web.Controllers
             //Check if Mapping exist so load to final step
             return PartialView("_SyncSettings");
         }
-        private async Task<IActionResult> GetOracleSetting(SyncDriver syncData)
-        {
-            var oracleSetting = syncData.MapConnection();
-            var connection = await DbFactory.CreateConnectionAsync(DbType.Oracle, oracleSetting);
-            var command = connection.CreateCommand();
-            command.CommandText = DbFactory.CreateSchemaView(DbType.Oracle).SchemaTableView;
-            var ownerParm = command.CreateParameter();
-            ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
-            ownerParm.Value = syncData.UserName.ToUpper();
-            command.Parameters.Add(ownerParm);
-            var reader = await command.ExecuteReaderAsync();
-            List<DbTable> tableList = new List<DbTable>();
-            while (reader.Read())
-            {
-                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
-            }
-            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            ViewBag.SyncID = syncData.SyncDriverID;
-            return PartialView("_MappingData");
-        }
 
-        private async Task<IActionResult> GetSqlServerSetting(SyncDriver syncData)
-        {
-            var sqlSetting = syncData.MapConnection();
-            var connection = await DbFactory.CreateConnectionAsync(DbType.SQLServer, sqlSetting);
-            var command = connection.CreateCommand();
-            command.CommandText = DbFactory.CreateSchemaView(DbType.SQLServer).SchemaTableView;
-            var reader = await command.ExecuteReaderAsync();
-            List<DbTable> tableList = new List<DbTable>();
-            while (reader.Read())
-            {
-                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
-            }
-            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            ViewBag.SyncID = syncData.SyncDriverID;
-            return PartialView("_MappingData");
-        }
+
 
         /// <summary>
         /// 3- Mapping the attribute between Db and Active Directory
@@ -415,55 +369,10 @@ namespace CL.ActiveEngine.Web.Controllers
                 EmailAddress = user.EmailAddress,
             };
         }
-        private IEnumerable<DbTable> GetTableFromDb(DbSetting setting)
-        {
-            var connectionString = $"Server={setting.ServerName};Database={setting.DataBaseName};Trusted_Connection=True;MultipleActiveResultSets=true";
-            SqlConnection connection = new SqlConnection(connectionString);
-            connection.Open();
-            SqlCommand command = new SqlCommand("select * from INFORMATION_SCHEMA.TABLES", connection);
-            var reader = command.ExecuteReader();
-            List<DbTable> tableList = new List<DbTable>();
-            while (reader.Read())
-            {
-                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
-            }
-            return tableList;
-        }
 
-        private static List<DbColumn> GetTableCoulumn(string tableName)
-        {
-            SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true");
-            connection.Open();
-            SqlCommand command = new SqlCommand($"select * from INFORMATION_SCHEMA.COLUMNS where Table_Name=N'{tableName}'", connection);
-            var reader = command.ExecuteReader();
-            List<DbColumn> columnList = new List<DbColumn>();
-            while (reader.Read())
-            {
-                columnList.Add(new DbColumn
-                {
-                    TableName = reader["TABLE_NAME"].ToString(),
-                    ColumnName = reader["COLUMN_NAME"].ToString()
-                });
-            }
 
-            return columnList;
-        }
-        private static List<DbPasswordColumn> GetPasswordPattern(string tableName)
-        {
-            SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true");
-            connection.Open();
-            SqlCommand command = new SqlCommand($"select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME=N'{tableName}' and( DATA_TYPE='float' or DATA_TYPE='int')", connection);
-            var reader = command.ExecuteReader();
-            List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
-            while (reader.Read())
-            {
-                columnList.Add(new DbPasswordColumn
-                {
-                    ColumnName = reader["COLUMN_NAME"].ToString()
-                });
-            }
-            return columnList;
-        }
+
+
         private List<ActiveDirecotryAttribute> GetActiveDirectoryAttribute()
         {
             var attributeList = new List<ActiveDirecotryAttribute>();
