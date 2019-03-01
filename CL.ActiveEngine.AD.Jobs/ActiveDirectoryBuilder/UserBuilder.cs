@@ -39,7 +39,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                          
                             newUser.CommitChanges();
 
-                            newUser.Invoke("SetPassword", new object[] { "#bluecipher11" });// basicInformation.Password });
+                            newUser.Invoke("SetPassword", new object[] { basicInformation.Password });
                             newUser.CommitChanges();
 
                            
