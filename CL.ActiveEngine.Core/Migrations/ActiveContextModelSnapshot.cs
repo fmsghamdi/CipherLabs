@@ -99,6 +99,27 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("SyncDriver");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
+                {
+                    b.Property<int>("SyncLogID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreateAt");
+
+                    b.Property<string>("Exception");
+
+                    b.Property<string>("Key");
+
+                    b.Property<int>("SyncDriverID");
+
+                    b.HasKey("SyncLogID");
+
+                    b.HasIndex("SyncDriverID");
+
+                    b.ToTable("SyncLogs");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncTransaction", b =>
                 {
                     b.Property<int>("SyncTransactionID")
@@ -127,6 +148,14 @@ namespace CL.ActiveEngine.Core.Migrations
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.ColumnAttributeMapping", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                        .WithMany()
+                        .HasForeignKey("SyncDriverID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()

@@ -93,11 +93,11 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                         else
                             map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
                     }
-                    mapperList.Add(Guid.NewGuid().ToString(), userMap);
+                    mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
                 //Call the builder
 
-                var syncResult = UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context);
+                var syncResult = await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context,driver.SyncDriverID);
                 await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
             }
         }

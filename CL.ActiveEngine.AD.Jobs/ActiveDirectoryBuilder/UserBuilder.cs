@@ -9,7 +9,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
 {
     public class UserBuilder
     {
-        public static (int success, int error) CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context)
+        public static async System.Threading.Tasks.Task<(int success, int error)> CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, int driverID)
         {
             int succesSyncCount = 0, failedSyncCount = 0;
             try
@@ -36,15 +36,15 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                     if (map.AttributeName.ToLower() != "cn")
                                         newUser.Properties[map.AttributeName].Value = map.ColumnValue;
                             }
-                         
+
                             newUser.CommitChanges();
 
                             newUser.Invoke("SetPassword", new object[] { basicInformation.Password });
                             newUser.CommitChanges();
 
-                           
+
                             var val = (int)newUser.Properties["userAccountControl"].Value;
-                            newUser.Properties["userAccountControl"].Value = val | 0x10000 ;
+                            newUser.Properties["userAccountControl"].Value = val | 0x10000;
                             newUser.CommitChanges();
 
                             //UF_ACCOUNTDISABLE 0x0002
@@ -53,11 +53,13 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.CommitChanges();
                             newUser.Close();
                             succesSyncCount++;
+                            await UpdateLogsAsync(context, driverID, mapKey.Key);
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
                             failedSyncCount++;
+                            await UpdateLogsAsync(context, driverID, mapKey.Key);
                         }
                     }
                     else //Update only the new values
@@ -83,11 +85,13 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                 newUser.CommitChanges();
 
                             succesSyncCount++;
+                            await UpdateLogsAsync(context, driverID, mapKey.Key);
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
                             failedSyncCount++;
+                            await UpdateLogsAsync(context, driverID, mapKey.Key, ex);
 
                         }
                     }
@@ -100,6 +104,22 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             {
                 return (succesSyncCount, failedSyncCount);
             }
+        }
+
+        private static async System.Threading.Tasks.Task UpdateLogsAsync(ActiveContext context, int driverID, string key, Exception exception = null)
+        {
+
+            string exceptionMessag = null;
+            if (exception != null)
+                exceptionMessag = exception.ToString();
+            context.SyncLogs.Add(new Core.Models.SyncLog
+            {
+                CreateAt = DateTime.Now,
+                Key = key,
+                SyncDriverID = driverID,
+                Exception = exceptionMessag
+            });
+            await context.SaveChangesAsync();
         }
     }
 }
