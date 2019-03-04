@@ -53,7 +53,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.CommitChanges();
                             newUser.Close();
                             succesSyncCount++;
-                            await UpdateLogsAsync(context, driverID, mapKey.Key);
+                            //await UpdateLogsAsync(context, driverID, mapKey.Key);
                         }
                         catch (Exception ex)
                         {
@@ -85,7 +85,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                 newUser.CommitChanges();
 
                             succesSyncCount++;
-                            await UpdateLogsAsync(context, driverID, mapKey.Key);
+                            //await UpdateLogsAsync(context, driverID, mapKey.Key);
                         }
                         catch (Exception ex)
                         {
