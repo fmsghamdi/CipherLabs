@@ -1,17 +1,25 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Workflows;
 using CL.ActiveEngine.Core.Data;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
 {
     public class UserBuilder
     {
-        public static async System.Threading.Tasks.Task<(int success, int error)> CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, int driverID)
+        private readonly ILogger logger;
+        public UserBuilder(ILoggerFactory loggerFactory)
         {
-            int succesSyncCount = 0, failedSyncCount = 0;
+            logger = loggerFactory.CreateLogger("CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder.UserBuilder");
+        }
+        public  async Task<(int success, int error, int newSync, int updateSync)> CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, int driverID)
+        {
+            logger.LogInformation("Enter The sync");
+            int succesSyncCount = 0, failedSyncCount = 0, newSyncCount = 0, updateSyncCount = 0;
             try
             {
                 DirectoryEntry dirEntry = new DirectoryEntry(OUName);
@@ -52,13 +60,16 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.Properties["userAccountControl"].Value = val & ~0x0002;
                             newUser.CommitChanges();
                             newUser.Close();
-                            succesSyncCount++;
+                            succesSyncCount += 1;
+                            newSyncCount += 1;
                             //await UpdateLogsAsync(context, driverID, mapKey.Key);
+
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
                             failedSyncCount++;
+                            logger.LogError("Errore user cretion {key}", mapKey.Key);
                             await UpdateLogsAsync(context, driverID, mapKey.Key);
                         }
                     }
@@ -73,12 +84,12 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                 if (!string.IsNullOrWhiteSpace(map.ColumnValue))
                                     if (map.AttributeName.ToLower() != "cn")
                                     {
-                                        if (newUser.Properties[map.AttributeName].Value==null) //mean we need to update the value
+                                        if (newUser.Properties[map.AttributeName].Value == null) //mean we need to update the value
                                         {
                                             newUser.Properties[map.AttributeName].Value = map.ColumnValue;
                                             userUpdated = true;
                                         }
-                                        else if(newUser.Properties[map.AttributeName].Value.ToString()!=map.ColumnValue) //Mean value changed and we need to update it
+                                        else if (newUser.Properties[map.AttributeName].Value.ToString() != map.ColumnValue) //Mean value changed and we need to update it
                                         {
                                             newUser.Properties[map.AttributeName].Value = map.ColumnValue;
                                             userUpdated = true;
@@ -86,16 +97,22 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                     }
                             }
                             if (userUpdated)
+
+                            {
                                 //Enable User Account
                                 newUser.CommitChanges();
+                                updateSyncCount += 1;
+                            }
 
                             succesSyncCount++;
                             //await UpdateLogsAsync(context, driverID, mapKey.Key);
+                          
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
-                            failedSyncCount++;
+                            logger.LogError("Errore object cretion {key}", mapKey.Key);
+                            failedSyncCount += 1;
                             await UpdateLogsAsync(context, driverID, mapKey.Key, ex);
 
                         }
@@ -103,15 +120,15 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                 }
                 //Close directory entry
                 dirEntry.Close();
-                return (succesSyncCount, failedSyncCount);
+                return (succesSyncCount, failedSyncCount, newSyncCount, updateSyncCount);
             }
             catch (Exception ex)
             {
-                return (succesSyncCount, failedSyncCount);
+                return (succesSyncCount, failedSyncCount, newSyncCount, updateSyncCount);
             }
         }
 
-        private static async System.Threading.Tasks.Task UpdateLogsAsync(ActiveContext context, int driverID, string key, Exception exception = null)
+        private static async Task UpdateLogsAsync(ActiveContext context, int driverID, string key, Exception exception = null)
         {
 
             string exceptionMessag = null;

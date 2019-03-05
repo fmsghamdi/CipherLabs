@@ -29,7 +29,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
             using (var scope = Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
-                var wfLogger = scope.ServiceProvider.GetRequiredService<ILogger<StudentADWorkflow>>();
+                var wfLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>();
                 StudentADWorkflow workflow = new StudentADWorkflow(context,wfLogger);
                 await workflow.StartProcessingAsync();
 

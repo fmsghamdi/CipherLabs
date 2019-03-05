@@ -17,10 +17,12 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
     {
         private readonly ActiveContext _context;
         private ILogger _logger;
-        public StudentADWorkflow(ActiveContext context, ILogger<StudentADWorkflow> logger)
+        private ILoggerFactory _loggerFactory;
+        public StudentADWorkflow(ActiveContext context, ILoggerFactory logger)
         {
             _context = context;
-            _logger = logger;
+            _loggerFactory = logger;
+            _logger = logger.CreateLogger("CL.ActiveEngine.AD.Jobs.Workflows.StudentADWorkflow");
         }
         public async Task StartProcessingAsync()
         {
@@ -38,7 +40,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList(); //Load only static values
             ////Build select statment
             //Get total row count
-            int rowsCount =  await TotalRowsAsync(connection,driver.TableName); //just for rext
+            int rowsCount = await TotalRowsAsync(connection, driver.TableName); //just for rext
             int pageSize = 100;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
@@ -52,9 +54,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 //    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
                 string selectQuery = "";
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList,driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
                 else
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList,driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1), driver.PasswordSuffixValue);
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1), driver.PasswordSuffixValue);
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -96,9 +98,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                     mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
                 //Call the builder
-
-                var syncResult = await UserBuilder.CreateUserAsync(driver.OUName, mapperList, _context,driver.SyncDriverID);
-                await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, currentPage);
+                var builder = new UserBuilder(_loggerFactory);
+                var syncResult = await builder.CreateUserAsync(driver.OUName, mapperList, _context, driver.SyncDriverID);
+                await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, syncResult.newSync, syncResult.updateSync, currentPage);
             }
         }
         /// <summary>
@@ -113,11 +115,14 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             await _context.SaveChangesAsync();
         }
 
-        private async Task UpdateSyncTransactionAsync(SyncDriver driver, SyncTransaction syncTransaction, DbConnection connection, int success, int error, int currentPage)
+        private async Task UpdateSyncTransactionAsync(SyncDriver driver, SyncTransaction syncTransaction, DbConnection connection,
+            int success, int error, int newSyncUser, int updateSyncUser, int currentPage)
         {
             syncTransaction.CurrentPage = currentPage;
             syncTransaction.SuccessSync += success;
             syncTransaction.FailedSync += error;
+            syncTransaction.NewSync += newSyncUser;
+            syncTransaction.UpdateSync += updateSyncUser;
             driver.LastRun = DateTime.Now;
             //Now check if the total sync equal sucess sync
             if (syncTransaction.TotalCounts == syncTransaction.SuccessSync)

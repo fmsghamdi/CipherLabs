@@ -11,6 +11,8 @@ namespace CL.ActiveEngine.Core.Models
         public int TotalCounts { get; set; }
         public int SuccessSync { get; set; }
         public int FailedSync { get; set; }
+        public  int NewSync { get; set; }
+        public int UpdateSync { get; set; }
         public DateTime SyncStarted { get; set; }
         public DateTime? SyncFinished { get; set; }    
         public SyncMode SyncMode { get; set; }

@@ -130,6 +130,8 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("FailedSync");
 
+                    b.Property<int>("NewSync");
+
                     b.Property<int>("SuccessSync");
 
                     b.Property<int>("SyncDriverID");
@@ -141,6 +143,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<DateTime>("SyncStarted");
 
                     b.Property<int>("TotalCounts");
+
+                    b.Property<int>("UpdateSync");
 
                     b.HasKey("SyncTransactionID");
 
