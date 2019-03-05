@@ -150,7 +150,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 .FirstOrDefaultAsync();
             if (fullSync != null)  //now need to check if completed or not
             {
-                if (fullSync.SuccessSync == 25)// fullSync.TotalCounts)
+                if (fullSync.SuccessSync == fullSync.TotalCounts)
                 {
                     //Count the insert or update date
                     totalCounts = await TotalRowsUpdateAsync(connection, driver);

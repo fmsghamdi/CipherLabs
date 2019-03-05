@@ -73,7 +73,12 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                 if (!string.IsNullOrWhiteSpace(map.ColumnValue))
                                     if (map.AttributeName.ToLower() != "cn")
                                     {
-                                        if (newUser.Properties[map.AttributeName].Value.ToString() != map.ColumnValue)//Mean need update
+                                        if (newUser.Properties[map.AttributeName].Value==null) //mean we need to update the value
+                                        {
+                                            newUser.Properties[map.AttributeName].Value = map.ColumnValue;
+                                            userUpdated = true;
+                                        }
+                                        else if(newUser.Properties[map.AttributeName].Value.ToString()!=map.ColumnValue) //Mean value changed and we need to update it
                                         {
                                             newUser.Properties[map.AttributeName].Value = map.ColumnValue;
                                             userUpdated = true;

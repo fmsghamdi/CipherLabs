@@ -35,7 +35,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             ROW_NUMBER () OVER (ORDER BY t.{4} ASC)
                                             line_number
                                             FROM {3} t)
-                                            WHERE   national_id=1069190997
+                                            WHERE line_number BETWEEN {5} AND {6}
                                             ORDER BY line_number";
     }
 }
