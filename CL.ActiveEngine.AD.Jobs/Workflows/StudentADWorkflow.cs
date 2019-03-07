@@ -28,7 +28,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         {
             _logger.LogWarning("Enter the WF");
             //Load Driver
-            var driver = _context.SyncDrivers.FirstOrDefault();
+            var driver = _context.SyncDrivers.AsNoTracking().FirstOrDefault();
 
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
@@ -50,8 +50,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             await UpdateDriverStatusAsync(driver);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
-                //var selectQuery = $"select {driver.PKName},{driver.EmailColumn}, {columnList} from {driver.TableName}" +
-                //    $" order by {driver.OrderByName} offset {currentPage * pageSize} rows fetch next {pageSize} rows only";
+
                 string selectQuery = "";
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
                     selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
@@ -99,8 +98,8 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
                 var builder = new UserBuilder(_loggerFactory);
-                var syncResult = await builder.CreateUserAsync(driver.OUName, mapperList, _context, driver.SyncDriverID);
-                await UpdateSyncTransactionAsync(driver, currentSync, connection, syncResult.success, syncResult.error, syncResult.newSync, syncResult.updateSync, currentPage);
+                await builder.CreateUserAsync(driver.OUName, mapperList, _context, currentSync);
+                await UpdateSyncTransactionAsync(currentSync, connection, currentPage);
             }
         }
         /// <summary>
@@ -115,14 +114,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             await _context.SaveChangesAsync();
         }
 
-        private async Task UpdateSyncTransactionAsync(SyncDriver driver, SyncTransaction syncTransaction, DbConnection connection,
-            int success, int error, int newSyncUser, int updateSyncUser, int currentPage)
+        private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, DbConnection connection, int currentPage)
         {
-            syncTransaction.CurrentPage = currentPage;
-            syncTransaction.SuccessSync += success;
-            syncTransaction.FailedSync += error;
-            syncTransaction.NewSync += newSyncUser;
-            syncTransaction.UpdateSync += updateSyncUser;
+            var driver = await _context.SyncDrivers.FindAsync(syncTransaction.SyncDriverID);
             driver.LastRun = DateTime.Now;
             //Now check if the total sync equal sucess sync
             if (syncTransaction.TotalCounts == syncTransaction.SuccessSync)
@@ -131,6 +125,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 syncTransaction.SyncFinished = DateTime.Now;
                 driver.SyncStatus = SyncStatus.Completed;
             }
+            syncTransaction.CurrentPage = currentPage;
             //Update Trnasaction
             _context.Entry(syncTransaction).State = EntityState.Modified;
             _context.Entry(driver).State = EntityState.Modified;
@@ -141,7 +136,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         {
             //Get the partial
             var partialSync = _context.SyncTransactions
-                .Where(sync => sync.SyncMode == SyncMode.Partial)
+                .Where(sync => sync.SyncMode == SyncMode.Partial).AsNoTracking()
                 .OrderByDescending(sync => sync.SyncDriverID).FirstOrDefault();
             if (partialSync != null)
             {
@@ -151,6 +146,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             //Save Trnsaction based on driver id
             int totalCounts = 0;
             var fullSync = await _context.SyncTransactions
+                .AsNoTracking()
                 .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full)
                 .FirstOrDefaultAsync();
             if (fullSync != null)  //now need to check if completed or not

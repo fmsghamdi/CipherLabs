@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Workflows;
 using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Core.Models;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -16,10 +17,10 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
         {
             logger = loggerFactory.CreateLogger("CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder.UserBuilder");
         }
-        public  async Task<(int success, int error, int newSync, int updateSync)> CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, int driverID)
+        public async Task CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
         {
             logger.LogInformation("Enter The sync");
-            int succesSyncCount = 0, failedSyncCount = 0, newSyncCount = 0, updateSyncCount = 0;
+
             try
             {
                 DirectoryEntry dirEntry = new DirectoryEntry(OUName);
@@ -60,17 +61,17 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.Properties["userAccountControl"].Value = val & ~0x0002;
                             newUser.CommitChanges();
                             newUser.Close();
-                            succesSyncCount += 1;
-                            newSyncCount += 1;
+                            await UpdateSuccessSyncState(context, syncTransaction, 1);
                             //await UpdateLogsAsync(context, driverID, mapKey.Key);
 
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
-                            failedSyncCount++;
+
+                            await UpdateFailedSyncState(context, syncTransaction);
                             logger.LogError("Errore user cretion {key}", mapKey.Key);
-                            await UpdateLogsAsync(context, driverID, mapKey.Key);
+                            await UpdateLogsAsync(context, syncTransaction.SyncDriverID, mapKey.Key);
                         }
                     }
                     else //Update only the new values
@@ -101,33 +102,44 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             {
                                 //Enable User Account
                                 newUser.CommitChanges();
-                                updateSyncCount += 1;
+                                await UpdateSuccessSyncState(context, syncTransaction, 2);
                             }
-
-                            succesSyncCount++;
-                            //await UpdateLogsAsync(context, driverID, mapKey.Key);
-                          
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
                             logger.LogError("Errore object cretion {key}", mapKey.Key);
-                            failedSyncCount += 1;
-                            await UpdateLogsAsync(context, driverID, mapKey.Key, ex);
+                            await UpdateFailedSyncState(context, syncTransaction);
+                            await UpdateLogsAsync(context, syncTransaction.SyncDriverID, mapKey.Key, ex);
 
                         }
                     }
                 }
                 //Close directory entry
                 dirEntry.Close();
-                return (succesSyncCount, failedSyncCount, newSyncCount, updateSyncCount);
             }
             catch (Exception ex)
             {
-                return (succesSyncCount, failedSyncCount, newSyncCount, updateSyncCount);
+                await UpdateLogsAsync(context, syncTransaction.SyncDriverID, "0", ex);
             }
         }
 
+        private async Task UpdateSuccessSyncState(ActiveContext context, SyncTransaction syncTransaction, int syncType)
+        {
+            syncTransaction.SuccessSync += 1;
+            if (syncType == 1)
+                syncTransaction.NewSync += 1;
+            else
+                syncTransaction.UpdateSync += 1;
+            context.Entry(syncTransaction).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
+            await context.SaveChangesAsync();
+        }
+        private async Task UpdateFailedSyncState(ActiveContext context, SyncTransaction syncTransaction)
+        {
+            syncTransaction.FailedSync += 1;
+            context.Entry(syncTransaction).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
+            await context.SaveChangesAsync();
+        }
         private static async Task UpdateLogsAsync(ActiveContext context, int driverID, string key, Exception exception = null)
         {
 
