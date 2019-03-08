@@ -41,12 +41,12 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             ////Build select statment
             //Get total row count
             int rowsCount = await TotalRowsAsync(connection, driver.TableName); //just for rext
-            int pageSize = 100;
+            int pageSize = 1000;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
             var currentSync = await InitTransactionSync(driver, connection);
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
-            int lastPageSyncIndex = currentSync.CurrentPage;
+            int lastPageSyncIndex = currentSync.CurrentPage, take = 0, skip = 0;
             await UpdateDriverStatusAsync(driver);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
@@ -55,7 +55,21 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
                     selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
                 else
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage * pageSize, pageSize * (currentPage + 1), driver.PasswordSuffixValue);
+                { //need some work for oracle
+                    if (currentPage == 0)
+                    {
+                        skip = currentPage * pageSize;
+                        take = pageSize;
+                    }
+                    else
+                    {
+                        skip = (currentPage * pageSize) + 1;
+                        take = pageSize * (currentPage + 1);
+                    }
+                    _logger.LogInformation("Skip {skip} and Take {Take}", skip, take);
+                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
+                }
+
                 var command = connection.CreateCommand();
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
@@ -94,12 +108,14 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                         else
                             map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
                     }
-                    mapperList.Add(reader[driver.PKName].ToString(), userMap);
+                    //Check if mapper contain the same key
+                    if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
+                        mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
                 //Call the builder
                 var builder = new UserBuilder(_loggerFactory);
                 await builder.CreateUserAsync(driver.OUName, mapperList, _context, currentSync);
-                await UpdateSyncTransactionAsync(currentSync, connection, currentPage);
+                await UpdateSyncTransactionAsync(currentSync, connection, currentPage, pages);
             }
         }
         /// <summary>
@@ -114,12 +130,12 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             await _context.SaveChangesAsync();
         }
 
-        private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, DbConnection connection, int currentPage)
+        private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, DbConnection connection, int currentPage, int totalPage)
         {
             var driver = await _context.SyncDrivers.FindAsync(syncTransaction.SyncDriverID);
             driver.LastRun = DateTime.Now;
             //Now check if the total sync equal sucess sync
-            if (syncTransaction.TotalCounts == syncTransaction.SuccessSync)
+            if (syncTransaction.CurrentPage == totalPage)
             {
                 //We need to close this sync and start new one
                 syncTransaction.SyncFinished = DateTime.Now;

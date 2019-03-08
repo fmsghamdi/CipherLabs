@@ -20,7 +20,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
         public async Task CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
         {
             logger.LogInformation("Enter The sync");
-
+            int successSync = 0, failedSync = 0, newSync = 0, updateSync = 0;
             try
             {
                 DirectoryEntry dirEntry = new DirectoryEntry(OUName);
@@ -61,15 +61,14 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.Properties["userAccountControl"].Value = val & ~0x0002;
                             newUser.CommitChanges();
                             newUser.Close();
-                            await UpdateSuccessSyncState(context, syncTransaction, 1);
+                            newSync += 1;
                             //await UpdateLogsAsync(context, driverID, mapKey.Key);
 
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
-
-                            await UpdateFailedSyncState(context, syncTransaction);
+                            failedSync += 1;
                             logger.LogError("Errore user cretion {key}", mapKey.Key);
                             await UpdateLogsAsync(context, syncTransaction.SyncDriverID, mapKey.Key);
                         }
@@ -102,21 +101,24 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             {
                                 //Enable User Account
                                 newUser.CommitChanges();
-                                await UpdateSuccessSyncState(context, syncTransaction, 2);
+                                updateSync += 1;
+                                
                             }
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
                             logger.LogError("Errore object cretion {key}", mapKey.Key);
-                            await UpdateFailedSyncState(context, syncTransaction);
+                            failedSync += 1;
                             await UpdateLogsAsync(context, syncTransaction.SyncDriverID, mapKey.Key, ex);
 
                         }
                     }
+                    successSync += 1;
                 }
                 //Close directory entry
                 dirEntry.Close();
+                await UpdateSuccessSyncState(context, syncTransaction, successSync, failedSync, newSync, updateSync);
             }
             catch (Exception ex)
             {
@@ -124,13 +126,12 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             }
         }
 
-        private async Task UpdateSuccessSyncState(ActiveContext context, SyncTransaction syncTransaction, int syncType)
+        private async Task UpdateSuccessSyncState(ActiveContext context,SyncTransaction syncTransaction,int successSync ,int failedSync,int newSync,int updateSync)
         {
-            syncTransaction.SuccessSync += 1;
-            if (syncType == 1)
-                syncTransaction.NewSync += 1;
-            else
-                syncTransaction.UpdateSync += 1;
+            syncTransaction.SuccessSync += successSync;
+            syncTransaction.NewSync += newSync;
+            syncTransaction.FailedSync += failedSync;
+            syncTransaction.UpdateSync += updateSync;
             context.Entry(syncTransaction).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
             await context.SaveChangesAsync();
         }
