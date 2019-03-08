@@ -41,12 +41,14 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             ////Build select statment
             //Get total row count
             int rowsCount = await TotalRowsAsync(connection, driver.TableName); //just for rext
-            int pageSize = 1000;
+            int pageSize = 100;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
             var currentSync = await InitTransactionSync(driver, connection);
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
             int lastPageSyncIndex = currentSync.CurrentPage, take = 0, skip = 0;
+            //Check if sync 
+            await CalculateTheSyncPageAsync(lastPageSyncIndex,pageSize,driver);
             await UpdateDriverStatusAsync(driver);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
@@ -118,6 +120,21 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 await UpdateSyncTransactionAsync(currentSync, connection, currentPage, pages);
             }
         }
+
+        private async Task CalculateTheSyncPageAsync(int lastPageSyncIndex, int pageSize, SyncDriver driver)
+        {
+            var mainTransatction =await _context.SyncTransactions
+                .Where(sync => sync.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+            if(lastPageSyncIndex>0) //mean sync exist or stopped before complete
+            {
+                var previousPage = (lastPageSyncIndex - 1) * pageSize;
+                //update current sync size
+                mainTransatction.SuccessSync = previousPage;
+                _context.Entry(mainTransatction).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+            }
+        }
+
         /// <summary>
         /// Update Driver Status to runing 
         /// </summary>
