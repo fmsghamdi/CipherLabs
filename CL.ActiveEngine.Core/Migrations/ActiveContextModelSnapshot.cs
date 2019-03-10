@@ -105,17 +105,19 @@ namespace CL.ActiveEngine.Core.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int>("ActionType");
+
                     b.Property<DateTime>("CreateAt");
 
                     b.Property<string>("Exception");
 
                     b.Property<string>("Key");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncTransactionID");
 
                     b.HasKey("SyncLogID");
 
-                    b.HasIndex("SyncDriverID");
+                    b.HasIndex("SyncTransactionID");
 
                     b.ToTable("SyncLogs");
                 });
@@ -128,12 +130,6 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("CurrentPage");
 
-                    b.Property<int>("FailedSync");
-
-                    b.Property<int>("NewSync");
-
-                    b.Property<int>("SuccessSync");
-
                     b.Property<int>("SyncDriverID");
 
                     b.Property<DateTime?>("SyncFinished");
@@ -143,8 +139,6 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<DateTime>("SyncStarted");
 
                     b.Property<int>("TotalCounts");
-
-                    b.Property<int>("UpdateSync");
 
                     b.HasKey("SyncTransactionID");
 
@@ -161,9 +155,9 @@ namespace CL.ActiveEngine.Core.Migrations
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
                 {
-                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncTransaction", "SyncTransaction")
                         .WithMany()
-                        .HasForeignKey("SyncDriverID")
+                        .HasForeignKey("SyncTransactionID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CL.ActiveEngine.Core.Data.Automation;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -13,9 +14,9 @@ namespace CL.ActiveEngine.Core.Models
         public string Key { get; set; }
         public string Exception { get; set; }
         public DateTime CreateAt { get; set; }
-
-        [ForeignKey("SyncDriver")]
-        public int SyncDriverID { get; set; }
-        public SyncDriver SyncDriver { get; set; }
+        public ActionTypeOption ActionType { get; set; }
+        [ForeignKey("SyncTransactionID")]
+        public int SyncTransactionID { get; set; }
+        public SyncTransaction SyncTransaction { get; set; }
     }
 }
