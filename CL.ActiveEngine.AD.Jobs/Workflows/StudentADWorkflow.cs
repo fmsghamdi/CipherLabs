@@ -41,7 +41,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             ////Build select statment
             //Get total row count
             int rowsCount = await TotalRowsAsync(connection, driver.TableName); //just for rext
-            int pageSize = 100;
+            int pageSize = 1000;
             int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
 
             var currentSync = await InitTransactionSync(driver, connection,rowsCount);
