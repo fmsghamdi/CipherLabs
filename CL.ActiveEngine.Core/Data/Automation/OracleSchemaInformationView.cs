@@ -38,8 +38,14 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             WHERE line_number BETWEEN {5} AND {6}
                                             ORDER BY line_number";
 
-        public string TotalUpdatePageCount => "select count(1) FROM VOPS_ALL_STUDENTS where entry_date > :date_time or update_date > :date_time" ;
+        public string TotalUpdatePageCount => "select count(1) FROM {0} where entry_date > :date_time or update_date > :date_time" ;
 
-        public string UpdatePaginationView => throw new NotImplementedException();
+        public string UpdatePaginationView => @"SELECT {0},{1}, {2}
+                                            FROM (SELECT t.*,
+                                            ROW_NUMBER () OVER (ORDER BY t.{4} ASC)
+                                            line_number
+                                            FROM {3} t where  (t.{7} >= :date_time or t.{8}>=:date_time))
+                                            WHERE line_number BETWEEN {5} AND {6} 
+                                            ORDER BY line_number";
     }
 }

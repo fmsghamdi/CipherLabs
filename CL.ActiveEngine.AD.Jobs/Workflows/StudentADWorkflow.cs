@@ -51,7 +51,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             pages = Calculator.TotalPages(pageSize, currentSync.totalRows);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
-
+                var command = connection.CreateCommand();
                 string selectQuery = "";
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
                 {
@@ -78,14 +78,22 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                         selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
                     else
                     {
-                        selectQuery
+                        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName, columnList, driver.PasswordSuffixValue,
+                            driver.TableName, driver.OrderByName, skip, take, driver.OrderByName, driver.UpdateChekerName);
+                        command = connection.CreateCommand();
+                        var parms = command.CreateParameter();
+                        parms.ParameterName = ":date_time";
+                        parms.Value = driver.LastRun;
+                        command.Parameters.Add(parms);
+
                     }
                 }
 
-                var command = connection.CreateCommand();
+
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
                 mapperList.Clear();
+                
                 while (reader.Read())
                 {
                     List<Mapper> userMap = new List<Mapper>();
@@ -139,7 +147,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             //Get Main sync driver
             var driver = await _context.SyncDrivers.FindAsync(currentSync.SyncDriverID);
             driver.SyncStatus = SyncStatus.Completed;
-
+            //driver.LastRun = DateTime.Now;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -153,6 +161,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         private async Task UpdateDriverStatusAsync(SyncDriver driver)
         {
             driver.SyncStatus = SyncStatus.Running;
+           // driver.RunAt = DateTime.Now;
             _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();
         }
@@ -185,7 +194,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 .FirstOrDefault();
             if (partialSync != null)
             {
-                return (partialSync, objectCounts);
+                return (partialSync, objectCounts=partialSync.TotalCounts);
             }
 
 
@@ -254,11 +263,15 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 else
                 {
                     command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName);
-                    var parms=command.CreateParameter
+                    var parms = command.CreateParameter();
+                    parms.ParameterName = ":date_time";
+                    parms.Value = driver.LastRun;
+                    command.Parameters.Add(parms);
+
                 }
                 totalRows = await command.ExecuteScalarAsync();
             }
-            return (int)totalRows;
+            return int.Parse(totalRows.ToString());
         }
     }
 
