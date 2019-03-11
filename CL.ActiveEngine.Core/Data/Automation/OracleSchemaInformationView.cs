@@ -37,5 +37,9 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             FROM {3} t)
                                             WHERE line_number BETWEEN {5} AND {6}
                                             ORDER BY line_number";
+
+        public string TotalUpdatePageCount => "select count(1) FROM VOPS_ALL_STUDENTS where entry_date > :date_time or update_date > :date_time" ;
+
+        public string UpdatePaginationView => throw new NotImplementedException();
     }
 }

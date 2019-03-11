@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder;
 using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using Microsoft.EntityFrameworkCore;
@@ -37,26 +38,32 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
             // Get Colummns list 
             string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).ToList()); //Load only dynamic data
-            var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList(); //Load only static values
-            ////Build select statment
-            //Get total row count
-            int rowsCount = await TotalRowsAsync(connection, driver.TableName); //just for rext
-            int pageSize = 1000;
-            int pages = (int)Math.Ceiling(rowsCount / (double)pageSize);
+            var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
 
-            var currentSync = await InitTransactionSync(driver, connection,rowsCount);
+            //Load Latest Sync
+            var currentSync = await InitTransactionSync(driver, connection);
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
-            int lastPageSyncIndex = currentSync.CurrentPage, take = 0, skip = 0;
-
+            //Declare Variables
+            int lastPageSyncIndex = currentSync.transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
+            //Update Stauts of driver 
             await UpdateDriverStatusAsync(driver);
+            pageSize = 1000;
+            pages = Calculator.TotalPages(pageSize, currentSync.totalRows);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
 
                 string selectQuery = "";
                 if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
+                {
+                    if (currentSync.transaction.SyncMode == SyncMode.Full) //Important for query
+                        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
+                    else
+                        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName
+                            , columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName, currentPage, pageSize);
+                }
                 else
-                { //need some work for oracle
+                {
+                    //need some work for oracle
                     if (currentPage == 0)
                     {
                         skip = currentPage * pageSize;
@@ -67,8 +74,12 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                         skip = (currentPage * pageSize) + 1;
                         take = pageSize * (currentPage + 1);
                     }
-                    _logger.LogInformation("Skip {skip} and Take {Take}", skip, take);
-                    selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
+                    if (currentSync.transaction.SyncMode == SyncMode.Full)
+                        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
+                    else
+                    {
+                        selectQuery
+                    }
                 }
 
                 var command = connection.CreateCommand();
@@ -115,18 +126,18 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
                 var builder = new UserBuilder(_loggerFactory);
-                await builder.CreateUserAsync(driver.OUName, mapperList, _context, currentSync);
-                await UpdateSyncTransactionAsync(currentSync, connection, currentPage);
+                await builder.CreateUserAsync(driver.OUName, mapperList, _context, currentSync.transaction);
+                await UpdateSyncTransactionAsync(currentSync.transaction, connection, currentPage);
             }
             //Now Close the transaction
-           await CloseTrnasactionForNextAsync(currentSync);
+            await CloseTrnasactionForNextAsync(currentSync.transaction);
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)
         {
-            currentSync.SyncFinished = DateTime.Now;            
+            currentSync.SyncFinished = DateTime.Now;
             //Get Main sync driver
-            var driver =await _context.SyncDrivers.FindAsync(currentSync.SyncDriverID);
+            var driver = await _context.SyncDrivers.FindAsync(currentSync.SyncDriverID);
             driver.SyncStatus = SyncStatus.Completed;
 
             _context.Entry(driver).State = EntityState.Modified;
@@ -163,47 +174,50 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             await _context.SaveChangesAsync();
         }
 
-        private async Task<SyncTransaction> InitTransactionSync(SyncDriver driver, DbConnection connection,int objectCounts)
+        private async Task<(SyncTransaction transaction, int totalRows)> InitTransactionSync(SyncDriver driver, DbConnection connection)
         {
+            int objectCounts = 0;
             //Get the partial
             var partialSync = _context.SyncTransactions
                 .Where(sync => sync.SyncMode == SyncMode.Partial && !sync.SyncFinished.HasValue)
-                .OrderByDescending(sync=>sync.SyncTransactionID)
+                .OrderByDescending(sync => sync.SyncTransactionID)
                 .AsNoTracking()
                 .FirstOrDefault();
             if (partialSync != null)
             {
-                return partialSync;
+                return (partialSync, objectCounts);
             }
 
 
             var fullSync = await _context.SyncTransactions
                 .AsNoTracking()
-                .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full && !s.SyncFinished.HasValue)
+                .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full && s.SyncFinished.HasValue)
                 .FirstOrDefaultAsync();
 
             if (fullSync != null) //Mean create a partial sync
             {
+                //Set update total roiws 
+                objectCounts = await TotalRowsUpdateAsync(connection, driver);
                 partialSync = new SyncTransaction
                 {
                     SyncDriverID = driver.SyncDriverID,
                     SyncStarted = DateTime.Now,
                     SyncMode = SyncMode.Partial,
                     CurrentPage = 0,
-                    TotalCounts=objectCounts
+                    TotalCounts = objectCounts
                 };
                 _context.SyncTransactions.Add(partialSync);
                 await _context.SaveChangesAsync();
-                return partialSync;
+                return (partialSync, objectCounts);
             }
             else
             {
                 //Count the total of rows
-
+                objectCounts = await TotalRowsAsync(connection, driver.TableName);
                 //mean we need to run a full sync
                 fullSync = new SyncTransaction
                 {
-                    SyncDriverID = driver.SyncDriverID,                    
+                    SyncDriverID = driver.SyncDriverID,
                     SyncStarted = DateTime.Now,
                     TotalCounts = objectCounts,
                     CurrentPage = 0,
@@ -211,7 +225,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 };
                 _context.SyncTransactions.Add(fullSync);
                 await _context.SaveChangesAsync();
-                return fullSync;
+                return (fullSync, objectCounts);
             }
 
 
@@ -232,8 +246,16 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             object totalRows;
             using (var command = connection.CreateCommand())
             {
-                command.CommandText = $"select count(1) from {driver.TableName} where {driver.OrderByName} > '{driver.LastRun}'" +
-                    $" or ({driver.UpdateChekerName} is not null and {driver.UpdateChekerName}> '{driver.LastRun}' )";
+                var schema = DbFactory.CreateSchemaView(driver.DbType);
+                if (driver.DbType == DbType.SQLServer)
+                {
+                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName);
+                }
+                else
+                {
+                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName);
+                    var parms=command.CreateParameter
+                }
                 totalRows = await command.ExecuteScalarAsync();
             }
             return (int)totalRows;

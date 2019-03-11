@@ -8,7 +8,7 @@
         /// <summary>
         /// Get All Table list
         /// </summary>
-        string SchemaTableView { get;}
+        string SchemaTableView { get; }
 
         /// <summary>
         /// Get All columns list based on table name
@@ -17,15 +17,17 @@
         /// <summary>
         /// Get all datetime column based on table name
         /// </summary>
-        string SchemaColumnDateTimeView { get;  }
+        string SchemaColumnDateTimeView { get; }
         /// <summary>
         /// Get Primart Key list based on Table
         /// </summary>
-        string SchemaPKColumnView { get;  }
+        string SchemaPKColumnView { get; }
         /// <summary>
         /// Get Only Numbers data type columns
         /// </summary>
         string SchemaOnlyNumberView { get; }
-        string PaginationView { get;  }
+        string PaginationView { get; }
+        string TotalUpdatePageCount { get; }
+        string UpdatePaginationView { get; }
     }
 }

@@ -30,8 +30,4 @@
     <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="2.18.3" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="DBUtility\" />
-  </ItemGroup>
-
 </Project>

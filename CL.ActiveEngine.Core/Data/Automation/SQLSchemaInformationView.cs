@@ -42,5 +42,9 @@
                                               " where TABLE_NAME=@tableName and(DATA_TYPE= 'float' or DATA_TYPE = 'int')";
 
         public string PaginationView => "select {0},{1},{2} from {3} order by {4} offset {5} * {6} rows fetch next {6} rows only";
+
+        public string TotalUpdatePageCount => "select count(1) from {0} where {1} > '{2}' or ({3} is not null and {3}> '{2}' )";
+
+        public string UpdatePaginationView => "select {0},{1},{2} from {3}  where {4} > '{5}'  or ({6} is not null and {6}> '{5}' ) order by {4} offset {7}*{8} rows fetch next {8} rows only";
     }
 }
