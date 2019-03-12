@@ -25,16 +25,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             _loggerFactory = logger;
             _logger = logger.CreateLogger("CL.ActiveEngine.AD.Jobs.Workflows.StudentADWorkflow");
         }
-        public async Task StartProcessingAsync()
+        public async Task StartProcessingAsync(SyncDriver driver)
         {
             _logger.LogWarning("Enter the WF");
             //Load Driver Only one right now
-            var driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Configured || s.SyncStatus == SyncStatus.Completed)
-                .AsNoTracking().FirstOrDefault();
-            if (driver == null)
-                return;
-            if (DateTime.Now < driver.RunAt)
-                return;
+
+            //if (DateTime.Now < driver.RunAt)
+            //    return;
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
