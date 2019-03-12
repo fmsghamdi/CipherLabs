@@ -27,7 +27,7 @@ namespace CL.ActiveEngine.Core.Models
         public string UpdateChekerName { get; set; }
         public SchedulingOption Scheduling { get; set; }
         public string OUName { get; set; }
-        public string RunAt { get; set; }
+        public DateTime? RunAt { get; set; }        
         public PaswordTypeOption PasswordType { get; set; }
         public string PasswordFixedValue { get; set; }
         public string PasswordSuffix { get; set; }

@@ -8,10 +8,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
+using System.Linq;
 using System.Threading.Tasks;
 
 // For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -238,7 +240,15 @@ namespace CL.ActiveEngine.Web.Controllers
             //Load Sync Driver for setting
             var driver = await _context.SyncDrivers.FindAsync(id);
             driver.OUName = setting.OUName;
-            driver.RunAt = setting.RunAt;
+            //Calculate 
+            if (setting.Scheduling == SchedulingOption.Dayliy)
+            {
+                var hours = setting.RunAt.Split(':');
+                //Create new TimeSpan
+                var time = new DateTime(DateTime.Now.Year,DateTime.Now.Month, DateTime.Now.Day, int.Parse(hours.First()),int.Parse(hours.Last()), 0);              
+                driver.RunAt = time;
+            }
+
             driver.Scheduling = setting.Scheduling;
             driver.PKName = setting.PKName;
             driver.OrderByName = setting.OrderByName;

@@ -74,7 +74,7 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("PasswordType");
 
-                    b.Property<string>("RunAt");
+                    b.Property<DateTime?>("RunAt");
 
                     b.Property<int>("Scheduling");
 

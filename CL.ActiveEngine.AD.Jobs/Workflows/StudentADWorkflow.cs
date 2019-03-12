@@ -28,9 +28,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         public async Task StartProcessingAsync()
         {
             _logger.LogWarning("Enter the WF");
-            //Load Driver
-            var driver = _context.SyncDrivers.AsNoTracking().FirstOrDefault();
-
+            //Load Driver Only one right now
+            var driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Configured || s.SyncStatus == SyncStatus.Completed)
+                .AsNoTracking().FirstOrDefault();
+            if (driver == null)
+                return;
+            if (DateTime.Now < driver.RunAt)
+                return;
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
@@ -93,7 +97,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 command.CommandText = selectQuery;
                 var reader = command.ExecuteReader();
                 mapperList.Clear();
-                
+
                 while (reader.Read())
                 {
                     List<Mapper> userMap = new List<Mapper>();
@@ -161,7 +165,12 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         private async Task UpdateDriverStatusAsync(SyncDriver driver)
         {
             driver.SyncStatus = SyncStatus.Running;
-           // driver.RunAt = DateTime.Now;
+            if (driver.Scheduling == SchedulingOption.Dayliy)
+                driver.RunAt = driver.RunAt.Value.AddDays(1);
+            if (driver.Scheduling == SchedulingOption.Weekly)
+                driver.RunAt = driver.RunAt.Value.AddDays(7); //week
+            if (driver.Scheduling == SchedulingOption.Monthly)
+                driver.RunAt = driver.RunAt.Value.AddMonths(1);
             _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();
         }
@@ -194,7 +203,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 .FirstOrDefault();
             if (partialSync != null)
             {
-                return (partialSync, objectCounts=partialSync.TotalCounts);
+                return (partialSync, objectCounts = partialSync.TotalCounts);
             }
 
 
