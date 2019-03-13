@@ -144,7 +144,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 }
                 //Call the builder
                 var builder = new UserBuilder(_loggerFactory);
-                await builder.CreateUserAsync(driver.OUName, mapperList, _context, currentSync.transaction);
+                builder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, currentSync.transaction);
                 await UpdateSyncTransactionAsync(currentSync.transaction, connection, currentPage);
             }
             //Now Close the transaction
@@ -177,7 +177,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 driver.RunAt = driver.RunAt.Value.AddDays(7); //week
             if (driver.Scheduling == SchedulingOption.Monthly)
                 driver.RunAt = driver.RunAt.Value.AddMonths(1);
+            driver.LastRun = DateTime.Now;
             _context.Entry(driver).State = EntityState.Modified;
+
             await _context.SaveChangesAsync();
         }
 

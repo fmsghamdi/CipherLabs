@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
 {
@@ -18,10 +17,9 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
         {
             logger = loggerFactory.CreateLogger("CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder.UserBuilder");
         }
-        public async Task CreateUserAsync(string OUName, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
+        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
         {
             logger.LogInformation("Enter The sync");
-            int successSync = 0, failedSync = 0, newSync = 0, updateSync = 0;
             try
             {
                 DirectoryEntry dirEntry = new DirectoryEntry(OUName);
@@ -62,16 +60,15 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             newUser.Properties["userAccountControl"].Value = val & ~0x0002;
                             newUser.CommitChanges();
                             newUser.Close();
-                            newSync += 1;
-                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
+                            if (syncTransaction.SyncMode == SyncMode.Full) //Only log the full sync
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
 
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
-                            failedSync += 1;
                             logger.LogError("Errore user cretion {key}", mapKey.Key);
-                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, ex);
+                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
                         }
                     }
                     else //Update only the new values
@@ -97,51 +94,39 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                                         }
                                     }
                             }
+                            //Check if user create while sync out of service
+                            if (LastRun.HasValue)
+                            {
+                                var userCreation = DateTime.Parse(newUser.Properties["whenCreated"].Value.ToString());
+                                if (DateTime.Compare(userCreation, LastRun.Value) > 0)//mean user created while sync stopped
+                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update);
+                            }
                             if (userUpdated)
                             {
                                 //Enable User Account
                                 newUser.CommitChanges();
-                                updateSync += 1;
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update);
                             }
-                            else
-                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.NoAction);
-
                         }
                         catch (Exception ex)
                         {
                             newUser.Close();
                             logger.LogError("Errore object cretion {key}", mapKey.Key);
-                            failedSync += 1;
-                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, ex);
+                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
 
                         }
                     }
-                    successSync += 1;
+
                 }
                 //Close directory entry
                 dirEntry.Close();
-                await UpdateSuccessSyncState(context, syncTransaction, successSync, failedSync, newSync, updateSync);
             }
             catch (Exception ex)
             {
-                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, ex);
+                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
         }
-
-        private async Task UpdateSuccessSyncState(ActiveContext context, SyncTransaction syncTransaction, int successSync, int failedSync, int newSync, int updateSync)
-        {
-
-            context.Entry(syncTransaction).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
-            await context.SaveChangesAsync();
-        }
-        private async Task UpdateFailedSyncState(ActiveContext context, SyncTransaction syncTransaction)
-        {
-
-            context.Entry(syncTransaction).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
-            await context.SaveChangesAsync();
-        }
-        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, Exception exception = null)
+        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null)
         {
 
             string exceptionMessag = null;
@@ -149,7 +134,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                 exceptionMessag = exception.ToString();
             context.SyncLogs.Add(new SyncLog
             {
-                CreateAt = DateTime.Now,
+                CreateAt = cratedAt ?? DateTime.Now,
                 Key = key,
                 ActionType = actionType,
                 SyncTransactionID = transactionID,
