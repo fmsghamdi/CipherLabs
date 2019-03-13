@@ -25,10 +25,19 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             _loggerFactory = logger;
             _logger = logger.CreateLogger("CL.ActiveEngine.AD.Jobs.Workflows.StudentADWorkflow");
         }
-        public async Task StartProcessingAsync(SyncDriver driver)
+        public async Task StartProcessingAsync()
         {
             _logger.LogWarning("Enter the WF");
             //Load Driver Only one right now
+
+            //Check the driver status
+            var driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Configured || s.SyncStatus == SyncStatus.Completed).AsNoTracking().FirstOrDefault();
+            if (driver == null) //Check if there is runnin sync driver
+            {
+                driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().FirstOrDefault();
+                if (driver == null)
+                    return;
+            }
 
             //if (DateTime.Now < driver.RunAt)
             //    return;
@@ -203,13 +212,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 return (partialSync, objectCounts = partialSync.TotalCounts);
             }
 
-
+            //Check if full method completed
             var fullSync = await _context.SyncTransactions
                 .AsNoTracking()
-                .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full && s.SyncFinished.HasValue)
+                .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full)
                 .FirstOrDefaultAsync();
 
-            if (fullSync != null) //Mean create a partial sync
+            if (fullSync != null && fullSync.SyncFinished.HasValue) //Mean create a partial sync
             {
                 //Set update total roiws 
                 objectCounts = await TotalRowsUpdateAsync(connection, driver);
@@ -227,6 +236,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             }
             else
             {
+                if (fullSync != null && !fullSync.SyncFinished.HasValue)
+                    return (fullSync, fullSync.TotalCounts);
+
                 //Count the total of rows
                 objectCounts = await TotalRowsAsync(connection, driver.TableName);
                 //mean we need to run a full sync
