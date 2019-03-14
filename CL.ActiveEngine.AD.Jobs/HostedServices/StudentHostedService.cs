@@ -55,7 +55,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
             _logger.LogInformation("Timed Background Service is stopping.");
 
             _timer?.Change(Timeout.Infinite, 0);
-
+            
             return Task.CompletedTask;
         }
         public void Dispose()
