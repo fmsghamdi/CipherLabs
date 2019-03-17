@@ -26,7 +26,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                PrincipalContext principalContext = new PrincipalContext(ContextType.Domain, domain.Name, container);
+                PrincipalContext principalContext = new PrincipalContext(ContextType.Domain, domain.Name, container, "activeeng", "AC.369");
 
                 foreach (KeyValuePair<string, List<Mapper>> mapKey in mapperList)
                 {

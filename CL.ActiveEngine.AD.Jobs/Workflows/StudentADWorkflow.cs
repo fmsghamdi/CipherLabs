@@ -31,16 +31,21 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             //Load Driver Only one right now
 
             //Check the driver status
-            var driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Configured || s.SyncStatus == SyncStatus.Completed).AsNoTracking().FirstOrDefault();
-            if (driver == null) //Check if there is runnin sync driver
+            var driver = await _context.SyncDrivers
+                .Where(s => s.SyncStatus == SyncStatus.Configured
+                || s.SyncStatus == SyncStatus.Completed).AsNoTracking()
+                .FirstOrDefaultAsync();
+            if (driver == null) //Check if there is runing sync driver
             {
                 driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().FirstOrDefault();
                 if (driver == null)
                     return;
             }
-
-            //if (DateTime.Now < driver.RunAt)
-            //    return;
+            else
+            if (DateTime.Now < driver.RunAt)
+                return;
+            //Its must runing
+            await UpdateDriverStatusAsync(driver);
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
@@ -55,8 +60,7 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
             //Declare Variables
             int lastPageSyncIndex = currentSync.transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
-            //Update Stauts of driver 
-            await UpdateDriverStatusAsync(driver);
+
             pageSize = 1000;
             pages = Calculator.TotalPages(pageSize, currentSync.totalRows);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
@@ -157,7 +161,15 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
             //Get Main sync driver
             var driver = await _context.SyncDrivers.FindAsync(currentSync.SyncDriverID);
             driver.SyncStatus = SyncStatus.Completed;
-            //driver.LastRun = DateTime.Now;
+            driver.SyncStatus = SyncStatus.Running;
+            if (driver.Scheduling == SchedulingOption.Dayliy)
+                driver.RunAt = driver.RunAt.Value.AddDays(1);
+            if (driver.Scheduling == SchedulingOption.Weekly)
+                driver.RunAt = driver.RunAt.Value.AddDays(7); //week
+            if (driver.Scheduling == SchedulingOption.Monthly)
+                driver.RunAt = driver.RunAt.Value.AddMonths(1);
+            driver.LastRun = DateTime.Now;
+            driver.SyncStatus = SyncStatus.Completed;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -170,16 +182,9 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         /// <returns></returns>
         private async Task UpdateDriverStatusAsync(SyncDriver driver)
         {
+            //Change the status of driver only
             driver.SyncStatus = SyncStatus.Running;
-            if (driver.Scheduling == SchedulingOption.Dayliy)
-                driver.RunAt = driver.RunAt.Value.AddDays(1);
-            if (driver.Scheduling == SchedulingOption.Weekly)
-                driver.RunAt = driver.RunAt.Value.AddDays(7); //week
-            if (driver.Scheduling == SchedulingOption.Monthly)
-                driver.RunAt = driver.RunAt.Value.AddMonths(1);
-            driver.LastRun = DateTime.Now;
-            _context.Entry(driver).State = EntityState.Modified;
-
+            _context.Entry(driver).State = EntityState.Modified;            
             await _context.SaveChangesAsync();
         }
 
