@@ -2,6 +2,7 @@
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Utility;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -33,7 +34,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
 
                     var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password }).FirstOrDefault();
 
-                    UserPrincipal user = SearchBuilder.FindUser(OUName, basicInformation.ColumnValue);
+                    UserPrincipal user = UserManagement.FindUser(basicInformation.ColumnValue);
                     if (user == null) //mean we need to create otherwise just update it
                     {
                         try

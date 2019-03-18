@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj" />
+    <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
   </ItemGroup>
 
   <ItemGroup>
