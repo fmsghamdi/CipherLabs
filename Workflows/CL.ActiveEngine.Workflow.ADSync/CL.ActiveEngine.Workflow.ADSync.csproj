@@ -113,7 +113,6 @@
   <ItemGroup>
     <Compile Include="DbUserWF.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="StudentADWorkflow.cs" />
     <Compile Include="UserBuilder.cs" />
   </ItemGroup>
   <ItemGroup>
