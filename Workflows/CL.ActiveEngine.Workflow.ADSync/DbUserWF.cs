@@ -2,6 +2,7 @@
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Packages.Pagination;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -55,11 +56,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             //Gt the schema
-            var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
+
 
             //Load the connection columns
             var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
-            
+
             // Get Colummns list dynamic
             string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).ToList()); //Load only dynamic data
 
@@ -68,7 +69,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
             //Load Latest Sync
             var (transaction, totalRows) = await InitTransactionSync(driver, connection);
-            
+
             //Declare Db columns and AD attribute
             Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
             //Declare Variables
@@ -78,47 +79,57 @@ namespace CL.ActiveEngine.Workflow.ADSync
             pages = Calculator.TotalPages(pageSize, totalRows);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
-                var command = connection.CreateCommand();
-                string selectQuery = "";
-                if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                {
-                    if (transaction.SyncMode == SyncMode.Full) //Important for query
-                        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
-                    else
-                        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName
-                            , columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName, currentPage, pageSize);
-                }
-                else
-                {
-                    //need some work for oracle
-                    if (currentPage == 0)
-                    {
-                        skip = currentPage * pageSize;
-                        take = pageSize;
-                    }
-                    else
-                    {
-                        skip = (currentPage * pageSize) + 1;
-                        take = pageSize * (currentPage + 1);
-                    }
-                    if (transaction.SyncMode == SyncMode.Full)
-                        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
-                    else
-                    {
-                        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName, columnList, driver.PasswordSuffixValue,
-                            driver.TableName, driver.OrderByName, skip, take, driver.OrderByName, driver.UpdateChekerName);
-                        command = connection.CreateCommand();
-                        var parms = command.CreateParameter();
-                        parms.ParameterName = ":date_time";
-                        parms.Value = driver.LastRun;
-                        command.Parameters.Add(parms);
+                //var command = connection.CreateCommand();
+                //string selectQuery = "";
+                //if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
+                //{
+                //    if (transaction.SyncMode == SyncMode.Full) //Important for query
+                //        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
+                //    else
+                //        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName
+                //            , columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName, currentPage, pageSize);
+                //}
+                //else
+                //{
+                //    //need some work for oracle
+                //    if (currentPage == 0)
+                //    {
+                //        skip = currentPage * pageSize;
+                //        take = pageSize;
+                //    }
+                //    else
+                //    {
+                //        skip = (currentPage * pageSize) + 1;
+                //        take = pageSize * (currentPage + 1);
+                //    }
+                //    if (transaction.SyncMode == SyncMode.Full)
+                //        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
+                //    else
+                //    {
+                //        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName, columnList, driver.PasswordSuffixValue,
+                //            driver.TableName, driver.OrderByName, skip, take, driver.OrderByName, driver.UpdateChekerName);
+                //        command = connection.CreateCommand();
+                //        var parms = command.CreateParameter();
+                //        parms.ParameterName = ":date_time";
+                //        parms.Value = driver.LastRun;
+                //        command.Parameters.Add(parms);
 
-                    }
-                }
+                //    }
+                //}
 
 
-                command.CommandText = selectQuery;
-                var reader = await command.ExecuteReaderAsync();
+                //command.CommandText = selectQuery;
+                PaginationSettingBuilder builder = new PaginationSettingBuilder();
+                var paginationSettings = builder.SetColumnList(columnList)
+                    .SetDriver(driver)
+                    .SetPageSize(1000)
+                    .SetTransactionPage(transaction.CurrentPage)
+                    .SetTransactionType(transaction.SyncMode)
+                    .Build();
+
+                var paginationData = PaginationFactory.CreateDataPagination(driver.DbType, connection.CreateCommand());
+                var commandDb = paginationData.CreateDataPage(paginationSettings);
+                var reader = await commandDb.ExecuteReaderAsync();
                 mapperList.Clear();
 
                 while (reader.Read())
@@ -160,8 +171,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
                 //Call the builder
-                var builder = new UserBuilder(_loggerFactory);
-                builder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
+                //var builder = new UserBuilder(_loggerFactory);
+                //builder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
                 await UpdateSyncTransactionAsync(transaction, connection, currentPage);
             }
             //Now Close the transaction
@@ -203,7 +214,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
         private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, DbConnection connection, int currentPage)
         {
-          
+
             syncTransaction.CurrentPage = currentPage;
             //Update Trnasaction
             _context.Entry(syncTransaction).State = EntityState.Modified;

@@ -41,7 +41,7 @@
         public string SchemaOnlyNumberView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
                                               " where TABLE_NAME=@tableName and(DATA_TYPE= 'float' or DATA_TYPE = 'int')";
 
-        public string PaginationView => "select {0},{1},{2} from {3} order by {4} offset {5} * {6} rows fetch next {6} rows only";
+        public string PaginationView => "select {0},{1},{2} from {3} order by {4} offset @currentPage * @pageSize rows fetch next @pageSize rows only";
 
         public string TotalUpdatePageCount => "select count(1) from {0} where {1} > '{2}' or ({3} is not null and {3}> '{2}' )";
 
