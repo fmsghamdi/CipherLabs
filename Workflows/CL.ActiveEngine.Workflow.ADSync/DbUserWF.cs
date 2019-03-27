@@ -62,7 +62,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
             var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
 
             // Get Colummns list dynamic
-            string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).ToList()); //Load only dynamic data
+            string columnList = string.Join(",", syncColumns
+                .Where(c => c.DynamicType == true 
+                && c.ColumnName!=driver.PKName 
+                && c.ColumnName!=driver.OrderByName
+                &&c.ColumnName!=driver.UpdateChekerName
+                &&c.ColumnName!=driver.PasswordSuffix
+                )
+                .Select(c => c.ColumnName).ToList()); //Load only dynamic data
 
             //Get Columns list fixed
             var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
