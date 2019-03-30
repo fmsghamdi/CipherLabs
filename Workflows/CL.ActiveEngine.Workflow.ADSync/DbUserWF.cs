@@ -62,14 +62,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
 
             // Get Colummns list dynamic
-            string columnList = string.Join(",", syncColumns
-                .Where(c => c.DynamicType == true 
-                && c.ColumnName!=driver.PKName 
-                && c.ColumnName!=driver.OrderByName
-                &&c.ColumnName!=driver.UpdateChekerName
-                &&c.ColumnName!=driver.PasswordSuffix
-                )
-                .Select(c => c.ColumnName).ToList()); //Load only dynamic data
+            string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).Distinct().ToList()); //Load only dynamic data
 
             //Get Columns list fixed
             var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
@@ -78,7 +71,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             var (transaction, totalRows) = await InitTransactionSync(driver, connection);
 
             //Declare Db columns and AD attribute
-            Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
+            Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
             //Declare Variables
             int lastPageSyncIndex = transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
 
@@ -141,11 +134,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 while (reader.Read())
                 {
-                    List<Mapper> userMap = new List<Mapper>();
+                    List<DbMapperAD> userMap = new List<DbMapperAD>();
 
                     foreach (var column in syncColumns)
                     {
-                        Mapper map = new Mapper();
+                        DbMapperAD map = new DbMapperAD();
                         StringBuilder columnBuilder = new StringBuilder();
                         var cols = column.ColumnName.Split(',');
                         int colIndex = 1;
@@ -177,9 +170,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
-                //Call the builder
-                //var builder = new UserBuilder(_loggerFactory);
-                //builder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
+                //Create User builder
+                var userBbuilder = new UserBuilder(_loggerFactory);
+                //Create instance
+                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
                 await UpdateSyncTransactionAsync(transaction, connection, currentPage);
             }
             //Now Close the transaction
@@ -324,11 +318,5 @@ namespace CL.ActiveEngine.Workflow.ADSync
         }
     }
 
-    public class Mapper
-    {
-        public dynamic ColumnValue { get; set; }
-        public dynamic AttributeName { get; set; }
-        public dynamic Prefix { get; set; }
-        public dynamic Password { get; set; }
-    }
+   
 }

@@ -18,7 +18,7 @@ namespace CL.ActiveEngine.Utility
 
             using (Domain domain = DomainFactory.GetDomain())
             {
-                using (PrincipalContext ctx = new PrincipalContext(ContextType.Domain, domain.Name, "activeeng", "AC.369"))
+                using (PrincipalContext ctx = new PrincipalContext(ContextType.Domain, domain.Name))//, "activeeng", "AC.369"))
                 {
                     UserPrincipal usr = UserPrincipal.FindByIdentity(ctx, IdentityType.SamAccountName, samAccountName);
 
