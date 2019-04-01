@@ -12,13 +12,13 @@ using System.Threading.Tasks;
 /// </summary>
 namespace CL.ActiveEngine.AD.Jobs.HostedServices
 {
-    internal class StudentHostedService : IHostedService, IDisposable
+    internal class UserHostedService : IHostedService, IDisposable
     {
         private readonly ILogger _logger;
         private Timer _timer;
         public IServiceProvider Services { get; }
 
-        public StudentHostedService(ILogger<StudentHostedService> logger, IServiceProvider services)
+        public UserHostedService(ILogger<UserHostedService> logger, IServiceProvider services)
         {
             _logger = logger;
             Services = services;

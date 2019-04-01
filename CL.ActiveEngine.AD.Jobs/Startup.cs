@@ -21,7 +21,7 @@ namespace CL.ActiveEngine.AD.Jobs
         public void ConfigureServices(IServiceCollection services)
         {
             //Adding Studnet Hosted services
-            services.AddHostedService<StudentHostedService>();
+            services.AddHostedService<UserHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
             //Add Context to read the data
             //services.AddActiveEngineContext    
