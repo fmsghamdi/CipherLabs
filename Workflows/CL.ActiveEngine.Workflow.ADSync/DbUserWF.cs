@@ -2,7 +2,7 @@
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
-using CL.ActiveEngine.Core.Packages.Pagination;
+using CL.ActiveEngine.Core.Package.Pagination;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
