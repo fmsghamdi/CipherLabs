@@ -166,18 +166,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         else
                             map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
                     }
-                    //Check if mapper contain the same key
                     if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
                 //Create User builder
-                //var userBbuilder = new UserBuilder(_loggerFactory);
+                var userBbuilder = new UserBuilder(_loggerFactory);
                 //Create instance
-             //   userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
-              //  await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
+                await UpdateSyncTransactionAsync(transaction, connection, currentPage);
             }
             //Now Close the transaction
-           // await CloseTrnasactionForNextAsync(transaction);
+            await CloseTrnasactionForNextAsync(transaction);
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)
@@ -318,5 +317,5 @@ namespace CL.ActiveEngine.Workflow.ADSync
         }
     }
 
-   
+
 }
