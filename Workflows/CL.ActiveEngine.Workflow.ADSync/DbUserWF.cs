@@ -122,7 +122,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 PaginationSettingBuilder builder = new PaginationSettingBuilder();
                 var paginationSettings = builder.SetColumnList(columnList)
                     .SetDriver(driver)
-                    .SetPageSize(1000)
+                    .SetPageSize(pageSize)
                     .SetTransactionPage(transaction.CurrentPage)
                     .SetTransactionType(transaction.SyncMode)
                     .Build();
@@ -171,13 +171,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
                 //Create User builder
-                var userBbuilder = new UserBuilder(_loggerFactory);
+                //var userBbuilder = new UserBuilder(_loggerFactory);
                 //Create instance
-                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
-                await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+             //   userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
+              //  await UpdateSyncTransactionAsync(transaction, connection, currentPage);
             }
             //Now Close the transaction
-            await CloseTrnasactionForNextAsync(transaction);
+           // await CloseTrnasactionForNextAsync(transaction);
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)

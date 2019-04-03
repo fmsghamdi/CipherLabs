@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models;
+using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
@@ -11,61 +12,92 @@ namespace CL.ActiveEngine.Core.Package.Pagination
     public class OracleDataPagination : PaginationBase
     {
         private readonly DbCommand _command;
-        int skip = 0,take=0;
+        public OracleDataPagination(DbCommand command)
+
+        {
+            _command = command;
+        }
+
         public override DbCommand CreateDataPage(PaginationSetting setting)
         {
-            if (setting.SyncMode == SyncMode.Full)
+            //if (setting.SyncMode == SyncMode.Full)
                 return CreateFullPagination(setting);
-            return CreatePartialPagination(setting);
+          //  return CreatePartialPagination(setting);
         }
 
         private DbCommand CreatePartialPagination(PaginationSetting setting)
         {
-
+            //Convert the base command to oracle command
+            var oracleCommand = _command as OracleCommand;
+            var (skip, take) = CalculateTakeAndSkip(setting.CurrentPage, setting.pageSize);
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
-            _command.CommandText = string.Format(schemaDb.UpdatePaginationView, setting.PkName
-                            , setting.ColumnsName, setting.PasswordSuffixName, setting.TableName, setting.OrderByName, setting.UpdateByName);
+            //Query of updates include PK ,Column Name ,Password, OrderBy ,TableName and UpdateBy
+            _command.CommandText = _command.CommandText = string.Format(schemaDb.UpdatePaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName,
+                     setting.OrderByName, setting.TableName, setting.OrderByName, setting.UpdateByName);
             //Create the parmList
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
-            //Create command db
-            var parmaDb = _command.CreateParameter();
-            parmaDb = _command.CreateParameter();
-            parmaDb.ParameterName = parmNameList.CurrentPage;
-            parmaDb.Value = setting.CurrentPage;
-            AddParameter(parmaDb);
-            //add pagesize
-            parmaDb = _command.CreateParameter();
-            parmaDb.ParameterName = parmNameList.PageSize;
-            parmaDb.Value = setting.pageSize;
-            AddParameter(parmaDb);
-            //Add last runh
-            parmaDb = _command.CreateParameter();
+            //Important to bind by name
+            oracleCommand.BindByName = true;
+            //Add last run
+            var parmaDb = oracleCommand.CreateParameter();
             parmaDb.ParameterName = parmNameList.LastRun;
-            parmaDb.Value = setting.pageSize;
+            parmaDb.DbType = System.Data.DbType.DateTime;
+            parmaDb.Value = setting.LastRun;
+            AddParameter(parmaDb);
+            
+            //:take and :skip does not inculude in the list of parmlist
+            parmaDb = oracleCommand.CreateParameter();
+            parmaDb.DbType = System.Data.DbType.Int32;
+            parmaDb.ParameterName = ":take"; //Take
+            parmaDb.Value = take;
+            AddParameter(parmaDb);
+
+            parmaDb = oracleCommand.CreateParameter();
+            parmaDb.DbType = System.Data.DbType.Int32;
+            parmaDb.ParameterName = ":skip"; //Take
+            parmaDb.Value = take;
             AddParameter(parmaDb);
             return _command;
         }
 
+        private (int skip, int take) CalculateTakeAndSkip(int currentPage, int pageSize)
+        {
+            int skip = 0, take = 0;
+            if (currentPage == 0)
+            {
+                skip = currentPage * pageSize;
+                take = pageSize;
+            }
+            else
+            {
+                skip = (currentPage * pageSize) + 1;
+                take = pageSize * (currentPage + 1);
+            }
+            return (skip, take);
+        }
+
         private DbCommand CreateFullPagination(PaginationSetting setting)
         {
+            var oracleCommand = _command as OracleCommand;
+            oracleCommand.BindByName = true;
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
             //Build the command 
             //Remove the duplications of columsn
-            _command.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.TableName, setting.OrderByName);
-            var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
+            oracleCommand.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.OrderByName, setting.TableName);
+            var (skip, take) = CalculateTakeAndSkip(setting.CurrentPage, setting.pageSize);
             ////Add pk
-            var parmaDb = _command.CreateParameter();       
+            var parmaDb = oracleCommand.CreateParameter();
             //add current page
-            parmaDb = _command.CreateParameter();
-            parmaDb.ParameterName = parmNameList.CurrentPage;
-            parmaDb.Value = setting.CurrentPage;
+            parmaDb = oracleCommand.CreateParameter();
+            parmaDb.ParameterName = ":take";
+            parmaDb.Value = take;
             AddParameter(parmaDb);
             //add pagesize
-            parmaDb = _command.CreateParameter();
-            parmaDb.ParameterName = parmNameList.PageSize;
-            parmaDb.Value = setting.pageSize;
+            parmaDb = oracleCommand.CreateParameter();
+            parmaDb.ParameterName = ":skip";
+            parmaDb.Value = skip;
             AddParameter(parmaDb);
-            return _command;
+            return oracleCommand;
         }
 
         private void AddParameter(DbParameter parmaDb)

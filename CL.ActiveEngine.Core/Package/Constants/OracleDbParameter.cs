@@ -24,6 +24,6 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string PageSize => throw new NotImplementedException();
 
-        public string LastRun { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public string LastRun => ":lastRun";
     }
 }

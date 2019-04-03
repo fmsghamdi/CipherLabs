@@ -15,7 +15,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             if (dbType == DbType.SQLServer)
                 return new SqlDataPagination(command);
             else 
-            return new OracleDataPagination();
+            return new OracleDataPagination(command);
         }
     }
 }
