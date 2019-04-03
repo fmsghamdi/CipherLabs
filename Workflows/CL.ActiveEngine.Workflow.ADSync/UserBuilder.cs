@@ -1,7 +1,8 @@
-﻿using CL.ActiveEngine.AD.Jobs.Workflows;
+﻿
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Utility;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -10,30 +11,30 @@ using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 
-namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
+namespace CL.ActiveEngine.Workflow.ADSync
 {
     public class UserBuilder
     {
         private readonly ILogger logger;
         public UserBuilder(ILoggerFactory loggerFactory)
         {
-            logger = loggerFactory.CreateLogger("CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder.UserBuilder");
+            logger = loggerFactory.CreateLogger("CL.ActiveEngine.Workflow.ADSync.UserBuilder");
         }
-        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, List<Mapper>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
+        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, List<DbMapperAD>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
         {
             logger.LogInformation("Enter The sync");
             try
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                PrincipalContext principalContext = new PrincipalContext(ContextType.Domain, domain.Name, container, "activeeng", "AC.369");
+                PrincipalContext principalContext = new PrincipalContext(ContextType.Domain, domain.Name);//, container, "activeeng", "AC.369");
 
-                foreach (KeyValuePair<string, List<Mapper>> mapKey in mapperList)
+                foreach (KeyValuePair<string, List<DbMapperAD>> mapKey in mapperList)
                 {
 
                     var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password }).FirstOrDefault();
 
-                    UserPrincipal user = SearchBuilder.FindUser(OUName, basicInformation.ColumnValue);
+                    UserPrincipal user = UserManagement.FindUser(basicInformation.ColumnValue);
                     if (user == null) //mean we need to create otherwise just update it
                     {
                         try
@@ -76,13 +77,13 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
                             //user.Properties["userAccountControl"].Value = val & ~0x0002;
                             //user.CommitChanges();
                             //user.Close();
-                            if (syncTransaction.SyncMode == SyncMode.Full) //Only log the full sync
-                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
+                            //if (syncTransaction.SyncMode == SyncMode.Full) //Only log the full sync
+                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
 
                         }
                         catch (Exception ex)
                         {
-                            
+
                             user.Dispose();
                             logger.LogError("Errore user cretion {key}", mapKey.Key);
                             UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
@@ -144,7 +145,7 @@ namespace CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder
             }
             catch (Exception ex)
             {
-                
+
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
         }

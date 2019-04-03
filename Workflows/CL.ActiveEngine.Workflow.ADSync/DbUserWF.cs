@@ -1,8 +1,8 @@
-﻿using CL.ActiveEngine.AD.Jobs.ActiveDirectoryBuilder;
-using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Package.Pagination;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -12,18 +12,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CL.ActiveEngine.AD.Jobs.Workflows
+namespace CL.ActiveEngine.Workflow.ADSync
 {
-    public class StudentADWorkflow
+    /// <summary>
+    /// Worklfow to manage Sync between users from Database to Active Directory
+    /// </summary>
+    public class DbUserWF
     {
         private readonly ActiveContext _context;
         private ILogger _logger;
-        private ILoggerFactory _loggerFactory;
-        public StudentADWorkflow(ActiveContext context, ILoggerFactory logger)
+        private readonly ILoggerFactory _loggerFactory;
+        public DbUserWF(ActiveContext context, ILoggerFactory loggerFacotry)
         {
             _context = context;
-            _loggerFactory = logger;
-            _logger = logger.CreateLogger("CL.ActiveEngine.AD.Jobs.Workflows.StudentADWorkflow");
+            _logger = loggerFacotry.CreateLogger("CL.ActiveEngine.AD.Jobs.Workflows.StudentADWorkflow");
+            //Assign logger factry to use it inside AD Builder
+            _loggerFactory = loggerFacotry;
         }
         public async Task StartProcessingAsync()
         {
@@ -35,86 +39,106 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                 .Where(s => s.SyncStatus == SyncStatus.Configured
                 || s.SyncStatus == SyncStatus.Completed).AsNoTracking()
                 .FirstOrDefaultAsync();
-            if (driver == null) //Check if there is runing sync driver
+
+            if (driver == null) //Check if there is running sync driver
             {
                 driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().FirstOrDefault();
                 if (driver == null)
                     return;
             }
             else
-            if (DateTime.Now < driver.RunAt)
+            if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                 return;
+
             //Its must runing
             await UpdateDriverStatusAsync(driver);
+
             //First Build the connection
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
-            var dbSchema = DbFactory.CreateSchemaView(driver.DbType);
-            //Load the connection map
+            //Gt the schema
+
+
+            //Load the connection columns
             var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
-            // Get Colummns list 
-            string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).ToList()); //Load only dynamic data
+
+            // Get Colummns list dynamic
+            string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).Distinct().ToList()); //Load only dynamic data
+
+            //Get Columns list fixed
             var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
 
             //Load Latest Sync
-            var currentSync = await InitTransactionSync(driver, connection);
-            Dictionary<string, List<Mapper>> mapperList = new Dictionary<string, List<Mapper>>();
+            var (transaction, totalRows) = await InitTransactionSync(driver, connection);
+
+            //Declare Db columns and AD attribute
+            Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
             //Declare Variables
-            int lastPageSyncIndex = currentSync.transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
+            int lastPageSyncIndex = transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
 
             pageSize = 1000;
-            pages = Calculator.TotalPages(pageSize, currentSync.totalRows);
+            pages = Calculator.TotalPages(pageSize, totalRows);
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
-                var command = connection.CreateCommand();
-                string selectQuery = "";
-                if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                {
-                    if (currentSync.transaction.SyncMode == SyncMode.Full) //Important for query
-                        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
-                    else
-                        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName
-                            , columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName, currentPage, pageSize);
-                }
-                else
-                {
-                    //need some work for oracle
-                    if (currentPage == 0)
-                    {
-                        skip = currentPage * pageSize;
-                        take = pageSize;
-                    }
-                    else
-                    {
-                        skip = (currentPage * pageSize) + 1;
-                        take = pageSize * (currentPage + 1);
-                    }
-                    if (currentSync.transaction.SyncMode == SyncMode.Full)
-                        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
-                    else
-                    {
-                        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName, columnList, driver.PasswordSuffixValue,
-                            driver.TableName, driver.OrderByName, skip, take, driver.OrderByName, driver.UpdateChekerName);
-                        command = connection.CreateCommand();
-                        var parms = command.CreateParameter();
-                        parms.ParameterName = ":date_time";
-                        parms.Value = driver.LastRun;
-                        command.Parameters.Add(parms);
+                //var command = connection.CreateCommand();
+                //string selectQuery = "";
+                //if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
+                //{
+                //    if (transaction.SyncMode == SyncMode.Full) //Important for query
+                //        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
+                //    else
+                //        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName
+                //            , columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName, currentPage, pageSize);
+                //}
+                //else
+                //{
+                //    //need some work for oracle
+                //    if (currentPage == 0)
+                //    {
+                //        skip = currentPage * pageSize;
+                //        take = pageSize;
+                //    }
+                //    else
+                //    {
+                //        skip = (currentPage * pageSize) + 1;
+                //        take = pageSize * (currentPage + 1);
+                //    }
+                //    if (transaction.SyncMode == SyncMode.Full)
+                //        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
+                //    else
+                //    {
+                //        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName, columnList, driver.PasswordSuffixValue,
+                //            driver.TableName, driver.OrderByName, skip, take, driver.OrderByName, driver.UpdateChekerName);
+                //        command = connection.CreateCommand();
+                //        var parms = command.CreateParameter();
+                //        parms.ParameterName = ":date_time";
+                //        parms.Value = driver.LastRun;
+                //        command.Parameters.Add(parms);
 
-                    }
-                }
+                //    }
+                //}
 
 
-                command.CommandText = selectQuery;
-                var reader = command.ExecuteReader();
+                //command.CommandText = selectQuery;
+                PaginationSettingBuilder builder = new PaginationSettingBuilder();
+                var paginationSettings = builder.SetColumnList(columnList)
+                    .SetDriver(driver)
+                    .SetPageSize(pageSize)
+                    .SetTransactionPage(transaction.CurrentPage)
+                    .SetTransactionType(transaction.SyncMode)
+                    .Build();
+
+                var paginationData = PaginationFactory.CreateDataPagination(driver.DbType, connection.CreateCommand());
+                var commandDb = paginationData.CreateDataPage(paginationSettings);
+                var reader = await commandDb.ExecuteReaderAsync();
                 mapperList.Clear();
 
                 while (reader.Read())
                 {
-                    List<Mapper> userMap = new List<Mapper>();
+                    List<DbMapperAD> userMap = new List<DbMapperAD>();
 
                     foreach (var column in syncColumns)
                     {
-                        Mapper map = new Mapper();
+                        DbMapperAD map = new DbMapperAD();
                         StringBuilder columnBuilder = new StringBuilder();
                         var cols = column.ColumnName.Split(',');
                         int colIndex = 1;
@@ -146,13 +170,14 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
                     if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
-                //Call the builder
-                var builder = new UserBuilder(_loggerFactory);
-                builder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, currentSync.transaction);
-                await UpdateSyncTransactionAsync(currentSync.transaction, connection, currentPage);
+                //Create User builder
+                //var userBbuilder = new UserBuilder(_loggerFactory);
+                //Create instance
+             //   userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
+              //  await UpdateSyncTransactionAsync(transaction, connection, currentPage);
             }
             //Now Close the transaction
-            await CloseTrnasactionForNextAsync(currentSync.transaction);
+           // await CloseTrnasactionForNextAsync(transaction);
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)
@@ -184,21 +209,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         {
             //Change the status of driver only
             driver.SyncStatus = SyncStatus.Running;
-            _context.Entry(driver).State = EntityState.Modified;            
+            _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();
         }
 
         private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, DbConnection connection, int currentPage)
         {
-            //var driver = await _context.SyncDrivers.FindAsync(syncTransaction.SyncDriverID);
-            //driver.LastRun = DateTime.Now;
-            ////Now check if the total sync equal sucess sync
-            //if (syncTransaction.CurrentPage == totalPage)
-            //{
-            //    //We need to close this sync and start new one
-            //    syncTransaction.SyncFinished = DateTime.Now;
-            //    driver.SyncStatus = SyncStatus.Completed;
-            //}
+
             syncTransaction.CurrentPage = currentPage;
             //Update Trnasaction
             _context.Entry(syncTransaction).State = EntityState.Modified;
@@ -208,12 +225,13 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         private async Task<(SyncTransaction transaction, int totalRows)> InitTransactionSync(SyncDriver driver, DbConnection connection)
         {
             int objectCounts = 0;
-            //Get the partial
+            //Get the partial if exist
             var partialSync = _context.SyncTransactions
                 .Where(sync => sync.SyncMode == SyncMode.Partial && !sync.SyncFinished.HasValue)
                 .OrderByDescending(sync => sync.SyncTransactionID)
                 .AsNoTracking()
                 .FirstOrDefault();
+
             if (partialSync != null)
             {
                 return (partialSync, objectCounts = partialSync.TotalCounts);
@@ -300,12 +318,5 @@ namespace CL.ActiveEngine.AD.Jobs.Workflows
         }
     }
 
-    public class Mapper
-    {
-        public dynamic ColumnValue { get; set; }
-        public dynamic AttributeName { get; set; }
-        public dynamic Prefix { get; set; }
-        public dynamic Password { get; set; }
-    }
-
+   
 }

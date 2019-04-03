@@ -1,6 +1,5 @@
-﻿//using CL.ActiveEngine.Core.Configurations;
-using CL.ActiveEngine.AD.Jobs.Workflows;
-using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Workflow.ADSync;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,13 +12,13 @@ using System.Threading.Tasks;
 /// </summary>
 namespace CL.ActiveEngine.AD.Jobs.HostedServices
 {
-    internal class StudentHostedService : IHostedService, IDisposable
+    internal class UserHostedService : IHostedService, IDisposable
     {
         private readonly ILogger _logger;
         private Timer _timer;
         public IServiceProvider Services { get; }
 
-        public StudentHostedService(ILogger<StudentHostedService> logger, IServiceProvider services)
+        public UserHostedService(ILogger<UserHostedService> logger, IServiceProvider services)
         {
             _logger = logger;
             Services = services;
@@ -32,7 +31,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
               
                 var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
                 var wfLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>();
-                StudentADWorkflow workflow = new StudentADWorkflow(context, wfLogger);
+                DbUserWF workflow = new DbUserWF(context, wfLogger);
                 await workflow.StartProcessingAsync();
                 //Start timer
                 _logger.LogInformation("Finished the work");

@@ -11,6 +11,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Core", "CL.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.AD.Jobs", "CL.ActiveEngine.AD.Jobs\CL.ActiveEngine.AD.Jobs.csproj", "{AEF60DDF-D801-4469-BC6F-F2014BD57629}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.ActiveEngine.Utility", "CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj", "{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Workflows", "Workflows", "{1791C78F-6130-4049-A762-C4CF961D18CC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.ActiveEngine.Workflow.ADSync", "Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj", "{D37A5685-12F1-4B29-8F80-A33A0A02F556}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -29,12 +35,21 @@ Global
 		{AEF60DDF-D801-4469-BC6F-F2014BD57629}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AEF60DDF-D801-4469-BC6F-F2014BD57629}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AEF60DDF-D801-4469-BC6F-F2014BD57629}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{AEF60DDF-D801-4469-BC6F-F2014BD57629} = {0EF7B8A1-6A3C-4A68-93CE-763C0BA68326}
+		{D37A5685-12F1-4B29-8F80-A33A0A02F556} = {1791C78F-6130-4049-A762-C4CF961D18CC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1B5E01A8-9E55-4D27-B599-9E9B2A7C176E}
