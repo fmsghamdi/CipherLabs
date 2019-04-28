@@ -1,4 +1,5 @@
-﻿using System.DirectoryServices.AccountManagement;
+﻿#define Azure
+using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 
 namespace CL.ActiveEngine.Utility
@@ -13,15 +14,19 @@ namespace CL.ActiveEngine.Utility
         /// </summary>
         /// <param name="samAccountName"></param>
         /// <returns></returns>
-        public static UserPrincipal FindUser( string samAccountName)
+        public static UserPrincipal FindUser(string samAccountName)
         {
 
             using (Domain domain = DomainFactory.GetDomain())
             {
-                using (PrincipalContext ctx = new PrincipalContext(ContextType.Domain, domain.Name))//, "activeeng", "AC.369"))
+#if Azure
+                using (PrincipalContext ctx = PrincipalFactory.CreatePrincipalContext(domain.Name))
                 {
+#else
+ using (PrincipalContext ctx =PrincipalFactory.CreatePrincipalContext(domain.Name, "activeeng", "AC.369"))
+                {
+#endif
                     UserPrincipal usr = UserPrincipal.FindByIdentity(ctx, IdentityType.SamAccountName, samAccountName);
-
 
                     if (usr is null)
                         return null;

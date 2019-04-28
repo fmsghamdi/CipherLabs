@@ -37,15 +37,10 @@
                                                 <td>@sync.DatabaseName</td>
                                                 <td>@sync.SyncStatus</td>
                                                 <td>
-                                                    @if (sync.SyncStatus == SyncStatus.NotConfigured)
-                                                    {
-                                                        <a href="#" id="configure" data-sync-id="@sync.SyncDriverID">Edit</a>
-                                                    }
-                                                    else
-                                                    {
-                                                        <a href="#" id="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> @:|
-                                                        <a href="#" id="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
-                                                    }
+
+                                                    <a href="#" id="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> |
+                                                    <a href="#" id="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
+
 
                                                 </td>
                                             </tr>
@@ -123,7 +118,7 @@
             });
             //Add select2 to each AD attribute for easy search
             $(".ad-attribute").select2({ width: '100%' });
-            $("#OUName").select2({ width: '100%' }); 
+            $("#OUName").select2({ width: '100%' });
             $(".column-check").click(function () {
                 columnID = $(this).data("column");
                 var attrID = "[data-ad=" + columnID + "]";
@@ -143,15 +138,15 @@
                 }
 
             });
-            $(".ad-attribute").change(function () {
-                var adValue = $(this).val();
-                //Get row id
-                var rowID = $(this).data("ad");
-                //get object index
-                objIndex = columnList.findIndex((obj => obj.id == rowID));
-                //update object value
-                columnList[objIndex].ad = adValue;
-            });
+            //$(".ad-attribute").change(function () {
+            //    var adValue = $(this).val();
+            //    //Get row id
+            //    var rowID = $(this).data("ad");
+            //    //get object index
+            //    objIndex = columnList.findIndex((obj => obj.id == rowID));
+            //    //update object value
+            //    columnList[objIndex].ad = adValue;
+            //});
             //Save Changes of Step 3 Matching columns
             $("#saveMapping").off('click').on('click', function () {
                 var syncID = $(this).data('sync-id');
@@ -218,10 +213,11 @@
                 }
             });
             $("#addMapping").click(function () {
-                var columnValue, adAttribute, valueType, prefixValue,postfixValue, dynamicValue;
+                var columnValue, adAttribute, valueType, prefixValue, postfixValue, dynamicValue;
                 valueType = $("#valueType").val();
                 prefixValue = $("#prefixValue").val();
                 postfixValue = $("#postfixValue").val();
+                var itemName = $("#ItemName").val();
                 if (valueType == 0) {
                     alert("Select Value Type");
                     return;
@@ -264,8 +260,9 @@
                     columnValue: columnValue,
                     adAttribute: adAttribute,
                     prefix: prefixValue,
-                    postfix:postfixValue,
-                    dynamic: dynamicValue
+                    postfix: postfixValue,
+                    dynamic: dynamicValue,
+                    itemName: itemName
                 });
                 $("#prefixValue").val("");
                 var textedJson = JSON.stringify(arr, null, 2);

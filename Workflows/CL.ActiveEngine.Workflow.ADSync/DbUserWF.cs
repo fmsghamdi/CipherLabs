@@ -3,6 +3,7 @@ using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Package.Pagination;
+using CL.Entity.SyncAD;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -73,7 +74,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Declare Db columns and AD attribute
             Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
             //Declare Variables
-            int lastPageSyncIndex = transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
+            int lastPageSyncIndex = transaction.CurrentPage,  pages = 0, pageSize;
 
             pageSize = 1000;
             pages = Calculator.TotalPages(pageSize, totalRows);
@@ -159,6 +160,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         }
                         map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
                         map.AttributeName = column.AttributeName;
+                        map.ItemName = column.ItemName;
                         userMap.Add(map);
                         //Set Password
                         if (driver.PasswordType == PaswordTypeOption.Fixed)
@@ -169,6 +171,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
+                //Release the resourses;
+                connection.Dispose();
+                paginationData.Dispose();
+                reader.Close();
                 //Create User builder
                 var userBbuilder = new UserBuilder(_loggerFactory);
                 //Create instance
@@ -177,6 +183,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
             //Now Close the transaction
             await CloseTrnasactionForNextAsync(transaction);
+           
+            
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)

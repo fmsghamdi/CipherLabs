@@ -36,4 +36,8 @@
     <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="2.18.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\CL.Entity.SyncAD\CL.Entity.SyncAD.csproj" />
+  </ItemGroup>
+
 </Project>

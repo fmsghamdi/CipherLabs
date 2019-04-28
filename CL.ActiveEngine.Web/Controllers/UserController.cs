@@ -101,7 +101,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var tableList = await driverSetting.GetDbTableAsync(syncDriver);
             ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
             ViewBag.SyncID = syncDriver.SyncDriverID;
-            //Check if Mapping exist so load to final step
+ 
             return PartialView("_MappingData");
         }
         public async Task<IActionResult> Mapping(int id)
@@ -154,6 +154,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
 
                 ColumnAttributeMapping col = new ColumnAttributeMapping();
+                col.ItemName = map.ItemName;
                 col.AttributeName = map.AdAttribute;
                 col.ColumnName = map.ColumnValue;
                 col.Prefix = map.Prefix ?? null;

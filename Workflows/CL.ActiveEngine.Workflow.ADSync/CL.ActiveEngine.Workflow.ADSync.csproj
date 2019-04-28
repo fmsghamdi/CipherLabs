@@ -124,6 +124,14 @@
       <Project>{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}</Project>
       <Name>CL.ActiveEngine.Utility</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\CL.Entity.SyncAD\CL.Entity.SyncAD.csproj">
+      <Project>{C224788E-554D-407C-84F8-C55CBF21800C}</Project>
+      <Name>CL.Entity.SyncAD</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\CL.Events.Core\CL.Events.Core.csproj">
+      <Project>{2fcc3fc4-5b01-4b18-b362-e1916ce0262e}</Project>
+      <Name>CL.Events.Core</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

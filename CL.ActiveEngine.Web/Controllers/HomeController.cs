@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Core.Data;
+using System.IO;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -14,6 +15,7 @@ namespace CL.ActiveEngine.Web.Controllers
         private readonly ActiveContext activeContext;
         public HomeController(ActiveContext activeContext)
         {
+            var path=Directory.GetCurrentDirectory();
             this.activeContext = activeContext;
         }
         public IActionResult Index()

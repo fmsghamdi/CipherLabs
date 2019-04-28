@@ -15,7 +15,7 @@ namespace CL.ActiveEngine.Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "2.2.1-servicing-10028")
+                .HasAnnotation("ProductVersion", "2.2.3-servicing-35854")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
@@ -30,6 +30,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<string>("ColumnName");
 
                     b.Property<bool>("DynamicType");
+
+                    b.Property<string>("ItemName");
 
                     b.Property<string>("PostFix");
 
@@ -99,6 +101,33 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("SyncDriver");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncEvent", b =>
+                {
+                    b.Property<int>("SyncEventID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("Activate");
+
+                    b.Property<DateTime>("CreatedAt");
+
+                    b.Property<string>("CreatedBy");
+
+                    b.Property<string>("EventDiscription");
+
+                    b.Property<string>("EventName");
+
+                    b.Property<string>("EventPath");
+
+                    b.Property<int?>("SyncTransactionID");
+
+                    b.HasKey("SyncEventID");
+
+                    b.HasIndex("SyncTransactionID");
+
+                    b.ToTable("SyncEvent");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
                 {
                     b.Property<int>("SyncLogID")
@@ -151,6 +180,13 @@ namespace CL.ActiveEngine.Core.Migrations
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncEvent", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncTransaction", "SyncTransaction")
+                        .WithMany()
+                        .HasForeignKey("SyncTransactionID");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>

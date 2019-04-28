@@ -14,6 +14,10 @@ namespace CL.ActiveEngine.Core.Models
         [Key]
         public int MappingID { get; set; }
         /// <summary>
+        /// Unique name of each iteam
+        /// </summary>
+        public string ItemName { get; set; }
+        /// <summary>
         /// Table Column Name
         /// </summary>
         public string ColumnName { get; set; }

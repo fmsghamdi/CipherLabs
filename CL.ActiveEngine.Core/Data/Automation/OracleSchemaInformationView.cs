@@ -25,7 +25,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 //         AND cons.owner = cols.owner
 //ORDER BY cols.table_name, cols.position";
 
-        public string SchemaPKColumnView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='NUMBER'";
+        public string SchemaPKColumnView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name";
 
 
         public string SchemaOnlyNumberView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='NUMBER'";
