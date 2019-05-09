@@ -13,10 +13,12 @@ namespace CL.ActiveEngine.Core.Models
         public string EventPath { get; set; }
         public DateTime CreatedAt { get; set; }
         public string CreatedBy { get; set; }
+        public string NameSpace { get; set; }
         #region ForeignKey
-        [ForeignKey("SyncTransaction")]
-        public int? SyncTransactionID { get; set; }
-        public SyncTransaction SyncTransaction { get; set; }
+
+        [ForeignKey("SyncDriverIDs")]
+        public int SyncDriverID { get; set; }
+        public SyncDriver SyncDriver { get; set; }
         #endregion
     }
 }

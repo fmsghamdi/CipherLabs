@@ -18,5 +18,8 @@ namespace CL.Events.Core
         public virtual void ItemAdding(ItemEventProperties itemEventProperties)
         {
         }
+        public virtual void ItemAdded(ItemEventProperties itemEventProperties)
+        {
+        }
     }
 }

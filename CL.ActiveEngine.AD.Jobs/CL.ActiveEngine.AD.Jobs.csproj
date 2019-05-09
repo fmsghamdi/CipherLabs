@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj" />
+    <ProjectReference Include="..\CL.ActiveEngine.Logger\CL.ActiveEngine.Logger.csproj" />
     <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
     <ProjectReference Include="..\Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj" />
   </ItemGroup>

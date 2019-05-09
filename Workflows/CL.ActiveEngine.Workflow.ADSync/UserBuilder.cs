@@ -5,7 +5,7 @@ using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Utility;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
-using Microsoft.Extensions.Logging;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
@@ -17,20 +17,29 @@ namespace CL.ActiveEngine.Workflow.ADSync
 {
     public class UserBuilder
     {
-        private readonly ILogger logger;
-        public UserBuilder(ILoggerFactory loggerFactory)
+
+        private readonly ILogger _logger;
+        public UserBuilder(ILogger logger)
         {
-            logger = loggerFactory.CreateLogger("CL.ActiveEngine.Workflow.ADSync.UserBuilder");
+            _logger = logger;
+
         }
-        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, List<DbMapperAD>> mapperList, ActiveContext context, SyncTransaction syncTransaction)
+
+        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, List<DbMapperAD>> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder)
         {
-            logger.LogInformation("Enter The sync");
+
+
+            bool isBuilderNotNull = false;
+            if (eventBuilder != null)
+                isBuilderNotNull = true;
             try
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name,container: container))//, "activeeng", "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, "activeeng", "AC.369"))
                 {
+                    //Declare EventTrigger
+                    EventTrigger trigger;
                     foreach (KeyValuePair<string, List<DbMapperAD>> mapKey in mapperList)
                     {
 
@@ -50,15 +59,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.Save();
 
                                 //Fire Event Here
-                                EventBuilder builder = new EventBuilder();
-                                builder.SetAssemblyName(@"C:\Users\amdnaji.SSO\source\repos\CipherLab\CL.Events.Core\bin\Debug\CL.Events.Core.dll")
-                                    .SetDbMapperAd(mapKey.Value)
-                                    .Build();
+                                if (isBuilderNotNull)
+                                {
+                                    trigger = eventBuilder.SetDbMapperAd(mapKey.Value)
+                                          .Build();
+                                    //Run OnAdding
+                                    trigger.OnAdding();
+                                }
                                 //Now get the user entry
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 //Set new samAccountName
                                 //user.Properties["samAccountName"].Value = basicInformation.ColumnValue;
-                             
+
                                 foreach (var map in mapKey.Value)
                                 {
                                     //Prevent duplication of CN
@@ -71,23 +83,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.Save();
                                 //Dispose object                         
                                 user.Dispose();
-
-                                //user.CommitChanges();
-
-                                //user.Invoke("SetPassword", new object[] { basicInformation.Password });
-                                //user.CommitChanges();
-
-
-                                //var val = (int)user.Properties["userAccountControl"].Value;
-                                //user.Properties["userAccountControl"].Value = val | 0x10000;
-                                //user.CommitChanges();
-
-                                ////UF_ACCOUNTDISABLE 0x0002
-                                //val = (int)user.Properties["userAccountControl"].Value;
-                                //user.Properties["userAccountControl"].Value = val & ~0x0002;
-                                //user.CommitChanges();
-                                //user.Close();
-                                //if (syncTransaction.SyncMode == SyncMode.Full) //Only log the full sync
+                                //Added element
+                                if (isBuilderNotNull)
+                                {
+                                    trigger = eventBuilder.SetDbMapperAd(mapKey.Value)
+                                        .Build();
+                                    trigger.OnAdded();
+                                }
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
 
                             }
@@ -95,7 +97,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
 
                                 user.Dispose();
-                                logger.LogError("Errore user cretion {key}", mapKey.Key);
+                                //logger.LogError("Errore user cretion {key}", mapKey.Key);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
                             }
                         }
@@ -132,8 +134,19 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 }
                                 if (userUpdated)
                                 {
+                                    //Run updating trigger
+                                    if (isBuilderNotNull)
+                                    {
+                                        trigger = eventBuilder.SetDbMapperAd(mapKey.Value).Build();
+                                        trigger.OnUpdating();
+                                    }
                                     //Enable User Account
-                                    //   user.Save();
+                                    user.Save();
+                                    if (isBuilderNotNull)
+                                    {
+                                        trigger = eventBuilder.SetDbMapperAd(mapKey.Value).Build();
+                                        trigger.OnUpdated();
+                                    }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update);
                                 }
                                 //Dispose user
@@ -142,7 +155,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             catch (Exception ex)
                             {
                                 user.Dispose();
-                                logger.LogError("Errore object cretion {key}", mapKey.Key);
+                                //logger.LogError("Errore object cretion {key}", mapKey.Key);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
 
                             }
@@ -162,17 +175,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
         private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null)
         {
 
-            string exceptionMessag = null;
+
             if (exception != null)
-                exceptionMessag = exception.ToString();
-            context.SyncLogs.Add(new SyncLog
+                _logger.Error(exception, "Error Occured at {Time} while sync item with this information {ItemID} {ActionType} {ParentID}",
+                    cratedAt ?? DateTime.Now, key, actionType, transactionID);
+            else
             {
-                CreateAt = cratedAt ?? DateTime.Now,
-                Key = key,
-                ActionType = actionType,
-                SyncTransactionID = transactionID,
-                Exception = exceptionMessag
-            });
+                _logger.Information("Item succefully synced at {Time} to AD with this information {ItemID} {ActionType} {ParentID}",
+                     cratedAt ?? DateTime.Now, key, actionType, transactionID);
+            }
         }
     }
 }

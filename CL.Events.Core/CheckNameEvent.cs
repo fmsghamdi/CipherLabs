@@ -15,5 +15,9 @@ namespace CL.Events.Core
            
             base.ItemAdding(itemEventProperties);
         }
+        public override void ItemAdded(ItemEventProperties itemEventProperties)
+        {
+            base.ItemAdded(itemEventProperties);
+        }
     }
 }

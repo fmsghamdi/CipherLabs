@@ -8,11 +8,11 @@ namespace CL.Events.Core.Test
         [TestMethod]
         public void TestMethod1()
         {
-            EventBuilder builder = new EventBuilder();
-            builder
-                .SetAssemblyName("xx")
-                .SetDbMapperAd(null)
-                .Build();
+            //EventBuilder builder = new EventBuilder();
+            //builder
+            //    .SetAssemblyName("xx")
+            //    .SetDbMapperAd(null)
+            //    .Build();
         }
     }
 }

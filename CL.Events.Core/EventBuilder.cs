@@ -1,9 +1,6 @@
 ﻿using CL.Entity.SyncAD;
 using CL.Entity.SyncAD.Events;
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Reflection;
 
 namespace CL.Events.Core
@@ -11,31 +8,26 @@ namespace CL.Events.Core
     public class EventBuilder
     {
         private IEnumerable<DbMapperAD> _mapper;
-        private ItemEventProperties itemProperties;
+        private readonly ItemEventProperties itemProperties;
+        private EventTrigger trigger;
         Assembly assembly;
         public EventBuilder SetDbMapperAd(IEnumerable<DbMapperAD> mapper)
         {
             _mapper = mapper;
             return this;
         }
-        public EventBuilder SetAssemblyName(string assemblyName)
+        public EventBuilder SetAssemblyName(string assemblyPath, string assemblyName)
         {
-          //  var dlls = Directory.GetFiles(@"C:\Users\amdnaji.SSO\source\repos\CipherLab\libs").FirstOrDefault();
-            assembly = Assembly.LoadFile(assemblyName);
+            //  var dlls = Directory.GetFiles(@"C:\Users\amdnaji.SSO\source\repos\CipherLab\libs").FirstOrDefault();
+            assembly = Assembly.LoadFrom(assemblyPath + "\\" + assemblyName + ".dll");
             return this;
         }
-        public void Build()
+        public EventTrigger Build()
         {
-            itemProperties = new ItemEventProperties(_mapper);
-            foreach (var type in assembly.DefinedTypes)
-            {
-                if (type.BaseType.Name==("EventBase"))
-                {
-                    var method = type.GetMethod("ItemAdding");
-                    var obj = Activator.CreateInstance(type);
-                    method.Invoke(obj, new object[] { itemProperties });
-                }
-            }
+
+            trigger = new EventTrigger(_mapper, assembly);
+            return trigger;
+
         }
     }
 }

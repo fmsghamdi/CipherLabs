@@ -42,7 +42,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DbMapperAD.cs" />
-    <Compile Include="Events\ApplicationData.cs" />
     <Compile Include="Events\ItemEventProperties.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

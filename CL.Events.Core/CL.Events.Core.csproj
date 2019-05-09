@@ -47,6 +47,7 @@
     <Compile Include="CheckNameEvent.cs" />
     <Compile Include="EventBase.cs" />
     <Compile Include="EventBuilder.cs" />
+    <Compile Include="EventTrigger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

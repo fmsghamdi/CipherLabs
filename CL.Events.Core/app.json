@@ -2,5 +2,6 @@
   "EventName": "Test",
   "EventDiscription": "Testing the event",
   "Author": "CipherLab",
-  "Version": "1.0.0"
+  "Version": "1.0.0",
+  "NameSpace": "CL.Events.Core"
 }

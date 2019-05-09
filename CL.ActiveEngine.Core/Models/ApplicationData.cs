@@ -1,4 +1,4 @@
-﻿namespace CL.Entity.SyncAD.Events
+﻿namespace CL.ActiveEngine.Core.Models
 {
     /// <summary>
     /// Contain the Event Data
@@ -9,5 +9,6 @@
         public string EventDiscription { get; set; }
         public string Author { get; set; }
         public string Version { get; set; }
+        public string NameSpace { get; set; }
     }
 }
