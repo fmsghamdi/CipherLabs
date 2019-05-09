@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CL.Timer.Core
+namespace CL.Timers.Core
 {
     public abstract class BaseTimer
     {
-        public abstract void Execute();
+        public abstract void Execute(TimerProperties properties);
     }
 }
