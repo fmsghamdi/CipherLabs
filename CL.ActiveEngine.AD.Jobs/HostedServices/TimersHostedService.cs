@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -22,9 +21,9 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         private Timer _timer;
         public IServiceProvider Services { get; }
 
-        public TimersHostedService(IServiceProvider services,IConfiguration configuration)
+        public TimersHostedService(IServiceProvider services, IConfiguration configuration)
         {
-          
+
             Services = services;
             _configuration = configuration;
             _logger = LoggerFactory.CreateDbLogger(new LoggerSetting(
@@ -33,35 +32,35 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         private async void DoWork(object state)
         {
             //Use Looger 
-            //var logger = Logger.LoggerFactory.CreateDbLogger(LogSourceOptions.TimerLog);
-            _logger.Information("start here");
-            //_logger.LogInformation("Starting the timer");
+
             using (var scope = Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
                 //Load synctimer
-                var timerList = await context.SyncTimers.Select(t=>new { t.TimerPath, t.AssemblyName }).ToListAsync();
+                var timerList = await context.SyncTimers.Select(t => new { t.TimerPath, t.AssemblyName, t.TimerName }).ToListAsync();
                 //Start timer
                 //Load Througn assembly list
-                TimerProperties properties = new TimerProperties("", logger);
+                TimerProperties properties = new TimerProperties("", _logger);
                 foreach (var timer in timerList)
                 {
-                   var  assembly = Assembly.LoadFrom(timer.TimerPath + "\\" + timer.AssemblyName + ".dll");
+                    _logger.Information("The Timer {Timer} start at {Time}", timer.TimerName, DateTime.Now);
+                    var assembly = Assembly.LoadFrom(timer.TimerPath + "\\" + timer.AssemblyName + ".dll");
                     foreach (var type in assembly.DefinedTypes)
                     {
                         if (type.BaseType.Name == ("BaseTimer"))
                         {
                             var method = type.GetMethod("Execute");
                             var obj = Activator.CreateInstance(type);
-                            method.Invoke(obj, null);
+                            method.Invoke(obj, new[] { properties });
                         }
                     }
+                    _logger.Information("The Timer {Timer} finshied at {Time}", timer.TimerName, DateTime.Now);
                 }
                 //_logger.LogInformation("Finished the work");
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
 
             }
-            //_logger.LogInformation("Timed Background Service is Finished.");
+            _logger.Information("All Timer Finished at {Timd}",DateTime.Now);
         }
         public Task StartAsync(CancellationToken cancellationToken)
         {
