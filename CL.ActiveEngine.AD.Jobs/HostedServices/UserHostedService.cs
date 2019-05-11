@@ -1,6 +1,7 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Logger;
 using CL.ActiveEngine.Workflow.ADSync;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -16,12 +17,15 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
     internal class UserHostedService : IHostedService, IDisposable
     {
         private readonly Serilog.ILogger _logger;
+        private readonly IConfiguration _configuration;
         private Timer _timer;
         public IServiceProvider Services { get; }
 
-        public UserHostedService(IServiceProvider services)
+        public UserHostedService(IServiceProvider services,IConfiguration configuration)
         {
-            _logger = Logger.LoggerFactory.CreateDbLogger(LogSourceOptions.SyncLog);
+            _configuration = configuration;
+            _logger = Logger.LoggerFactory.CreateDbLogger(new LoggerSetting(
+                configuration.GetConnectionString("DefaultConnection"),LogSourceOptions.SyncLog));
             Services = services;
         }
         private async void DoWork(object state)

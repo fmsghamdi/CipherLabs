@@ -8,13 +8,13 @@ namespace CL.ActiveEngine.Logger
     //Handle the log factory
     public class LoggerFactory
     {
-        public static ILogger CreateDbLogger(LogSourceOptions options)
+        public static ILogger CreateDbLogger(LoggerSetting setting)
         {
             //var file = File.CreateText(@"c:\logs\log.txt");
             //Serilog.Debugging.SelfLog.Enable(TextWriter.Synchronized(file));
             //var logger=  new LoggerConfiguration().WriteTo.Console().CreateLogger();
-            var logDB = @"Server=localhost;Database=ActiveEngineDb;Trusted_Connection=True;";
-            var logConfig = LogConfig(options);
+            var logDB = setting.ConnectionString;// @"Server=localhost;Database=ActiveEngineDb;Trusted_Connection=True;";
+            var logConfig = LogConfig(setting.LogSourceOptions);
             var log = new LoggerConfiguration()
                 // .WriteTo.Logger(lg => lg
                 //.Filter.ByIncludingOnly(lc => lc.Properties.ContainsKey("data"))
@@ -52,6 +52,9 @@ namespace CL.ActiveEngine.Logger
                 },
                   new DataColumn {
                     DataType = typeof (string), ColumnName = "ParentID"
+                },
+                   new DataColumn {
+                    DataType = typeof (string), ColumnName = "Data"
                 }
             };
 
@@ -61,7 +64,7 @@ namespace CL.ActiveEngine.Logger
             {
                 columnOptions.AdditionalDataColumns = new Collection<DataColumn>
                 {
-                    new DataColumn {DataType = typeof (int), ColumnName = "ParentID"}
+                    new DataColumn {DataType = typeof (string), ColumnName = "Data"}
                 };
                 return ("TimerLog", columnOptions);
             }
