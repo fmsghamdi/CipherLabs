@@ -6,14 +6,13 @@
 
   <ItemGroup>
     <PackageReference Include="CL.ActiveEngine.Logger" Version="1.0.3" />
+    <PackageReference Include="CL.Timers.Core" Version="1.0.0" />
     <PackageReference Include="Microsoft.AspNetCore" Version="2.2.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="2.2.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj" />
     <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
-    <ProjectReference Include="..\CL.Timers.Core\CL.Timers.Core.csproj" />
     <ProjectReference Include="..\Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj" />
   </ItemGroup>
 
