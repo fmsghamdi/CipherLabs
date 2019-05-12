@@ -1,0 +1,7 @@
+﻿{
+  "EventName": "Move ou timer",
+  "EventDiscription": "Move Ou timer",
+  "Author": "CipherLab",
+  "Version": "1.0.0",
+  "NameSpace": "CL.Timer.Test"
+}
