@@ -3,8 +3,10 @@ using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Package.Pagination;
+using CL.Entity.SyncAD;
+using CL.Events.Core;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
@@ -20,18 +22,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
     public class DbUserWF
     {
         private readonly ActiveContext _context;
-        private ILogger _logger;
-        private readonly ILoggerFactory _loggerFactory;
-        public DbUserWF(ActiveContext context, ILoggerFactory loggerFacotry)
+        private readonly ILogger _logger;
+        public DbUserWF(ActiveContext context, ILogger logger)
         {
             _context = context;
-            _logger = loggerFacotry.CreateLogger("CL.ActiveEngine.AD.Jobs.Workflows.StudentADWorkflow");
-            //Assign logger factry to use it inside AD Builder
-            _loggerFactory = loggerFacotry;
+            _logger = logger;
         }
         public async Task StartProcessingAsync()
         {
-            _logger.LogWarning("Enter the WF");
+
             //Load Driver Only one right now
 
             //Check the driver status
@@ -46,10 +45,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 if (driver == null)
                     return;
             }
+#if RELEASE
             else
             if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                 return;
-
+#endif
             //Its must runing
             await UpdateDriverStatusAsync(driver);
 
@@ -73,52 +73,22 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Declare Db columns and AD attribute
             Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
             //Declare Variables
-            int lastPageSyncIndex = transaction.CurrentPage, take = 0, skip = 0, pages = 0, pageSize;
+            int lastPageSyncIndex = transaction.CurrentPage, pages = 0, pageSize;
 
             pageSize = 1000;
             pages = Calculator.TotalPages(pageSize, totalRows);
+            //Load event data
+            var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+            //init event builder
+            EventBuilder eventBuilder = null;
+            if (eventData != null)
+            {
+                eventBuilder = new EventBuilder();
+                eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
+            }
             for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
             {
-                //var command = connection.CreateCommand();
-                //string selectQuery = "";
-                //if (driver.DbType == DbType.SQLServer) //if email not exist set value to 0
-                //{
-                //    if (transaction.SyncMode == SyncMode.Full) //Important for query
-                //        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, currentPage, pageSize, driver.PasswordSuffixValue);
-                //    else
-                //        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName
-                //            , columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName, currentPage, pageSize);
-                //}
-                //else
-                //{
-                //    //need some work for oracle
-                //    if (currentPage == 0)
-                //    {
-                //        skip = currentPage * pageSize;
-                //        take = pageSize;
-                //    }
-                //    else
-                //    {
-                //        skip = (currentPage * pageSize) + 1;
-                //        take = pageSize * (currentPage + 1);
-                //    }
-                //    if (transaction.SyncMode == SyncMode.Full)
-                //        selectQuery = string.Format(dbSchema.PaginationView, driver.PKName, columnList, driver.PasswordSuffixValue, driver.TableName, driver.OrderByName, skip, take, driver.PasswordSuffixValue);
-                //    else
-                //    {
-                //        selectQuery = string.Format(dbSchema.UpdatePaginationView, driver.PKName, columnList, driver.PasswordSuffixValue,
-                //            driver.TableName, driver.OrderByName, skip, take, driver.OrderByName, driver.UpdateChekerName);
-                //        command = connection.CreateCommand();
-                //        var parms = command.CreateParameter();
-                //        parms.ParameterName = ":date_time";
-                //        parms.Value = driver.LastRun;
-                //        command.Parameters.Add(parms);
 
-                //    }
-                //}
-
-
-                //command.CommandText = selectQuery;
                 PaginationSettingBuilder builder = new PaginationSettingBuilder();
                 var paginationSettings = builder.SetColumnList(columnList)
                     .SetDriver(driver)
@@ -159,6 +129,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         }
                         map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
                         map.AttributeName = column.AttributeName;
+                        map.ItemName = column.ItemName;
                         userMap.Add(map);
                         //Set Password
                         if (driver.PasswordType == PaswordTypeOption.Fixed)
@@ -169,14 +140,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                         mapperList.Add(reader[driver.PKName].ToString(), userMap);
                 }
+                //Release the resourses;
+                connection.Dispose();
+                paginationData.Dispose();
+                reader.Close();
                 //Create User builder
-                var userBbuilder = new UserBuilder(_loggerFactory);
+                var userBbuilder = new UserBuilder(_logger);
                 //Create instance
-                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction);
+                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
                 await UpdateSyncTransactionAsync(transaction, connection, currentPage);
             }
             //Now Close the transaction
             await CloseTrnasactionForNextAsync(transaction);
+
+
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)

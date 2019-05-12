@@ -73,6 +73,9 @@
     <Reference Include="Remotion.Linq, Version=2.2.0.0, Culture=neutral, PublicKeyToken=fee00910d6e5f53b, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Remotion.Linq.2.2.0\lib\net45\Remotion.Linq.dll</HintPath>
     </Reference>
+    <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Serilog.2.8.0\lib\net46\Serilog.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Buffers.4.4.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -120,15 +123,29 @@
       <Project>{1c46cf5f-d8fe-4296-bcaf-f6d711cbf529}</Project>
       <Name>CL.ActiveEngine.Core</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\CL.ActiveEngine.Logger\CL.ActiveEngine.Logger.csproj">
+      <Project>{ec3a965e-05a0-4ddb-a9bf-262adce895e2}</Project>
+      <Name>CL.ActiveEngine.Logger</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj">
       <Project>{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}</Project>
       <Name>CL.ActiveEngine.Utility</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\CL.Entity.SyncAD\CL.Entity.SyncAD.csproj">
+      <Project>{C224788E-554D-407C-84F8-C55CBF21800C}</Project>
+      <Name>CL.Entity.SyncAD</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\CL.Events.Core\CL.Events.Core.csproj">
+      <Project>{2fcc3fc4-5b01-4b18-b362-e1916ce0262e}</Project>
+      <Name>CL.Events.Core</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

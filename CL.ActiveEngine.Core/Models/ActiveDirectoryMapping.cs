@@ -7,6 +7,7 @@ namespace CL.ActiveEngine.Core.Models
 {
     public class ActiveDirectoryMapping
     {
+        public string ItemName { get; set; }
         public string ColumnValue { get; set; }
         public string AdAttribute { get; set; }
         public string Prefix { get; set; }

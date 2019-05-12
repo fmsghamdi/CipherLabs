@@ -16,7 +16,7 @@ namespace CL.ActiveEngine.Web
                 .UseStartup<Startup>()
             .ConfigureKestrel((context, options) =>
             {
-                options.Listen(IPAddress.Any, 5000);
+                options.Listen(IPAddress.Any, 2019);
             });
         }
 }
