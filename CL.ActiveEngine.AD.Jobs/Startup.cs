@@ -22,7 +22,7 @@ namespace CL.ActiveEngine.AD.Jobs
         {
             //Adding Studnet Hosted services
             //services.AddHostedService<UserHostedService>();
-            services.AddHostedService<TimersHostedService>();
+            //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
             //Add Context to read the data
             //services.AddActiveEngineContext    

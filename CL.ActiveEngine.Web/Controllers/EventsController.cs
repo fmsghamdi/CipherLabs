@@ -55,8 +55,8 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 Activate = true,
                 CreatedAt = DateTime.Now,
-                EventDiscription = applicationData.EventDiscription,
-                EventName = applicationData.EventName,
+                EventDiscription = applicationData.Discription,
+                EventName = applicationData.Name,
                 EventPath = libPath,
                 NameSpace=applicationData.NameSpace,
                 SyncDriverID=driverID

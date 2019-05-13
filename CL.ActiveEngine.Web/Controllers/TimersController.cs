@@ -51,6 +51,8 @@ namespace CL.ActiveEngine.Web.Controllers
             ////Create new Event
             timer.AssemblyName = applicationData.NameSpace; //We will rename to assemblyName
             timer.TimerPath = libPath;
+            timer.TimerName = applicationData.Name;
+            timer.TimerDescription = applicationData.Discription;
             _context.SyncTimers.Add(timer);
             _context.SaveChanges();
             return View();
