@@ -135,8 +135,8 @@
       <Project>{C224788E-554D-407C-84F8-C55CBF21800C}</Project>
       <Name>CL.Entity.SyncAD</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\CL.Events.Core\CL.Events.Core.csproj">
-      <Project>{2fcc3fc4-5b01-4b18-b362-e1916ce0262e}</Project>
+    <ProjectReference Include="..\..\Events\CL.Events.Core\CL.Events.Core.csproj">
+      <Project>{2FCC3FC4-5B01-4B18-B362-E1916CE0262E}</Project>
       <Name>CL.Events.Core</Name>
     </ProjectReference>
   </ItemGroup>

@@ -1,7 +1,0 @@
-﻿{
-  "EventName": "Test",
-  "EventDiscription": "Testing the timer",
-  "Author": "CipherLab",
-  "Version": "1.0.0",
-  "NameSpace": "CL.Timers.Test"
-}
