@@ -14,10 +14,10 @@ namespace CL.ActiveEngine.Core.User
             var connection = await DbFactory.CreateConnectionAsync(DbType.Oracle, oracleSetting);
             var command = connection.CreateCommand();
             command.CommandText = DbFactory.CreateSchemaView(DbType.Oracle).SchemaTableView;
-            var ownerParm = command.CreateParameter();
-            ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
-            ownerParm.Value = syncDriver.UserName.ToUpper();
-            command.Parameters.Add(ownerParm);
+            //var ownerParm = command.CreateParameter();
+            //ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
+            //ownerParm.Value = syncDriver.UserName.ToUpper();
+            //command.Parameters.Add(ownerParm);
             var reader = await command.ExecuteReaderAsync();
             List<DbTable> tableList = new List<DbTable>();
             while (reader.Read())

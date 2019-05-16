@@ -9,9 +9,9 @@ namespace CL.ActiveEngine.Core.Data.Automation
     public class OracleSchemaInformationView : ISchemaInformationView
     {
         /// <summary>
-        /// Return All the Anonymous
+        /// Return All the Synonoums and Views of schema
         /// </summary>
-        public string SchemaTableView => "select TABLE_NAME FROM ALL_SYNONYMS where OWNER=:owner";
+        public string SchemaTableView => "select view_name TABLE_NAME from user_views union select TABLE_NAME FROM user_SYNONYMS";
 
         public string SchemaColumnView => "SELECT TABLE_NAME,COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name =:tableName";
 
