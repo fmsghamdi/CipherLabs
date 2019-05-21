@@ -38,8 +38,8 @@
                                                 <td>@sync.SyncStatus</td>
                                                 <td>
 
-                                                    <a href="#" id="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> |
-                                                    <a href="#" id="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
+                                                    <a href="#" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> |
+                                                    <a href="#" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
 
 
                                                 </td>
@@ -168,7 +168,7 @@
                     $("#fixed").removeClass('hide');
                     $("#pattern").addClass('hide');
                 }
-                else {
+                else if(passType==2) {
                     $("#pattern").removeClass('hide');
                     $("#fixed").addClass('hide');
                 }
@@ -307,7 +307,7 @@
             });
         });
         //Read the configuration
-        $("#configureMap").click(function () {
+        $(".configureMap").click(function () {
             var syncID = $(this).data("sync-id");
             //Resuming Automation Wizard
             $.get("/user/mapping/" + syncID, function (data) {
@@ -316,7 +316,7 @@
             });
         });
         //Read the configuration
-        $("#configureSync").click(function () {
+        $(".configureSync").click(function () {
             var syncID = $(this).data("sync-id");
             //Resuming Automation Wizard
             $.get("/user/settings/" + syncID, function (data) {

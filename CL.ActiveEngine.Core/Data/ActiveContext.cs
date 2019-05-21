@@ -16,7 +16,7 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<ColumnAttributeMapping> ColumnAttributeMappings { get; set; }
         public DbSet<SyncTransaction> SyncTransactions { get; set; }
         public DbSet<SyncEvent> SyncEvents { get; set; }
-        public DbSet<SyncLog> SyncLogs { get; set; }
+        //public DbSet<SyncLog> SyncLogs { get; set; }
         public DbSet<SyncTimer> SyncTimers { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -36,7 +36,7 @@
         public string SchemaColumnDateTimeView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
                                                  " where DATA_TYPE='datetime' and TABLE_NAME=@tableName";
 
-        public string SchemaPKColumnView => "select COLUMN_NAME from INFORMATION_SCHEMA.KEY_COLUMN_USAGE where TABLE_NAME = @tableName";
+        public string SchemaPKColumnView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME = @tableName";
 
         public string SchemaOnlyNumberView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
                                               " where TABLE_NAME=@tableName and(DATA_TYPE= 'float' or DATA_TYPE = 'int')";

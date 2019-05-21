@@ -34,125 +34,128 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Load Driver Only one right now
 
             //Check the driver status
-            var driver = await _context.SyncDrivers
-                .Where(s => s.SyncStatus == SyncStatus.Configured
-                || s.SyncStatus == SyncStatus.Completed).AsNoTracking()
-                .FirstOrDefaultAsync();
+            var driverList = await _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().ToListAsync();
 
-            if (driver == null) //Check if there is running sync driver
+            if (driverList.Count == 0)
+                driverList = await _context.SyncDrivers
+               .Where(s => s.SyncStatus == SyncStatus.Configured
+               || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
+            foreach (var driver in driverList)
             {
-                driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().FirstOrDefault();
-                if (driver == null)
-                    return;
-            }
+                //if (driver == null) //Check if there is running sync driver
+                //{
+                //    driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().FirstOrDefault();
+                //    if (driver == null)
+                //        return;
+                //}
 #if RELEASE
             else
             if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                 return;
 #endif
-            //Its must runing
-            await UpdateDriverStatusAsync(driver);
+                //Its must runing
+                await UpdateDriverStatusAsync(driver);
 
-            //First Build the connection
-            var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
-            //Gt the schema
+                //First Build the connection
+                var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
+                //Gt the schema
 
 
-            //Load the connection columns
-            var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
+                //Load the connection columns
+                var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
 
-            // Get Colummns list dynamic
-            string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).Distinct().ToList()); //Load only dynamic data
+                // Get Colummns list dynamic
+                string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).Distinct().ToList()); //Load only dynamic data
 
-            //Get Columns list fixed
-            var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
+                //Get Columns list fixed
+                var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
 
-            //Load Latest Sync
-            var (transaction, totalRows) = await InitTransactionSync(driver, connection);
+                //Load Latest Sync
+                var (transaction, totalRows) = await InitTransactionSync(driver, connection);
 
-            //Declare Db columns and AD attribute
-            Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
-            //Declare Variables
-            int lastPageSyncIndex = transaction.CurrentPage, pages = 0, pageSize;
+                //Declare Db columns and AD attribute
+                Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
+                //Declare Variables
+                int lastPageSyncIndex = transaction.CurrentPage, pages = 0, pageSize;
 
-            pageSize = 1000;
-            pages = Calculator.TotalPages(pageSize, totalRows);
-            //Load event data
-            var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
-            //init event builder
-            EventBuilder eventBuilder = null;
-            if (eventData != null)
-            {
-                eventBuilder = new EventBuilder();
-                eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
-            }
-            for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
-            {
-
-                PaginationSettingBuilder builder = new PaginationSettingBuilder();
-                var paginationSettings = builder.SetColumnList(columnList)
-                    .SetDriver(driver)
-                    .SetPageSize(pageSize)
-                    .SetTransactionPage(transaction.CurrentPage)
-                    .SetTransactionType(transaction.SyncMode)
-                    .Build();
-
-                var paginationData = PaginationFactory.CreateDataPagination(driver.DbType, connection.CreateCommand());
-                var commandDb = paginationData.CreateDataPage(paginationSettings);
-                var reader = await commandDb.ExecuteReaderAsync();
-                mapperList.Clear();
-
-                while (reader.Read())
+                pageSize = 1000;
+                pages = Calculator.TotalPages(pageSize, totalRows);
+                //Load event data
+                var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+                //init event builder
+                EventBuilder eventBuilder = null;
+                if (eventData != null)
                 {
-                    List<DbMapperAD> userMap = new List<DbMapperAD>();
-
-                    foreach (var column in syncColumns)
-                    {
-                        DbMapperAD map = new DbMapperAD();
-                        StringBuilder columnBuilder = new StringBuilder();
-                        var cols = column.ColumnName.Split(',');
-                        int colIndex = 1;
-                        foreach (var ccol in cols)
-                        {
-                            if (column.DynamicType == true) //Mean value from db
-                            {
-                                columnBuilder.Append(column.Prefix);
-                                columnBuilder.Append(reader[ccol]);
-                                if (colIndex < cols.Count())
-                                    columnBuilder.Append(" ");
-                                colIndex++;
-                            }
-                            else //static Value
-                            {
-                                columnBuilder.Append(ccol);
-                            }
-                        }
-                        map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
-                        map.AttributeName = column.AttributeName;
-                        map.ItemName = column.ItemName;
-                        userMap.Add(map);
-                        //Set Password
-                        if (driver.PasswordType == PaswordTypeOption.Fixed)
-                            map.Password = driver.PasswordFixedValue;
-                        else
-                            map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
-                    }
-                    if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
-                        mapperList.Add(reader[driver.PKName].ToString(), userMap);
+                    eventBuilder = new EventBuilder();
+                    eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
                 }
-                //Release the resourses;
-                connection.Dispose();
-                paginationData.Dispose();
-                reader.Close();
-                //Create User builder
-                var userBbuilder = new UserBuilder(_logger);
-                //Create instance
-                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
-                await UpdateSyncTransactionAsync(transaction, connection, currentPage);
-            }
-            //Now Close the transaction
-            await CloseTrnasactionForNextAsync(transaction);
+                for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
+                {
 
+                    PaginationSettingBuilder builder = new PaginationSettingBuilder();
+                    var paginationSettings = builder.SetColumnList(columnList)
+                        .SetDriver(driver)
+                        .SetPageSize(pageSize)
+                        .SetTransactionPage(transaction.CurrentPage)
+                        .SetTransactionType(transaction.SyncMode)
+                        .Build();
+
+                    var paginationData = PaginationFactory.CreateDataPagination(driver.DbType, connection.CreateCommand());
+                    var commandDb = paginationData.CreateDataPage(paginationSettings);
+                    var reader = await commandDb.ExecuteReaderAsync();
+                    mapperList.Clear();
+
+                    while (reader.Read())
+                    {
+                        List<DbMapperAD> userMap = new List<DbMapperAD>();
+
+                        foreach (var column in syncColumns)
+                        {
+                            DbMapperAD map = new DbMapperAD();
+                            StringBuilder columnBuilder = new StringBuilder();
+                            var cols = column.ColumnName.Split(',');
+                            int colIndex = 1;
+                            foreach (var ccol in cols)
+                            {
+                                if (column.DynamicType == true) //Mean value from db
+                                {
+                                    columnBuilder.Append(column.Prefix);
+                                    columnBuilder.Append(reader[ccol]);
+                                    if (colIndex < cols.Count())
+                                        columnBuilder.Append(" ");
+                                    colIndex++;
+                                }
+                                else //static Value
+                                {
+                                    columnBuilder.Append(ccol);
+                                }
+                            }
+                            map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
+                            map.AttributeName = column.AttributeName;
+                            map.ItemName = column.ItemName;
+                            userMap.Add(map);
+                            //Set Password
+                            if (driver.PasswordType == PaswordTypeOption.Fixed)
+                                map.Password = driver.PasswordFixedValue;
+                            else
+                                map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
+                        }
+                        if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
+                            mapperList.Add(reader[driver.PKName].ToString(), userMap);
+                    }
+                    //Release the resourses;
+                    connection.Dispose();
+                    paginationData.Dispose();
+                    reader.Close();
+                    //Create User builder
+                    var userBbuilder = new UserBuilder(_logger);
+                    //Create instance
+                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
+                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                }
+                //Now Close the transaction
+                await CloseTrnasactionForNextAsync(transaction);
+            }
 
         }
 

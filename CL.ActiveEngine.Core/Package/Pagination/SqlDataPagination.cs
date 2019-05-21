@@ -54,7 +54,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
             //Build the command 
             //Remove the duplications of columsn
-            _command.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.TableName, setting.OrderByName);
+            _command.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName??"0", setting.TableName, setting.OrderByName);
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
             ////Add pk
             var parmaDb = _command.CreateParameter();

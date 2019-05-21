@@ -8,6 +8,7 @@ namespace CL.ActiveEngine.Core.Models
     public enum PaswordTypeOption
     {
         Fixed=1,
-        Pattern
+        Pattern,
+        Random
     }
 }

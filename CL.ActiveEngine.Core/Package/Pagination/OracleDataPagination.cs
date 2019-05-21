@@ -83,7 +83,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
             //Build the command 
             //Remove the duplications of columsn
-            oracleCommand.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.OrderByName, setting.TableName);
+            oracleCommand.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName??"0", setting.OrderByName, setting.TableName);
             var (skip, take) = CalculateTakeAndSkip(setting.CurrentPage, setting.pageSize);
             ////Add pk
             var parmaDb = oracleCommand.CreateParameter();
