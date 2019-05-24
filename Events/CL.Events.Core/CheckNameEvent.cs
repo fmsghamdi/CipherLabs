@@ -7,6 +7,7 @@ namespace CL.Events.Core
 {
     public class CheckNameEvent : EventBase
     {
+        string postFix = "@sso.com";
         public override void ItemAdding(ItemEventProperties itemEventProperties)
         {
 
@@ -15,7 +16,7 @@ namespace CL.Events.Core
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
-            var userEmail = ApplyRole(firstName, fatherName, midName, lastName);
+            var userEmail = ApplyRole(firstName, fatherName, midName, lastName)+postFix;
             //Update user email
             itemEventProperties.Update("UserEmail", userEmail);
 
@@ -33,7 +34,7 @@ namespace CL.Events.Core
                 {
                     command.Connection = connection;
                     command.CommandText = "INSERT INTO [dbo].[UserMail] ([Mail]) VALUES (@mail)";
-                    command.Parameters.AddWithValue("@mail", userEMail);
+                    command.Parameters.AddWithValue("@mail", userEMail+postFix);
                     command.ExecuteNonQuery();
                 }
             }
@@ -146,9 +147,14 @@ namespace CL.Events.Core
         }
         private static bool CheckIfMailExist(string mailPattern)
         {
-            PrincipalContext context = new PrincipalContext(ContextType.Domain);
-            UserPrincipal insUserPrincipal = UserPrincipal.FindByIdentity(context, mailPattern);
-            return insUserPrincipal != null;
+            using (PrincipalContext context = new PrincipalContext(ContextType.Domain))
+            {
+                using (UserPrincipal insUserPrincipal = UserPrincipal.FindByIdentity(context, mailPattern))
+                {
+                    return insUserPrincipal != null;
+                }
+            }
+
         }
     }
 }
