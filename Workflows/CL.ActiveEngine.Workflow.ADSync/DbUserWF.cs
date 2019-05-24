@@ -32,7 +32,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
         {
 
             //Load Driver Only one right now
-
+            //Define Password generator
+            var generator = new PasswordGenerator(8).IncludeNumeric().IncludeLowercase();
             //Check the driver status
             var driverList = await _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().ToListAsync();
 
@@ -121,6 +122,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 {
                                     columnBuilder.Append(column.Prefix);
                                     columnBuilder.Append(reader[ccol]);
+                                    //Append the values of each col in seprate
+                                    if (cols.Count() > 1)
+                                        map.AddItem(ccol, reader[ccol]);
                                     if (colIndex < cols.Count())
                                         columnBuilder.Append(" ");
                                     colIndex++;
@@ -137,8 +141,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //Set Password
                             if (driver.PasswordType == PaswordTypeOption.Fixed)
                                 map.Password = driver.PasswordFixedValue;
-                            else
+                            else if (driver.PasswordType == PaswordTypeOption.Pattern)
                                 map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
+                            else
+                            {
+
+                                map.Password = generator.Next();
+                            }
                         }
                         if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                             mapperList.Add(reader[driver.PKName].ToString(), userMap);

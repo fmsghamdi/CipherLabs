@@ -50,22 +50,25 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         {
                             try
                             {
+                                //Fire Event Here before adding
+                                if (isBuilderNotNull)
+                                {
+                                    trigger = eventBuilder
+                                        .SetDbMapperAd(mapKey.Value)
+                                        .SetPassword(basicInformation.Password)
+                                        .Build();
+                                    //Run OnAdding
+                                    trigger.OnAdding();
+                                }
                                 user = new UserPrincipal(principalContext);
-                                user.SamAccountName = basicInformation.ColumnValue; // dirEntry.Children.Add($"CN={basicInformation.ColumnValue}", "user");
+                                user.SamAccountName = basicInformation.ColumnValue;
                                 user.SetPassword(basicInformation.Password);
                                 user.PasswordNeverExpires = true;
                                 user.Enabled = true;
                                 //Save the user to AD
                                 user.Save();
 
-                                //Fire Event Here
-                                if (isBuilderNotNull)
-                                {
-                                    trigger = eventBuilder.SetDbMapperAd(mapKey.Value)
-                                          .Build();
-                                    //Run OnAdding
-                                    trigger.OnAdding();
-                                }
+
                                 //Now get the user entry
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 //Set new samAccountName

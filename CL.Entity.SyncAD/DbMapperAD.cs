@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace CL.Entity.SyncAD
 {
@@ -11,6 +7,19 @@ namespace CL.Entity.SyncAD
     /// </summary>
     public class DbMapperAD
     {
+        private readonly Dictionary<string, object> _items;
+        public DbMapperAD()
+        {
+            _items = new Dictionary<string, object>();
+        }
+        public void AddItem(string key, object value)
+        {
+            _items.Add(key, value);
+        }
+        public Dictionary<string,object> GetItems()
+        {
+            return _items;
+        }
         public string ItemName { get; set; }
         public dynamic ColumnValue { get; set; }
         public dynamic AttributeName { get; set; }

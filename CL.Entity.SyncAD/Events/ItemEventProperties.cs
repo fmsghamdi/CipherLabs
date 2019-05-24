@@ -10,15 +10,30 @@ namespace CL.Entity.SyncAD.Events
     public sealed class ItemEventProperties
     {
         private readonly IEnumerable<DbMapperAD> _items;
-     
-
-        public ItemEventProperties(IEnumerable<DbMapperAD> items)
+        private readonly string _password;
+        public ItemEventProperties(IEnumerable<DbMapperAD> items,string password)
         {
             _items = items;
+            _password = password;
         }
-        public void Edit(string key,string value)
+        public string ItemPassword()
+        {
+            return _password;
+        }
+      public Dictionary<string,object> ItemValueTable(string key)
+        {
+            var item = _items.Where(t => t.ItemName == key).FirstOrDefault();
+            return item.GetItems();
+        }
+        public dynamic GetItem(string key)
+        {
+            var item = _items.Where(t => t.ItemName == key).FirstOrDefault();
+            return item.ColumnValue;
+        }
+        public void Update(string key,string value)
         {
             var _item = _items.Where(item => item.ItemName == key);
+           
             foreach(var i in _item)
             {
                 i.ColumnValue = value;

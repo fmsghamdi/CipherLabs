@@ -10,10 +10,10 @@ namespace CL.Events.Core
     {
         private readonly ItemEventProperties itemProperties;
         private readonly Assembly assembly;
-        public EventTrigger(IEnumerable<DbMapperAD> mapper, Assembly _assembly)
+        public EventTrigger(IEnumerable<DbMapperAD> mapper, Assembly _assembly,string password)
         {
 
-            itemProperties = new ItemEventProperties(mapper);
+            itemProperties = new ItemEventProperties(mapper,password);
             assembly = _assembly;
         }
         

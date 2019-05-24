@@ -70,6 +70,9 @@
     <Reference Include="Microsoft.Extensions.Primitives, Version=2.2.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Microsoft.Extensions.Primitives.2.2.0\lib\netstandard2.0\Microsoft.Extensions.Primitives.dll</HintPath>
     </Reference>
+    <Reference Include="PasswordGenerator, Version=1.1.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\PasswordGenerator.1.1.2\lib\net45\PasswordGenerator.dll</HintPath>
+    </Reference>
     <Reference Include="Remotion.Linq, Version=2.2.0.0, Culture=neutral, PublicKeyToken=fee00910d6e5f53b, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Remotion.Linq.2.2.0\lib\net45\Remotion.Linq.dll</HintPath>
     </Reference>
@@ -122,10 +125,6 @@
     <ProjectReference Include="..\..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj">
       <Project>{1c46cf5f-d8fe-4296-bcaf-f6d711cbf529}</Project>
       <Name>CL.ActiveEngine.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\CL.ActiveEngine.Logger\CL.ActiveEngine.Logger.csproj">
-      <Project>{ec3a965e-05a0-4ddb-a9bf-262adce895e2}</Project>
-      <Name>CL.ActiveEngine.Logger</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj">
       <Project>{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}</Project>
