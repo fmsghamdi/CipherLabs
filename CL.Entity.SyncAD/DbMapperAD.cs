@@ -22,8 +22,6 @@ namespace CL.Entity.SyncAD
         }
         public string ItemName { get; set; }
         public dynamic ColumnValue { get; set; }
-        public dynamic AttributeName { get; set; }
-        public dynamic Prefix { get; set; }
-        public dynamic Password { get; set; }
+        public dynamic AttributeName { get; set; }       
     }
 }

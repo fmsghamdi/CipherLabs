@@ -14,9 +14,9 @@ namespace CL.ActiveEngine.Utility
         /// </summary>
         /// <param name="samAccountName"></param>
         /// <returns></returns>
-        public static UserPrincipal FindUser(string samAccountName)
+        public static UserPrincipal FindUser(string identity, bool useEmployeeID = false)
         {
-
+            UserPrincipal user;
             using (Domain domain = DomainFactory.GetDomain())
             {
 #if Azure
@@ -25,12 +25,26 @@ namespace CL.ActiveEngine.Utility
 #else
  using (PrincipalContext ctx =PrincipalFactory.CreatePrincipalContext(domain.Name, "activeeng", "AC.369"))
                 {
+                    
 #endif
-                    UserPrincipal usr = UserPrincipal.FindByIdentity(ctx, IdentityType.SamAccountName, samAccountName);
-
-                    if (usr is null)
-                        return null;
-                    return usr;
+                    if (!useEmployeeID)
+                    {
+                        user = UserPrincipal.FindByIdentity(ctx, IdentityType.SamAccountName, identity);
+                        return user;
+                    }
+                    else
+                    {
+                        using (user = new UserPrincipal(ctx))
+                        {
+                            using (PrincipalSearcher ps = new PrincipalSearcher())
+                            {
+                                user.EmployeeId = identity;
+                                ps.QueryFilter = user;
+                                var result = ps.FindOne();
+                                return result as UserPrincipal;
+                            }
+                        }
+                    }
 
                 }
             }

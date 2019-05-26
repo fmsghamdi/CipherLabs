@@ -25,10 +25,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
         }
 
-        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, List<DbMapperAD>> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder)
+        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder)
         {
 
-
+            UserPrincipal user;
+            string samAccountName = string.Empty;
+            string employeeID = string.Empty;
             bool isBuilderNotNull = false;
             if (eventBuilder != null)
                 isBuilderNotNull = true;
@@ -40,12 +42,21 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     //Declare EventTrigger
                     EventTrigger trigger;
-                    foreach (KeyValuePair<string, List<DbMapperAD>> mapKey in mapperList)
+                    foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
-
-                        var basicInformation = mapKey.Value.Where(member => member.AttributeName == "cn").Select(m => new { m.Prefix, m.ColumnValue, m.Password }).FirstOrDefault();
-
-                        UserPrincipal user = UserManagement.FindUser(basicInformation.ColumnValue);
+                        var basicData = mapKey.Value;
+                        var commonName = basicData.Items.Where(member => member.AttributeName == "cn").Select(m => new { m.ColumnValue }).FirstOrDefault();
+                        if (commonName != null)
+                        {
+                            user = UserManagement.FindUser(commonName.ColumnValue);
+                            samAccountName = commonName.ColumnValue;
+                        }
+                        else
+                        {
+                            var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
+                            user = UserManagement.FindUser(employee.ColumnValue);
+                            employeeID = employee.ColumnValue;
+                        }
                         if (user == null) //mean we need to create otherwise just update it
                         {
                             try
@@ -54,32 +65,34 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 if (isBuilderNotNull)
                                 {
                                     trigger = eventBuilder
-                                        .SetDbMapperAd(mapKey.Value)
-                                        .SetPassword(basicInformation.Password)
+                                        .SetDbMapperAd(basicData.Items)
+                                        .SetPassword(basicData.Password)
                                         .Build();
                                     //Run OnAdding
                                     trigger.OnAdding();
                                 }
                                 user = new UserPrincipal(principalContext);
-                                user.SamAccountName = basicInformation.ColumnValue;
-                                user.SetPassword(basicInformation.Password);
+                                if (!string.IsNullOrEmpty(samAccountName))
+                                    user.SamAccountName = samAccountName;
+                                else
+                                    user.EmployeeId = employeeID;
+                                user.SetPassword(basicData.Password);
                                 user.PasswordNeverExpires = true;
                                 user.Enabled = true;
                                 //Save the user to AD
                                 user.Save();
-
 
                                 //Now get the user entry
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 //Set new samAccountName
                                 //user.Properties["samAccountName"].Value = basicInformation.ColumnValue;
 
-                                foreach (var map in mapKey.Value)
+                                foreach (var item in basicData.Items)
                                 {
                                     //Prevent duplication of CN
-                                    if (!string.IsNullOrWhiteSpace(map.ColumnValue))
-                                        if (map.AttributeName.ToLower() != "cn")
-                                            userEntry.Properties[map.AttributeName].Value = map.ColumnValue;
+                                    if (!string.IsNullOrWhiteSpace(item.ColumnValue))
+                                        if (item.AttributeName.ToLower() != "cn")
+                                            userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                 }
 
                                 //Save the extra value
@@ -89,7 +102,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Added element
                                 if (isBuilderNotNull)
                                 {
-                                    trigger = eventBuilder.SetDbMapperAd(mapKey.Value)
+                                    trigger = eventBuilder
+                                        .SetDbMapperAd(basicData.Items)
                                         .Build();
                                     trigger.OnAdded();
                                 }
@@ -110,20 +124,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
-                                foreach (var map in mapKey.Value)
+                                foreach (var item in basicData.Items)
                                 {
                                     //Prevent duplication of CN
-                                    if (!string.IsNullOrWhiteSpace(map.ColumnValue))
-                                        if (map.AttributeName.ToLower() != "cn")
+                                    if (!string.IsNullOrWhiteSpace(item.ColumnValue))
+                                        if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower()=="employeeid")
                                         {
-                                            if (userEntry.Properties[map.AttributeName].Value == null) //mean we need to update the value
+                                            if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
                                             {
-                                                userEntry.Properties[map.AttributeName].Value = map.ColumnValue;
+                                                userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
                                             }
-                                            else if (userEntry.Properties[map.AttributeName].Value.ToString() != map.ColumnValue) //Mean value changed and we need to update it
+                                            else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ColumnValue) //Mean value changed and we need to update it
                                             {
-                                                userEntry.Properties[map.AttributeName].Value = map.ColumnValue;
+                                                userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
                                             }
                                         }
@@ -140,14 +154,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //Run updating trigger
                                     if (isBuilderNotNull)
                                     {
-                                        trigger = eventBuilder.SetDbMapperAd(mapKey.Value).Build();
+                                        trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
                                         trigger.OnUpdating();
                                     }
                                     //Enable User Account
                                     user.Save();
                                     if (isBuilderNotNull)
                                     {
-                                        trigger = eventBuilder.SetDbMapperAd(mapKey.Value).Build();
+                                        trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
                                         trigger.OnUpdated();
                                     }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update);

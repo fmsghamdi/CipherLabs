@@ -75,7 +75,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 var (transaction, totalRows) = await InitTransactionSync(driver, connection);
 
                 //Declare Db columns and AD attribute
-                Dictionary<string, List<DbMapperAD>> mapperList = new Dictionary<string, List<DbMapperAD>>();
+                Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
                 //Declare Variables
                 int lastPageSyncIndex = transaction.CurrentPage, pages = 0, pageSize;
 
@@ -108,8 +108,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                     while (reader.Read())
                     {
-                        List<DbMapperAD> userMap = new List<DbMapperAD>();
-
+                        BasicData basicData = new BasicData();
+                        basicData.Items = new List<DbMapperAD>();
+                     
                         foreach (var column in syncColumns)
                         {
                             DbMapperAD map = new DbMapperAD();
@@ -137,20 +138,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
                             map.AttributeName = column.AttributeName;
                             map.ItemName = column.ItemName;
-                            userMap.Add(map);
+                            basicData.Items.Add(map);
                             //Set Password
                             if (driver.PasswordType == PaswordTypeOption.Fixed)
-                                map.Password = driver.PasswordFixedValue;
+                                basicData.Password = driver.PasswordFixedValue;
                             else if (driver.PasswordType == PaswordTypeOption.Pattern)
-                                map.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
+                                basicData.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
                             else
                             {
 
-                                map.Password = generator.Next();
+                                basicData.Password = generator.Next();
                             }
                         }
                         if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
-                            mapperList.Add(reader[driver.PKName].ToString(), userMap);
+                            mapperList.Add(reader[driver.PKName].ToString(), basicData);
                     }
                     //Release the resourses;
                     connection.Dispose();
