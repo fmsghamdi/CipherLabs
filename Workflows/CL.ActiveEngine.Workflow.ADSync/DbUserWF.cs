@@ -105,7 +105,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var commandDb = paginationData.CreateDataPage(paginationSettings);
                     var reader = await commandDb.ExecuteReaderAsync();
                     mapperList.Clear();
-
                     while (reader.Read())
                     {
                         BasicData basicData = new BasicData();
@@ -154,7 +153,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             mapperList.Add(reader[driver.PKName].ToString(), basicData);
                     }
                     //Release the resourses;
-                    connection.Dispose();
+                 
                     paginationData.Dispose();
                     reader.Close();
                     //Create User builder
@@ -163,6 +162,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
+                //Release the resourses
+                connection.Dispose();
                 //Now Close the transaction
                 await CloseTrnasactionForNextAsync(transaction);
             }

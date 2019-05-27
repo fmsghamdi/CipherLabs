@@ -11,21 +11,27 @@ namespace CL.Events.Core
         public override void ItemAdding(ItemEventProperties itemEventProperties)
         {
 
-            var dataList = itemEventProperties.ItemValueTable("UserEmail");
+            var dataList = itemEventProperties.ItemValueTable("Email");
             string firstName = dataList["FIRST_NAME_S"].ToString();
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
-            var userEmail = ApplyRole(firstName, fatherName, midName, lastName)+postFix;
+            var userAutoName = ApplyRole(firstName, fatherName, midName, lastName);
             //Update user email
-            itemEventProperties.Update("UserEmail", userEmail);
-
+            itemEventProperties.Update("Email", userAutoName + postFix);
+            //Update cn
+            itemEventProperties.Update("CommonName", userAutoName);
+            //Update UserPrincipleName
+            itemEventProperties.Update("PrincipalName", userAutoName);
+            //Get user name Initials
+            string initName = itemEventProperties.GetItem("Initials").ToString();
+            itemEventProperties.Update("Initials", initName.TakeChar(1));
             base.ItemAdding(itemEventProperties);
         }
         public override void ItemAdded(ItemEventProperties itemEventProperties)
         {
             //1- Get user data
-            var userEMail = itemEventProperties.GetItem("UserEmail");
+            var userEMail = itemEventProperties.GetItem("Email");
             //2- Save data to database
             using (SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true"))
             {

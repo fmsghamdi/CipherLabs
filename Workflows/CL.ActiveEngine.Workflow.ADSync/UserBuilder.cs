@@ -32,6 +32,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             string samAccountName = string.Empty;
             string employeeID = string.Empty;
             bool isBuilderNotNull = false;
+            Dictionary<string, object> userData;
             if (eventBuilder != null)
                 isBuilderNotNull = true;
             try
@@ -45,20 +46,23 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
                         var basicData = mapKey.Value;
-                        var commonName = basicData.Items.Where(member => member.AttributeName == "cn").Select(m => new { m.ColumnValue }).FirstOrDefault();
-                        if (commonName != null)
+                        var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
+                        if (employee != null)
                         {
-                            user = UserManagement.FindUser(commonName.ColumnValue);
-                            samAccountName = commonName.ColumnValue;
+                            user = UserManagement.FindUser(employee.ColumnValue,true);
+                            employeeID = employee.ColumnValue;
                         }
                         else
                         {
-                            var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
-                            user = UserManagement.FindUser(employee.ColumnValue);
-                            employeeID = employee.ColumnValue;
+                            var commonName = basicData.Items.Where(member => member.AttributeName == "cn").Select(m => new { m.ColumnValue }).FirstOrDefault();
+
+                            user = UserManagement.FindUser(commonName.ColumnValue);
+                            samAccountName = commonName.ColumnValue;
                         }
+
                         if (user == null) //mean we need to create otherwise just update it
                         {
+                            userData = new Dictionary<string, object>();
                             try
                             {
                                 //Fire Event Here before adding
@@ -72,10 +76,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     trigger.OnAdding();
                                 }
                                 user = new UserPrincipal(principalContext);
-                                if (!string.IsNullOrEmpty(samAccountName))
-                                    user.SamAccountName = samAccountName;
-                                else
-                                    user.EmployeeId = employeeID;
+                                //samAccountName must exist
+                                //Set here after sure the cn is finished with proccessing
+                                samAccountName = basicData.Items.Where(m => m.AttributeName == "cn").Select(m => new { m.ColumnValue }).FirstOrDefault().ColumnValue;
+                                //Create user cn
+                                user.SamAccountName = samAccountName;
                                 user.SetPassword(basicData.Password);
                                 user.PasswordNeverExpires = true;
                                 user.Enabled = true;
@@ -92,7 +97,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //Prevent duplication of CN
                                     if (!string.IsNullOrWhiteSpace(item.ColumnValue))
                                         if (item.AttributeName.ToLower() != "cn")
+                                        {
                                             userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
+
+                                            userData.Add(item.AttributeName, item.ColumnValue);
+                                        }
                                 }
 
                                 //Save the extra value
@@ -107,7 +116,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         .Build();
                                     trigger.OnAdded();
                                 }
-                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData);
 
                             }
                             catch (Exception ex)
@@ -120,25 +129,30 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         }
                         else //Update only the new values
                         {
+                            userData = new Dictionary<string, object>();
                             try
                             {
+
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
                                 foreach (var item in basicData.Items)
                                 {
                                     //Prevent duplication of CN
                                     if (!string.IsNullOrWhiteSpace(item.ColumnValue))
-                                        if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower()=="employeeid")
+                                        if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower() == "employeeid")
                                         {
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
                                             {
                                                 userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
+                                                userData.Add(item.AttributeName, item.ColumnValue);
                                             }
                                             else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ColumnValue) //Mean value changed and we need to update it
                                             {
                                                 userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
+                                                userData.Add($"Old {item.AttributeName}", userEntry.Properties[item.AttributeName].Value.ToString());
+                                                userData.Add("New " + item.AttributeName, item.ColumnValue);
                                             }
                                         }
                                 }
@@ -147,7 +161,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 {
                                     var userCreation = DateTime.Parse(userEntry.Properties["whenCreated"].Value.ToString());
                                     if (DateTime.Compare(userCreation, LastRun.Value) > 0)//mean user created while sync stopped
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update);
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
                                 if (userUpdated)
                                 {
@@ -164,7 +178,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
                                         trigger.OnUpdated();
                                     }
-                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update);
+                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
                                 //Dispose user
                                 user.Dispose();
@@ -173,7 +187,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
                                 user.Dispose();
                                 //logger.LogError("Errore object cretion {key}", mapKey.Key);
-                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex, userData: userData);
 
                             }
                         }
@@ -189,17 +203,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
         }
-        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null)
+        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null, Dictionary<string, object> userData = null)
         {
-
 
             if (exception != null)
                 _logger.Error(exception, "Error Occured at {Time} while sync item with this information {ItemID} {ActionType} {ParentID}",
                     cratedAt ?? DateTime.Now, key, actionType, transactionID);
             else
             {
-                _logger.Information("Item succefully synced at {Time} to AD with this information {ItemID} {ActionType} {ParentID}",
-                     cratedAt ?? DateTime.Now, key, actionType, transactionID);
+                _logger.Information("Item succefully synced at {Time} to AD with this information {ItemID} {ActionType} {ParentID} With this information {Data}",
+                     cratedAt ?? DateTime.Now, key, actionType, transactionID, userData);
             }
         }
     }
