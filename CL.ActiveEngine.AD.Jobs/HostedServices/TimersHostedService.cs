@@ -16,7 +16,6 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
 {
     public class TimersHostedService : IHostedService, IDisposable
     {
-        private readonly ILogger _logger;
         private readonly IConfiguration _configuration;
         private Timer _timer;
         public IServiceProvider Services { get; }
@@ -26,8 +25,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
 
             Services = services;
             _configuration = configuration;
-            _logger = LoggerFactory.CreateDbLogger(new LoggerSetting(
-                configuration.GetConnectionString("DefaultConnection"), LogSourceOptions.TimerLog));
+           
         }
         private async void DoWork(object state)
         {
@@ -40,27 +38,27 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
                 var timerList = await context.SyncTimers.Select(t => new { t.TimerPath, t.AssemblyName, t.TimerName }).ToListAsync();
                 //Start timer
                 //Load Througn assembly list
-                TimerProperties properties = new TimerProperties("", _logger);
-                foreach (var timer in timerList)
-                {
-                    _logger.Information("The Timer {Timer} start at {Time}", timer.TimerName, DateTime.Now);
-                    var assembly = Assembly.LoadFrom(timer.TimerPath + "\\" + timer.AssemblyName + ".dll");
-                    foreach (var type in assembly.DefinedTypes)
-                    {
-                        if (type.BaseType.Name == ("BaseTimer"))
-                        {
-                            var method = type.GetMethod("Execute");
-                            var obj = Activator.CreateInstance(type);
-                            method.Invoke(obj, new[] { properties });
-                        }
-                    }
-                    _logger.Information("The Timer {Timer} finshied at {Time}", timer.TimerName, DateTime.Now);
-                }
+                //TimerProperties properties = new TimerProperties("", _logger);
+                //foreach (var timer in timerList)
+                //{
+                   
+                //    var assembly = Assembly.LoadFrom(timer.TimerPath + "\\" + timer.AssemblyName + ".dll");
+                //    foreach (var type in assembly.DefinedTypes)
+                //    {
+                //        if (type.BaseType.Name == ("BaseTimer"))
+                //        {
+                //            var method = type.GetMethod("Execute");
+                //            var obj = Activator.CreateInstance(type);
+                //            method.Invoke(obj, new[] { properties });
+                //        }
+                //    }
+
+                //}
                 //_logger.LogInformation("Finished the work");
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
 
             }
-            _logger.Information("All Timer Finished at {Timd}",DateTime.Now);
+          
         }
         public Task StartAsync(CancellationToken cancellationToken)
         {

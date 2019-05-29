@@ -11,7 +11,9 @@ namespace CL.ActiveEngine.Core.Models
     public class SyncLog
     {
         public int SyncLogID { get; set; }
-        public string Key { get; set; }
+        public string ItemID { get; set; }
+        public string Message { get; set; }
+        public string Data { get; set; }
         public string Exception { get; set; }
         public DateTime CreateAt { get; set; }
         public ActionTypeOption ActionType { get; set; }

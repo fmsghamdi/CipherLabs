@@ -5,7 +5,7 @@ using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Utility;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
-using Serilog;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
@@ -17,13 +17,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
 {
     public class UserBuilder
     {
-
-        private readonly ILogger _logger;
-        public UserBuilder(ILogger logger)
-        {
-            _logger = logger;
-
-        }
 
         public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder)
         {
@@ -207,12 +200,27 @@ namespace CL.ActiveEngine.Workflow.ADSync
         {
 
             if (exception != null)
-                _logger.Error(exception, "Error Occured at {Time} while sync item with this information {ItemID} {ActionType} {ParentID}",
-                    cratedAt ?? DateTime.Now, key, actionType, transactionID);
+                context.SyncLogs.Add(new SyncLog {
+                    Exception=exception.Message,
+                    CreateAt=DateTime.Now,
+                    ActionType=ActionTypeOption.Error,
+                    SyncTransactionID=transactionID,
+                    ItemID=key
+                });
+                    //.Error(exception, "Error Occured at {Time} while sync item with this information {ItemID} {ActionType} {ParentID}",
+                    //cratedAt ?? DateTime.Now, key, actionType, transactionID);
             else
             {
-                _logger.Information("Item succefully synced at {Time} to AD with this information {ItemID} {ActionType} {ParentID} With this information {Data}",
-                     cratedAt ?? DateTime.Now, key, actionType, transactionID, userData);
+                context.SyncLogs.Add(new SyncLog
+                {
+                    CreateAt = DateTime.Now,
+                    Message = "Item Succefulyy Synced ",
+                    ActionType = actionType,
+                    ItemID = key,
+                    SyncTransactionID = transactionID,
+                    Data = JsonConvert.SerializeObject(userData),
+                });
+               
             }
         }
     }

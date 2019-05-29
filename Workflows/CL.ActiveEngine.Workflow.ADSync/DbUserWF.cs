@@ -6,7 +6,7 @@ using CL.ActiveEngine.Core.Package.Pagination;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
 using Microsoft.EntityFrameworkCore;
-using Serilog;
+
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
@@ -21,12 +21,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
     /// </summary>
     public class DbUserWF
     {
-        private readonly ActiveContext _context;
-        private readonly ILogger _logger;
-        public DbUserWF(ActiveContext context, ILogger logger)
+        private readonly ActiveContext _context;    
+        public DbUserWF(ActiveContext context)
         {
             _context = context;
-            _logger = logger;
         }
         public async Task StartProcessingAsync()
         {
@@ -157,7 +155,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     paginationData.Dispose();
                     reader.Close();
                     //Create User builder
-                    var userBbuilder = new UserBuilder(_logger);
+                    var userBbuilder = new UserBuilder();
                     //Create instance
                     userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);

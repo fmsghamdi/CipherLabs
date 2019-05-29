@@ -15,7 +15,7 @@ namespace CL.ActiveEngine.Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "2.2.3-servicing-35854")
+                .HasAnnotation("ProductVersion", "2.2.4-servicing-10062")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
@@ -130,6 +130,33 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("SyncEvent");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
+                {
+                    b.Property<int>("SyncLogID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("ActionType");
+
+                    b.Property<DateTime>("CreateAt");
+
+                    b.Property<string>("Data");
+
+                    b.Property<string>("Exception");
+
+                    b.Property<string>("ItemID");
+
+                    b.Property<string>("Message");
+
+                    b.Property<int>("SyncTransactionID");
+
+                    b.HasKey("SyncLogID");
+
+                    b.HasIndex("SyncTransactionID");
+
+                    b.ToTable("SyncLogs");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncTimer", b =>
                 {
                     b.Property<int>("SyncTimerID")
@@ -191,6 +218,14 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncTransaction", "SyncTransaction")
+                        .WithMany()
+                        .HasForeignKey("SyncTransactionID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618

@@ -8,9 +8,11 @@ namespace CL.ActiveEngine.Core.Data.Automation
 {
     public enum ActionTypeOption
     {
-        NoAction=1,
+        NoAction=0,
+        Started,
         Create,
         Update,
-        Error
+        Error,
+        Stopped
     }
 }
