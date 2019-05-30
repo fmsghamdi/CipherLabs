@@ -49,5 +49,9 @@ namespace CL.Events.Core
         {
 
         }
+        public EventResult EventValidate()
+        {
+            return itemProperties.EventValidateResult();
+        }
     }
 }

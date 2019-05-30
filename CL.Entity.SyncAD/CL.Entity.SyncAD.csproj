@@ -43,6 +43,7 @@
   <ItemGroup>
     <Compile Include="BasicData.cs" />
     <Compile Include="DbMapperAD.cs" />
+    <Compile Include="Events\EventResult.cs" />
     <Compile Include="Events\ItemEventProperties.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

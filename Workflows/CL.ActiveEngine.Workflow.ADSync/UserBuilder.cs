@@ -36,13 +36,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     //Declare EventTrigger
                     EventTrigger trigger;
+             
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
+                        
                         var basicData = mapKey.Value;
                         var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
                         if (employee != null)
                         {
-                            user = UserManagement.FindUser(employee.ColumnValue,true);
+                            user = UserManagement.FindUser(employee.ColumnValue, true);
                             employeeID = employee.ColumnValue;
                         }
                         else
@@ -67,6 +69,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         .Build();
                                     //Run OnAdding
                                     trigger.OnAdding();
+                                    if (!trigger.EventValidate().IsEventValide)
+                                    {
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
+                                            ,message:trigger.EventValidate().EventMessage);
+                                        //Exit iteration
+                                        continue;
+                                    }
                                 }
                                 user = new UserPrincipal(principalContext);
                                 //samAccountName must exist
@@ -108,6 +117,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         .SetDbMapperAd(basicData.Items)
                                         .Build();
                                     trigger.OnAdded();
+                                    if (!trigger.EventValidate().IsEventValide)
+                                    {
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
+                                            , message: trigger.EventValidate().EventMessage);
+                                    }
                                 }
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData);
 
@@ -184,10 +198,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                             }
                         }
-
                     }
-                    //Close directory entry
-                    //dirEntry.Close();
                 }
             }
             catch (Exception ex)
@@ -196,31 +207,32 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
         }
-        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null, Dictionary<string, object> userData = null)
+        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null, string message = null, Dictionary<string, object> userData = null)
         {
 
             if (exception != null)
-                context.SyncLogs.Add(new SyncLog {
-                    Exception=exception.Message,
-                    CreateAt=DateTime.Now,
-                    ActionType=ActionTypeOption.Error,
-                    SyncTransactionID=transactionID,
-                    ItemID=key
+                context.SyncLogs.Add(new SyncLog
+                {
+                    Exception = exception.Message,
+                    CreateAt = DateTime.Now,
+                    ActionType = ActionTypeOption.Error,
+                    SyncTransactionID = transactionID,
+                    ItemID = key
                 });
-                    //.Error(exception, "Error Occured at {Time} while sync item with this information {ItemID} {ActionType} {ParentID}",
-                    //cratedAt ?? DateTime.Now, key, actionType, transactionID);
+            //.Error(exception, "Error Occured at {Time} while sync item with this information {ItemID} {ActionType} {ParentID}",
+            //cratedAt ?? DateTime.Now, key, actionType, transactionID);
             else
             {
                 context.SyncLogs.Add(new SyncLog
                 {
                     CreateAt = DateTime.Now,
-                    Message = "Item Succefulyy Synced ",
+                    Message = message ?? "Item Succefulyy Synced ",
                     ActionType = actionType,
                     ItemID = key,
                     SyncTransactionID = transactionID,
-                    Data = JsonConvert.SerializeObject(userData),
+                    Data = userData != null ? JsonConvert.SerializeObject(userData) : null
                 });
-               
+
             }
         }
     }

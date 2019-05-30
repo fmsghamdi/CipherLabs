@@ -11,10 +11,12 @@ namespace CL.Entity.SyncAD.Events
     {
         private readonly IEnumerable<DbMapperAD> _items;
         private readonly string _password;
+        private readonly EventResult _eventResult;
         public ItemEventProperties(IEnumerable<DbMapperAD> items,string password)
         {
             _items = items;
             _password = password;
+            _eventResult = new EventResult();
         }
         public string ItemPassword()
         {
@@ -40,7 +42,16 @@ namespace CL.Entity.SyncAD.Events
             }
 
         }
+        public void RiseError(string errorMessage)
+        {
+             _eventResult.EventMessage = errorMessage;
+            _eventResult.IsEventValide = false;
 
+        }
+        public EventResult EventValidateResult()
+        {
+            return _eventResult;
+        }
     }
 
 }

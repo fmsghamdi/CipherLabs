@@ -2,6 +2,7 @@
 using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CL.Events.Core
 {
@@ -16,17 +17,23 @@ namespace CL.Events.Core
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
-            var userAutoName = ApplyRole(firstName, fatherName, midName, lastName);
-            //Update user email
-            itemEventProperties.Update("Email", userAutoName + postFix);
-            //Update cn
-            itemEventProperties.Update("CommonName", userAutoName);
-            //Update UserPrincipleName
-            itemEventProperties.Update("PrincipalName", userAutoName);
-            //Get user name Initials
-            string initName = itemEventProperties.GetItem("Initials").ToString();
-            itemEventProperties.Update("Initials", initName.TakeChar(1));
+            var userResult = ApplyRole(firstName, fatherName, midName, lastName);
+            if (!userResult.IsEventValide)
+                itemEventProperties.RiseError(userResult.EventMessage);
+            else
+            {
+                //Update user email
+                itemEventProperties.Update("Email", userResult.EventMessage + postFix);
+                //Update cn
+                itemEventProperties.Update("CommonName", userResult.EventMessage);
+                //Update UserPrincipleName
+                itemEventProperties.Update("PrincipalName", userResult.EventMessage);
+                //Get user name Initials
+                string initName = itemEventProperties.GetItem("Initials").ToString();
+                itemEventProperties.Update("Initials", initName.TakeChar(1));
+            }
             base.ItemAdding(itemEventProperties);
+
         }
         public override void ItemAdded(ItemEventProperties itemEventProperties)
         {
@@ -40,7 +47,7 @@ namespace CL.Events.Core
                 {
                     command.Connection = connection;
                     command.CommandText = "INSERT INTO [dbo].[UserMail] ([Mail]) VALUES (@mail)";
-                    command.Parameters.AddWithValue("@mail", userEMail+postFix);
+                    command.Parameters.AddWithValue("@mail", userEMail + postFix);
                     command.ExecuteNonQuery();
                 }
             }
@@ -49,8 +56,12 @@ namespace CL.Events.Core
         }
 
 
-        private static string ApplyRole(string firstName, string fatherName, string midName, string lastName)
+        private  EventResult ApplyRole(string firstName, string fatherName, string midName, string lastName)
         {
+            Regex regex = new Regex("^[a-zA-Z]+$");
+            string name = (firstName + fatherName + midName + lastName).Trim();
+            if (!regex.IsMatch(name))
+                return new EventResult { IsEventValide = false, EventMessage = "policy violation in the name (" + name + " )" };
             //First Role
             //fist letter first name +first letter scond name + sure name without AL
             string emailName = firstName.TakeChar(1) + fatherName.TakeChar(1) + LastNameNoAL(lastName);
@@ -65,7 +76,7 @@ namespace CL.Events.Core
                 emailexist = CheckIfMailExist(emailName);
             }
             else
-                return emailName;
+                return new EventResult { IsEventValide = true, EventMessage = emailName };
 
             if (emailexist)
             {
@@ -75,7 +86,7 @@ namespace CL.Events.Core
                 emailexist = CheckIfMailExist(emailName);
             }
             else
-                return emailName;
+                return new EventResult { IsEventValide = true, EventMessage = emailName };
 
             if (emailexist)
             {
@@ -85,7 +96,7 @@ namespace CL.Events.Core
                 emailexist = CheckIfMailExist(emailName);
             }
             else
-                return emailName;
+                return new EventResult { IsEventValide = true, EventMessage = emailName };
 
             if (emailexist)
             {
@@ -95,17 +106,8 @@ namespace CL.Events.Core
                 emailexist = CheckIfMailExist(emailName);
             }
             else
-                return emailName;
+                return new EventResult { IsEventValide = true, EventMessage = emailName };
 
-            if (emailexist)
-            {
-                //Fifth rule
-                //first +second letter first name +first  letter scond name + sure name without AL
-                emailName = firstName.TakeChar(2) + fatherName.TakeChar(1) + LastNameNoAL(lastName);
-                emailexist = CheckIfMailExist(emailName);
-            }
-            else
-                return emailName;
 
             if (emailexist)
             {
@@ -115,7 +117,7 @@ namespace CL.Events.Core
                 emailexist = CheckIfMailExist(emailName);
             }
             else
-                return emailName;
+                return new EventResult { IsEventValide = true, EventMessage = emailName };
             if (emailexist)
             {
                 //Seventh rule
@@ -131,8 +133,8 @@ namespace CL.Events.Core
                 emailexist = CheckIfMailExist(emailName);
             }
             else
-                return emailName;
-            return null;
+                return new EventResult { IsEventValide = true, EventMessage = emailName };
+            return new EventResult { IsEventValide = false, EventMessage = "User policy violation" };
         }
 
         private static string LastNameWithAL(string lastName)

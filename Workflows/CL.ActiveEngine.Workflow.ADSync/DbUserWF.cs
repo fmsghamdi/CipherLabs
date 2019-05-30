@@ -21,7 +21,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
     /// </summary>
     public class DbUserWF
     {
-        private readonly ActiveContext _context;    
+        private readonly ActiveContext _context;
         public DbUserWF(ActiveContext context)
         {
             _context = context;
@@ -95,7 +95,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var paginationSettings = builder.SetColumnList(columnList)
                         .SetDriver(driver)
                         .SetPageSize(pageSize)
-                        .SetTransactionPage(transaction.CurrentPage)
+                        .SetTransactionPage(currentPage)
                         .SetTransactionType(transaction.SyncMode)
                         .Build();
 
@@ -107,7 +107,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     {
                         BasicData basicData = new BasicData();
                         basicData.Items = new List<DbMapperAD>();
-                     
+
                         foreach (var column in syncColumns)
                         {
                             DbMapperAD map = new DbMapperAD();
@@ -147,18 +147,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 basicData.Password = generator.Next();
                             }
                         }
+          
                         if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
                             mapperList.Add(reader[driver.PKName].ToString(), basicData);
+
+                      
                     }
-                    //Release the resourses;
-                 
+                    //Release the resourses;         
                     paginationData.Dispose();
                     reader.Close();
                     //Create User builder
                     var userBbuilder = new UserBuilder();
                     //Create instance
-                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
-                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                   // userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
+                 //   await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
                 connection.Dispose();
