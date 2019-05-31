@@ -43,7 +43,15 @@ namespace CL.Events.Core
         }
         public void OnUpdating()
         {
-
+            foreach (var type in assembly.DefinedTypes)
+            {
+                if (type.BaseType.Name == ("EventBase"))
+                {
+                    var method = type.GetMethod("ItemUpdating");
+                    var obj = Activator.CreateInstance(type);
+                    method.Invoke(obj, new object[] { itemProperties });
+                }
+            }
         }
         public void OnUpdated()
         {

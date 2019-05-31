@@ -13,6 +13,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
         Create,
         Update,
         Error,
+        Policy,
         Stopped
     }
 }

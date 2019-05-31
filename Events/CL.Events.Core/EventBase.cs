@@ -21,5 +21,9 @@ namespace CL.Events.Core
         public virtual void ItemAdded(ItemEventProperties itemEventProperties)
         {
         }
+        public virtual void ItemUpdating(ItemEventProperties itemEventProperties)
+        {
+
+        }
     }
 }

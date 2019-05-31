@@ -54,14 +54,25 @@ namespace CL.Events.Core
             base.ItemAdded(itemEventProperties);
 
         }
+        public override void ItemUpdating(ItemEventProperties itemEventProperties)
+        {
+            //Update user email
+            itemEventProperties.RemoveItem("Email");
+            //Update cn
+            itemEventProperties.RemoveItem("CommonName");
+            //Update UserPrincipleName
+            itemEventProperties.RemoveItem("PrincipalName");
+            itemEventProperties.RemoveItem("Initials");
 
+            base.ItemUpdating(itemEventProperties);
+        }
 
         private  EventResult ApplyRole(string firstName, string fatherName, string midName, string lastName)
         {
             Regex regex = new Regex("^[a-zA-Z]+$");
             string name = (firstName + fatherName + midName + lastName).Trim();
             if (!regex.IsMatch(name))
-                return new EventResult { IsEventValide = false, EventMessage = "policy violation in the name (" + name + " )" };
+                return new EventResult { IsEventValide = false, EventMessage = "Non english violation in the name (" + name + " )" };
             //First Role
             //fist letter first name +first letter scond name + sure name without AL
             string emailName = firstName.TakeChar(1) + fatherName.TakeChar(1) + LastNameNoAL(lastName);
@@ -134,7 +145,7 @@ namespace CL.Events.Core
             }
             else
                 return new EventResult { IsEventValide = true, EventMessage = emailName };
-            return new EventResult { IsEventValide = false, EventMessage = "User policy violation" };
+            return new EventResult { IsEventValide = false, EventMessage = "User policy violation, email not exist" };
         }
 
         private static string LastNameWithAL(string lastName)

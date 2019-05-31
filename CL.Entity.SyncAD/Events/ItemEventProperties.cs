@@ -32,6 +32,15 @@ namespace CL.Entity.SyncAD.Events
             var item = _items.Where(t => t.ItemName == key).FirstOrDefault();
             return item.ColumnValue;
         }
+        public void RemoveItem(string key)
+        {
+            var _item = _items.Where(item => item.ItemName == key);
+
+            foreach (var i in _item)
+            {
+                i.ColumnValue = null;   
+            }
+        }
         public void Update(string key,string value)
         {
             var _item = _items.Where(item => item.ItemName == key);

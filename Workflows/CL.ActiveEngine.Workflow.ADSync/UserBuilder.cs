@@ -36,11 +36,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     //Declare EventTrigger
                     EventTrigger trigger;
-             
+
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
-                        
+
                         var basicData = mapKey.Value;
+                        trigger = eventBuilder
+                                       .SetDbMapperAd(basicData.Items)
+                                       .SetPassword(basicData.Password)
+                                       .Build();
                         var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
                         if (employee != null)
                         {
@@ -63,16 +67,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Fire Event Here before adding
                                 if (isBuilderNotNull)
                                 {
-                                    trigger = eventBuilder
-                                        .SetDbMapperAd(basicData.Items)
-                                        .SetPassword(basicData.Password)
-                                        .Build();
+
                                     //Run OnAdding
                                     trigger.OnAdding();
                                     if (!trigger.EventValidate().IsEventValide)
                                     {
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
-                                            ,message:trigger.EventValidate().EventMessage);
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Policy
+                                            , message: trigger.EventValidate().EventMessage);
                                         //Exit iteration
                                         continue;
                                     }
@@ -142,11 +143,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
+                                trigger.OnUpdating();
                                 foreach (var item in basicData.Items)
                                 {
-                                    //Prevent duplication of CN
+                                  
+                                    //Prevent duplication of CN or employeeID
                                     if (!string.IsNullOrWhiteSpace(item.ColumnValue))
-                                        if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower() == "employeeid")
+                                        if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower() != "employeeid")
                                         {
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
                                             {
@@ -156,9 +159,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                             }
                                             else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ColumnValue) //Mean value changed and we need to update it
                                             {
+                                                userData.Add($"Old {item.AttributeName}", userEntry.Properties[item.AttributeName].Value.ToString());
                                                 userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
-                                                userData.Add($"Old {item.AttributeName}", userEntry.Properties[item.AttributeName].Value.ToString());
+                                               
                                                 userData.Add("New " + item.AttributeName, item.ColumnValue);
                                             }
                                         }
