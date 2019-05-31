@@ -25,9 +25,10 @@ namespace CL.ActiveEngine.Core.Package.Pagination
 
         private DbCommand CreatePartialPagination(PaginationSetting setting)
         {
+            //Pass zero of if password sunffex null
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
             _command.CommandText= string.Format(schemaDb.UpdatePaginationView, setting.PkName
-                            ,setting.ColumnsName,setting.PasswordSuffixName,setting.TableName,setting.OrderByName, setting.UpdateByName);
+                            ,setting.ColumnsName,setting.PasswordSuffixName??"0",setting.TableName,setting.OrderByName, setting.UpdateByName);
             //Create the parmList
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
             //Create command db
@@ -44,7 +45,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             //Add last run
             parmaDb = _command.CreateParameter();
             parmaDb.ParameterName = parmNameList.LastRun;
-            parmaDb.Value = setting.pageSize;
+            parmaDb.Value = setting.LastRun;
             AddParameter(parmaDb);
             return _command;
         }

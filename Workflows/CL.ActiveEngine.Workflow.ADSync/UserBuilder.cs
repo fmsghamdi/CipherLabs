@@ -101,7 +101,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         if (item.AttributeName.ToLower() != "cn")
                                         {
                                             userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
-
+                                            user.Save();
                                             userData.Add(item.AttributeName, item.ColumnValue);
                                         }
                                 }

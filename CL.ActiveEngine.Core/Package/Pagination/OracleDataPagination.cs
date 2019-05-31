@@ -32,7 +32,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             var (skip, take) = CalculateTakeAndSkip(setting.CurrentPage, setting.pageSize);
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
             //Query of updates include PK ,Column Name ,Password, OrderBy ,TableName and UpdateBy
-            _command.CommandText = _command.CommandText = string.Format(schemaDb.UpdatePaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName,
+            _command.CommandText = _command.CommandText = string.Format(schemaDb.UpdatePaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName??"0",
                      setting.OrderByName, setting.TableName, setting.OrderByName, setting.UpdateByName);
             //Create the parmList
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
@@ -63,16 +63,16 @@ namespace CL.ActiveEngine.Core.Package.Pagination
         private (int skip, int take) CalculateTakeAndSkip(int currentPage, int pageSize)
         {
             int skip = 0, take = 0;
-            if (currentPage == 0)
-            {
+            //if (currentPage == 0)
+            //{
                 skip = currentPage * pageSize;
                 take = pageSize;
-            }
-            else
-            {
-                skip = (currentPage * pageSize) + 1;
-                take = pageSize * (currentPage + 1);
-            }
+            //}
+            //else
+            //{
+            //    skip = (currentPage * pageSize) + 1;
+            //    take = pageSize * (currentPage + 1);
+            //}
             return (skip, take);
         }
 

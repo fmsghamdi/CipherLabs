@@ -88,7 +88,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     eventBuilder = new EventBuilder();
                     eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
                 }
-                for (int currentPage = lastPageSyncIndex; currentPage < pages; currentPage++)
+                for (int currentPage = lastPageSyncIndex; currentPage <= pages; currentPage++)
                 {
 
                     PaginationSettingBuilder builder = new PaginationSettingBuilder();
@@ -101,6 +101,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                     var paginationData = PaginationFactory.CreateDataPagination(driver.DbType, connection.CreateCommand());
                     var commandDb = paginationData.CreateDataPage(paginationSettings);
+                    var text = commandDb.CommandText;
                     var reader = await commandDb.ExecuteReaderAsync();
                     mapperList.Clear();
                     while (reader.Read())
@@ -159,8 +160,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     //Create User builder
                     var userBbuilder = new UserBuilder();
                     //Create instance
-                   // userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
-                 //   await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
+                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
                 connection.Dispose();
