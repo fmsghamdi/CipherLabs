@@ -147,12 +147,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 basicData.Password = generator.Next();
                             }
-                        }
-          
+                        }          
                         if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
-                            mapperList.Add(reader[driver.PKName].ToString(), basicData);
-
-                      
+                            mapperList.Add(reader[driver.PKName].ToString(), basicData);                      
                     }
                     //Release the resourses;         
                     paginationData.Dispose();

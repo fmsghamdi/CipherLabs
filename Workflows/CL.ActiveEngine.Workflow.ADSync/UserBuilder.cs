@@ -130,9 +130,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             catch (Exception ex)
                             {
 
-                                user.Dispose();
+                               
                                 //logger.LogError("Errore user cretion {key}", mapKey.Key);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
+                                //Remove User
+                                if (user != null)
+                                    user.Delete();
+                                user.Dispose();
                             }
                         }
                         else //Update only the new values
