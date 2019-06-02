@@ -17,17 +17,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
 {
     public class UserBuilder
     {
-
+        UserPrincipal user;
+        string samAccountName = string.Empty;
+        string employeeID = string.Empty;
+        bool isBuilderNotNull = false;
+        Dictionary<string, object> userData;
+        UserValidator userValidator;
         public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder)
         {
 
-            UserPrincipal user;
-            string samAccountName = string.Empty;
-            string employeeID = string.Empty;
-            bool isBuilderNotNull = false;
-            Dictionary<string, object> userData;
+
             if (eventBuilder != null)
                 isBuilderNotNull = true;
+            if (userValidator is null)
+                userValidator = new UserValidator();
             try
             {
                 Domain domain = Domain.GetCurrentDomain();
@@ -36,11 +39,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     //Declare EventTrigger
                     EventTrigger trigger;
-
+                    var isAttributeValid = true;
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
 
                         var basicData = mapKey.Value;
+                     
                         trigger = eventBuilder
                                        .SetDbMapperAd(basicData.Items)
                                        .SetPassword(basicData.Password)
@@ -78,6 +82,23 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         continue;
                                     }
                                 }
+                                //Run the attribute length validation
+                                foreach (var item in basicData.Items)
+                                {
+                                    var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
+                                    if (!validationResult.isValidLength)
+                                    {
+                                        isAttributeValid = false;
+                                        //Log the exception
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                           , message: validationResult.errorMessage);
+                                        //Exit the loop
+                                        break;
+                                    }
+                                }
+                                if (!isAttributeValid)
+                                    continue; //exist the loop
+
                                 user = new UserPrincipal(principalContext);
                                 //samAccountName must exist
                                 //Set here after sure the cn is finished with proccessing
@@ -86,15 +107,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.SamAccountName = samAccountName;
                                 user.SetPassword(basicData.Password);
                                 user.PasswordNeverExpires = true;
+                                user.EmployeeId = employeeID;
                                 user.Enabled = true;
                                 //Save the user to AD
                                 user.Save();
 
                                 //Now get the user entry
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
-                                //Set new samAccountName
-                                //user.Properties["samAccountName"].Value = basicInformation.ColumnValue;
 
+                                //Check the mapping attrubute value
                                 foreach (var item in basicData.Items)
                                 {
                                     //Prevent duplication of CN
@@ -102,7 +123,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         if (item.AttributeName.ToLower() != "cn")
                                         {
                                             userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
-                                            user.Save();
                                             userData.Add(item.AttributeName, item.ColumnValue);
                                         }
                                 }
@@ -130,7 +150,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             catch (Exception ex)
                             {
 
-                               
+
                                 //logger.LogError("Errore user cretion {key}", mapKey.Key);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
                                 //Remove User
@@ -141,6 +161,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         }
                         else //Update only the new values
                         {
+                            //First Validate the attribute constraint
+                            foreach (var item in basicData.Items)
+                            {
+                                var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
+                                if (!validationResult.isValidLength)
+                                {
+                                    isAttributeValid = false;
+                                    //Log the exception
+                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                       , message: validationResult.errorMessage);
+                                    //Exit the loop
+                                    break;
+                                }
+                            }
                             userData = new Dictionary<string, object>();
                             try
                             {
@@ -150,13 +184,22 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 trigger.OnUpdating();
                                 foreach (var item in basicData.Items)
                                 {
-                                  
+
                                     //Prevent duplication of CN or employeeID
                                     if (!string.IsNullOrWhiteSpace(item.ColumnValue))
                                         if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower() != "employeeid")
                                         {
+                                            //validatie the attribute
+                                            var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
+                                            //Eve not valid exit the map
+                                            if (!validationResult.isValidLength)
+                                            {
+                                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint, message: validationResult.errorMessage);
+                                                continue;
+                                            }
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
                                             {
+
                                                 userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
                                                 userData.Add(item.AttributeName, item.ColumnValue);
@@ -166,7 +209,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                                 userData.Add($"Old {item.AttributeName}", userEntry.Properties[item.AttributeName].Value.ToString());
                                                 userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                                 userUpdated = true;
-                                               
+
                                                 userData.Add("New " + item.AttributeName, item.ColumnValue);
                                             }
                                         }

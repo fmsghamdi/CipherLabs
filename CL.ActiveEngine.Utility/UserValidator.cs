@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.DirectoryServices.ActiveDirectory;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CL.ActiveEngine.Utility
+{
+    public class UserValidator
+    {
+        private readonly DirectoryContext _context;
+        public UserValidator()
+        {
+            if (_context is null)
+                _context = new DirectoryContext(DirectoryContextType.Forest);
+        }
+        public (string errorMessage, bool isValidLength) ValidatAttributeLength(string attributeName, string value)
+        {           
+            using (var schema = ActiveDirectorySchema.GetSchema(_context))
+            {
+                var schemalist = schema;
+                var userClass = schema.FindClass("user");
+
+                foreach (ActiveDirectorySchemaProperty property in userClass.GetAllProperties())
+                {
+                    if (property.Name.ToLower() == attributeName.ToLower() && property.RangeUpper.HasValue)
+                    {
+                        if (value.Length <= property.RangeUpper)
+                            return ("Valid", true);
+                        else
+                            return ($"the attribute {attributeName} excced the length  {property.RangeUpper} " +
+                                 $"with value {value}", false);
+                    }       
+                }
+            }
+            return ("Valid", true);
+        }
+      
+    }
+}
