@@ -52,6 +52,8 @@ namespace CL.ActiveEngine.Core.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("ConstraintOption");
+
                     b.Property<string>("DatabaseName");
 
                     b.Property<int>("DbType");

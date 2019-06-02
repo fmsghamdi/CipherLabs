@@ -19,6 +19,7 @@ namespace CL.ActiveEngine.Core.Models
         public SyncStatus SyncStatus { get; set; }
         [DataType(DataType.Password)]
         public string Password { get; set; }
+        public ConstraintOption? ConstraintOption { get; set; }
         #region OptionalData
 
         public DateTime? LastRun { get; set; }
@@ -27,11 +28,11 @@ namespace CL.ActiveEngine.Core.Models
         public string UpdateChekerName { get; set; }
         public SchedulingOption Scheduling { get; set; }
         public string OUName { get; set; }
-        public DateTime? RunAt { get; set; }        
+        public DateTime? RunAt { get; set; }
         public PaswordTypeOption PasswordType { get; set; }
         public string PasswordFixedValue { get; set; }
         public string PasswordSuffix { get; set; }
-        public string PasswordSuffixValue { get; set; }      
+        public string PasswordSuffixValue { get; set; }
         #endregion
     }
 }
