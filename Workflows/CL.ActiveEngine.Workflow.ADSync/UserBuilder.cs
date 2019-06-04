@@ -23,7 +23,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         bool isBuilderNotNull = false;
         Dictionary<string, object> userData;
         UserValidator userValidator;
-        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder)
+        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder, ConstraintOption constraint)
         {
 
 
@@ -44,7 +44,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     {
 
                         var basicData = mapKey.Value;
-                     
+
                         trigger = eventBuilder
                                        .SetDbMapperAd(basicData.Items)
                                        .SetPassword(basicData.Password)
@@ -88,12 +88,21 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
                                     if (!validationResult.isValidLength)
                                     {
-                                        isAttributeValid = false;
-                                        //Log the exception
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
-                                           , message: validationResult.errorMessage);
-                                        //Exit the loop
-                                        break;
+                                        if (constraint == ConstraintOption.PreventCreation)
+                                        {
+
+                                            isAttributeValid = false;
+                                            //Log the exception
+                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                               , message: validationResult.errorMessage);
+                                            //Exit the loop
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            item.ColumnValue = userValidator.TrimAttributeValue(item.AttributeName, item.ColumnValue);
+
+                                        }
                                     }
                                 }
                                 if (!isAttributeValid)
@@ -162,19 +171,32 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         else //Update only the new values
                         {
                             //First Validate the attribute constraint
+                            //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
                                 var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
                                 if (!validationResult.isValidLength)
                                 {
-                                    isAttributeValid = false;
-                                    //Log the exception
-                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
-                                       , message: validationResult.errorMessage);
-                                    //Exit the loop
-                                    break;
+                                    if (constraint == ConstraintOption.PreventCreation)
+                                    {
+
+                                        isAttributeValid = false;
+                                        //Log the exception
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                           , message: validationResult.errorMessage);
+                                        //Exit the loop
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        item.ColumnValue = userValidator.TrimAttributeValue(item.AttributeName, item.ColumnValue);
+
+                                    }
                                 }
                             }
+                            //Exist the current itteration if 
+                            if (!isAttributeValid)
+                                continue;
                             userData = new Dictionary<string, object>();
                             try
                             {

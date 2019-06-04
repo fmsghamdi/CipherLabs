@@ -157,7 +157,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     //Create User builder
                     var userBbuilder = new UserBuilder();
                     //Create instance
-                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder);
+                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder,driver.ConstraintOption.Value);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
