@@ -24,6 +24,8 @@ namespace CL.ActiveEngine.Core.Models
         public string PasswordSuffix { get; set; }
         [Required(ErrorMessage = "Select Password suffix value")]
         public string PasswordSuffixValue { get; set; }
+        [Required(ErrorMessage ="Select constraint violation option")]
+        public ConstraintOption ConstraintOption { get; set; }
         
     }
 }

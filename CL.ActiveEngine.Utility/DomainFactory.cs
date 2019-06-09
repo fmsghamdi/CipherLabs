@@ -12,11 +12,11 @@ namespace CL.ActiveEngine.Utility
                 
                 return Domain.GetCurrentDomain();
             }
-            catch(ActiveDirectoryObjectNotFoundException adEx)
+            catch(ActiveDirectoryObjectNotFoundException )
             {
                 return null; 
             }
-            catch(Exception ex)
+            catch(Exception )
             {
                 return null;
             }

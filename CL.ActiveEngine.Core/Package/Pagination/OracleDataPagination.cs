@@ -63,16 +63,16 @@ namespace CL.ActiveEngine.Core.Package.Pagination
         private (int skip, int take) CalculateTakeAndSkip(int currentPage, int pageSize)
         {
             int skip = 0, take = 0;
-            //if (currentPage == 0)
-            //{
+            if (currentPage == 0)
+            {
                 skip = currentPage * pageSize;
                 take = pageSize;
-            //}
-            //else
-            //{
-            //    skip = (currentPage * pageSize) + 1;
-            //    take = pageSize * (currentPage + 1);
-            //}
+            }
+            else
+            {
+                skip = (currentPage * pageSize) + 1;
+                take = pageSize * (currentPage + 1);
+            }
             return (skip, take);
         }
 

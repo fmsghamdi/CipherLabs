@@ -17,20 +17,23 @@ namespace CL.Events.Core
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
+          
             var userResult = ApplyRole(firstName, fatherName, midName, lastName);
             if (!userResult.IsEventValide)
                 itemEventProperties.RiseError(userResult.EventMessage);
             else
             {
                 //Update user email
-                itemEventProperties.Update("Email", userResult.EventMessage + postFix);
+                itemEventProperties.Update("Email", userResult.EventMessage.ToLower() + postFix);
                 //Update cn
-                itemEventProperties.Update("CommonName", userResult.EventMessage);
+                itemEventProperties.Update("CommonName", userResult.EventMessage.ToLower());
                 //Update UserPrincipleName
-                itemEventProperties.Update("PrincipalName", userResult.EventMessage);
+                itemEventProperties.Update("PrincipalName", userResult.EventMessage.ToLower());
                 //Get user name Initials
                 string initName = itemEventProperties.GetItem("Initials").ToString();
-                itemEventProperties.Update("Initials", initName.TakeChar(1));
+                itemEventProperties.Update("Initials", initName.TakeChar(1).ToUpper());
+                string displayName = string.Concat(firstName.ToUpper(), " ", initName.TakeChar(1).ToUpper(), " .", lastName.ToUpper());
+                itemEventProperties.Update("DisplayName", displayName);
             }
             base.ItemAdding(itemEventProperties);
 
@@ -69,7 +72,7 @@ namespace CL.Events.Core
 
         private  EventResult ApplyRole(string firstName, string fatherName, string midName, string lastName)
         {
-            Regex regex = new Regex("^[a-zA-Z]+$");
+            Regex regex = new Regex("^[a-zA-Z ]+$");
             string name = (firstName + fatherName + midName + lastName).Trim();
             if (!regex.IsMatch(name))
                 return new EventResult { IsEventValide = false, EventMessage = "Non english violation in the name (" + name + " )" };

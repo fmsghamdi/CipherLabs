@@ -259,6 +259,7 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.PasswordSuffixValue = setting.PasswordSuffixValue;
             driver.PasswordFixedValue = setting.PasswordFixedValue;
             driver.SyncStatus = SyncStatus.Configured;
+            driver.ConstraintOption = setting.ConstraintOption;
             //Save Changes
             _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();

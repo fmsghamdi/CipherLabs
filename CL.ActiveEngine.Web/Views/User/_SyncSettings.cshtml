@@ -95,15 +95,20 @@
                         </select>
                         <span asp-validation-for="RunAt"></span>
                     </div>
-                </div>
+                </div> 
                 <div class="form-group">
                     <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                        Enable Email Creation <span class="required">*</span>
+                        Constraint violation condition <span class="required">*</span>
                     </label>
-                    <div class="col-md-6 col-sm-6 col-xs-12">
-                        <input  type="checkbox" id="enableEmail" />
+                    <div class="col-md-3 col-sm-3 col-xs-12">
+                        <select asp-for="ConstraintOption" id="constraintOption" class="form-control col-md-7 col-xs-12">
+                            <option selected value="" disabled>Select Constraint Condition</option>
+                            <option value="1">Prevent user creation</option>
+                            <option value="2">Trim user attribute</option>
+                        </select>
+                        <span asp-validation-for="ConstraintOption"></span>
                     </div>
-                </div>                
+                </div>
                 <div class="form-group">
                     <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
                         Password Type <span class="required">*</span>
