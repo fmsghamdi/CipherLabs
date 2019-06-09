@@ -1,5 +1,4 @@
 ﻿using CL.ActiveEngine.Core.Data;
-using CL.ActiveEngine.Logger;
 using CL.ActiveEngine.Workflow.ADSync;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

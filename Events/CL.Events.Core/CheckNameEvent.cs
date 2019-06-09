@@ -1,4 +1,6 @@
 ﻿using CL.Entity.SyncAD.Events;
+using Oracle.ManagedDataAccess.Client;
+using System;
 using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
 using System.Linq;
@@ -8,16 +10,26 @@ namespace CL.Events.Core
 {
     public class CheckNameEvent : EventBase
     {
-        string postFix = "@sso.com";
+        string postFix = "@uqu.edu.sa";
         public override void ItemAdding(ItemEventProperties itemEventProperties)
         {
 
             var dataList = itemEventProperties.ItemValueTable("Email");
+            var employeeType = itemEventProperties.GetItem("EmployeeType");
+            if (employeeType == "instructor")
+                itemEventProperties.Update("EmployeeType", "1");
+            if (employeeType == "employee")
+                itemEventProperties.Update("EmployeeType", "2");
+            if (employeeType == "collaborator")
+                itemEventProperties.Update("EmployeeType", "4");
+            if (employeeType == "contractor")
+                itemEventProperties.Update("EmployeeType", "5");
+
             string firstName = dataList["FIRST_NAME_S"].ToString();
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
-          
+
             var userResult = ApplyRole(firstName, fatherName, midName, lastName);
             if (!userResult.IsEventValide)
                 itemEventProperties.RiseError(userResult.EventMessage);
@@ -28,7 +40,7 @@ namespace CL.Events.Core
                 //Update cn
                 itemEventProperties.Update("CommonName", userResult.EventMessage.ToLower());
                 //Update UserPrincipleName
-                itemEventProperties.Update("PrincipalName", userResult.EventMessage.ToLower());
+                itemEventProperties.Update("PrincipalName", userResult.EventMessage.ToLower() + postFix);
                 //Get user name Initials
                 string initName = itemEventProperties.GetItem("Initials").ToString();
                 itemEventProperties.Update("Initials", initName.TakeChar(1).ToUpper());
@@ -40,18 +52,40 @@ namespace CL.Events.Core
         }
         public override void ItemAdded(ItemEventProperties itemEventProperties)
         {
-            //1- Get user data
-            var userEMail = itemEventProperties.GetItem("Email");
-            //2- Save data to database
-            using (SqlConnection connection = new SqlConnection("Server=.;Database=UQU;Trusted_Connection=True;MultipleActiveResultSets=true"))
+
+
+            var userEMail = itemEventProperties.GetItem("CommonName");
+            var nationalID = itemEventProperties.GetItem("NationalID");
+            var employeeID = itemEventProperties.GetItem("EmployeeID");
+            var mobileNo = itemEventProperties.GetItem("Mobile");
+            var userNameArabic = itemEventProperties.GetItem("EmployeeName");
+            var userNameEnglish = itemEventProperties.GetItem("DisplayName");
+            var employeeType = itemEventProperties.GetItem("EmployeeType");
+            string conStr = "Data Source=(DESCRIPTION =(ADDRESS = (PROTOCOL = TCP)(HOST = uqu-scan)(PORT = 1521))(CONNECT_DATA =(SERVER = DEDICATED)(SERVICE_NAME = uquprod)));User ID=sharepoint;Password=SHAREPOINT#22";
+            using (OracleConnection connection = new OracleConnection(conStr))
             {
-                connection.Open();
-                using (SqlCommand command = new SqlCommand())
+                connection.Open();                
+                int roleID=2;
+                if (employeeType == "1" || employeeType == "2")
+                    roleID = 2;
+                if (employeeType == "4")
+                    roleID = 4;
+                if (employeeType == "5")
+                    roleID = 3;
+
+                using (var cmd = connection.CreateCommand())
                 {
-                    command.Connection = connection;
-                    command.CommandText = "INSERT INTO [dbo].[UserMail] ([Mail]) VALUES (@mail)";
-                    command.Parameters.AddWithValue("@mail", userEMail + postFix);
-                    command.ExecuteNonQuery();
+                    cmd.CommandText = "insert into NET_NEW_MAIL (USER_ID,NATIONAL_ID,MOBILE_NO,EMPLOYEE_NAME,EMPLOYEE_NAME_S,ENTRY_DATE,ROLE_ID,USER_NAME,ENTRY_USER) values(:USER_ID,:NATIONAL_ID,:MOBILE_NO,:EMPLOYEE_NAME,:EMPLOYEE_NAME_S,:ENTRY_DATE,:ROLE_ID,:USER_NAME,:ENTRY_USER) ";
+                    cmd.Parameters.Add(":USER_ID", employeeID);
+                    cmd.Parameters.Add(":NATIONAL_ID", nationalID);
+                    cmd.Parameters.Add(":MOBILE_NO", mobileNo);
+                    cmd.Parameters.Add(":EMPLOYEE_NAME", userNameArabic);
+                    cmd.Parameters.Add(":EMPLOYEE_NAME_S", userNameEnglish);
+                    cmd.Parameters.Add(":ENTRY_DATE", DateTime.Now);
+                    cmd.Parameters.Add(":ROLE_ID", roleID);
+                    cmd.Parameters.Add(":USER_NAME", userEMail);
+                    cmd.Parameters.Add(":ENTRY_USER", 324);
+                    cmd.ExecuteNonQuery();
                 }
             }
             base.ItemAdded(itemEventProperties);
@@ -70,7 +104,7 @@ namespace CL.Events.Core
             base.ItemUpdating(itemEventProperties);
         }
 
-        private  EventResult ApplyRole(string firstName, string fatherName, string midName, string lastName)
+        private EventResult ApplyRole(string firstName, string fatherName, string midName, string lastName)
         {
             Regex regex = new Regex("^[a-zA-Z ]+$");
             string name = (firstName + fatherName + midName + lastName).Trim();
@@ -162,7 +196,7 @@ namespace CL.Events.Core
                 return lastName;
             if (lastName.Length > 3)
             {
-                if (lastName.Substring(0, 2) == "al") //take the reset
+                if (lastName.Substring(0, 2).ToLower() == "al") //take the reset
                     return string.Concat(lastName.Skip(2));
             }
             return lastName;
