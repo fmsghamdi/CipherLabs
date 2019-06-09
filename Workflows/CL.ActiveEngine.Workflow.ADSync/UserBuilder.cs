@@ -35,7 +35,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     EventTrigger trigger=default(EventTrigger);
@@ -88,7 +88,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 foreach (var item in basicData.Items)
                                 {
                                     if (item.AttributeName == "initials") //alway return 1 char
-                                        item.ColumnValue = item.ColumnValue.ToString().TakeChar(1).ToUpper();
+                                    {
+                                        string initial = item.ColumnValue.ToString();
+                                        item.ColumnValue = initial.TakeChar(1).ToUpper();
+                                    }
                                     var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
                                     if (!validationResult.isValidLength)
                                     {
@@ -180,7 +183,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             foreach (var item in basicData.Items)
                             {
                                 if (item.AttributeName == "initials") //alway return 1 char
-                                    item.ColumnValue = item.ColumnValue.ToString().TakeChar(1).ToUpper();
+                                {
+                                    string initial = item.ColumnValue.ToString();
+                                    item.ColumnValue = initial.TakeChar(1).ToUpper();
+                                }
                                 var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
                                 if (!validationResult.isValidLength)
                                 {
