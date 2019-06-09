@@ -33,12 +33,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Define Password generator
             var generator = new PasswordGenerator(8).IncludeNumeric().IncludeLowercase();
             //Check the driver status
-            var driverList = await _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running && s.SyncDriverID== 13).AsNoTracking().ToListAsync();
+            var driverList = await _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().ToListAsync();
 
             if (driverList.Count == 0)
                 driverList = await _context.SyncDrivers
                .Where(s => s.SyncStatus == SyncStatus.Configured
-               || s.SyncStatus == SyncStatus.Completed && s.SyncDriverID== 13).AsNoTracking().ToListAsync();
+               || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
                 //if (driver == null) //Check if there is running sync driver

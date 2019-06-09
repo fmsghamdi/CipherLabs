@@ -35,20 +35,22 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
-                    EventTrigger trigger;
+                    EventTrigger trigger=default(EventTrigger);
                     var isAttributeValid = true;
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
 
                         var basicData = mapKey.Value;
-
-                        trigger = eventBuilder
-                                       .SetDbMapperAd(basicData.Items)
-                                       .SetPassword(basicData.Password)
-                                       .Build();
+                        if (isBuilderNotNull) //Check if have null  value
+                        {
+                            trigger = eventBuilder
+                                           .SetDbMapperAd(basicData.Items)
+                                           .SetPassword(basicData.Password)
+                                           .Build();
+                        }
                         var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
                         if (employee != null)
                         {
@@ -116,6 +118,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.SamAccountName = samAccountName;
                                 user.SetPassword(basicData.Password);
                                 user.PasswordNeverExpires = true;
+                                user.PasswordNotRequired = false;
                                 user.EmployeeId = employeeID;
                                 user.Enabled = true;
                                 //Save the user to AD
