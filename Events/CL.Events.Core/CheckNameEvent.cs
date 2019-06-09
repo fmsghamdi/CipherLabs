@@ -54,40 +54,40 @@ namespace CL.Events.Core
         {
 
 
-            //var userEMail = itemEventProperties.GetItem("CommonName");
-            //var nationalID = itemEventProperties.GetItem("NationalID");
-            //var employeeID = itemEventProperties.GetItem("EmployeeID");
-            //var mobileNo = itemEventProperties.GetItem("Mobile");
-            //var userNameArabic = itemEventProperties.GetItem("EmployeeName");
-            //var userNameEnglish = itemEventProperties.GetItem("DisplayName");
-            //var employeeType = itemEventProperties.GetItem("EmployeeType");
-            //string conStr = "Data Source=(DESCRIPTION =(ADDRESS = (PROTOCOL = TCP)(HOST = uqu-scan)(PORT = 1521))(CONNECT_DATA =(SERVER = DEDICATED)(SERVICE_NAME = uquprod)));User ID=sharepoint;Password=SHAREPOINT#22";
-            //using (OracleConnection connection = new OracleConnection(conStr))
-            //{
-            //    connection.Open();                
-            //    int roleID=2;
-            //    if (employeeType == "1" || employeeType == "2")
-            //        roleID = 2;
-            //    if (employeeType == "4")
-            //        roleID = 4;
-            //    if (employeeType == "5")
-            //        roleID = 3;
+            var userEMail = itemEventProperties.GetItem("CommonName");
+            var nationalID = itemEventProperties.GetItem("NationalID");
+            var employeeID = itemEventProperties.GetItem("EmployeeID");
+            var mobileNo = itemEventProperties.GetItem("Mobile");
+            var userNameArabic = itemEventProperties.GetItem("EmployeeName");
+            var userNameEnglish = itemEventProperties.GetItem("DisplayName");
+            var employeeType = itemEventProperties.GetItem("EmployeeType");
+            string conStr = "Data Source=(DESCRIPTION =(ADDRESS = (PROTOCOL = TCP)(HOST = uqu-scan)(PORT = 1521))(CONNECT_DATA =(SERVER = DEDICATED)(SERVICE_NAME = uquprod)));User ID=sharepoint;Password=SHAREPOINT#22";
+            using (OracleConnection connection = new OracleConnection(conStr))
+            {
+                connection.Open();
+                int roleID = 2;
+                if (employeeType == "1" || employeeType == "2")
+                    roleID = 2;
+                if (employeeType == "4")
+                    roleID = 4;
+                if (employeeType == "5")
+                    roleID = 3;
 
-            //    using (var cmd = connection.CreateCommand())
-            //    {
-            //        cmd.CommandText = "insert into NET_NEW_MAIL (USER_ID,NATIONAL_ID,MOBILE_NO,EMPLOYEE_NAME,EMPLOYEE_NAME_S,ENTRY_DATE,ROLE_ID,USER_NAME,ENTRY_USER) values(:USER_ID,:NATIONAL_ID,:MOBILE_NO,:EMPLOYEE_NAME,:EMPLOYEE_NAME_S,:ENTRY_DATE,:ROLE_ID,:USER_NAME,:ENTRY_USER) ";
-            //        cmd.Parameters.Add(":USER_ID", employeeID);
-            //        cmd.Parameters.Add(":NATIONAL_ID", nationalID);
-            //        cmd.Parameters.Add(":MOBILE_NO", mobileNo);
-            //        cmd.Parameters.Add(":EMPLOYEE_NAME", userNameArabic);
-            //        cmd.Parameters.Add(":EMPLOYEE_NAME_S", userNameEnglish);
-            //        cmd.Parameters.Add(":ENTRY_DATE", DateTime.Now);
-            //        cmd.Parameters.Add(":ROLE_ID", roleID);
-            //        cmd.Parameters.Add(":USER_NAME", userEMail);
-            //        cmd.Parameters.Add(":ENTRY_USER", 324);
-            //        cmd.ExecuteNonQuery();
-            //    }
-            //}
+                using (var cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText = "insert into NET_NEW_MAIL (USER_ID,NATIONAL_ID,MOBILE_NO,EMPLOYEE_NAME,EMPLOYEE_NAME_S,ENTRY_DATE,ROLE_ID,USER_NAME,ENTRY_USER) values(:USER_ID,:NATIONAL_ID,:MOBILE_NO,:EMPLOYEE_NAME,:EMPLOYEE_NAME_S,:ENTRY_DATE,:ROLE_ID,:USER_NAME,:ENTRY_USER) ";
+                    cmd.Parameters.Add(":USER_ID", employeeID);
+                    cmd.Parameters.Add(":NATIONAL_ID", nationalID);
+                    cmd.Parameters.Add(":MOBILE_NO", mobileNo);
+                    cmd.Parameters.Add(":EMPLOYEE_NAME", userNameArabic);
+                    cmd.Parameters.Add(":EMPLOYEE_NAME_S", userNameEnglish);
+                    cmd.Parameters.Add(":ENTRY_DATE", DateTime.Now);
+                    cmd.Parameters.Add(":ROLE_ID", roleID);
+                    cmd.Parameters.Add(":USER_NAME", userEMail);
+                    cmd.Parameters.Add(":ENTRY_USER", 324);
+                    cmd.ExecuteNonQuery();
+                }
+            }
             base.ItemAdded(itemEventProperties);
 
         }
