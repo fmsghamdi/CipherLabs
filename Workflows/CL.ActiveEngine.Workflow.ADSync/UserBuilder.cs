@@ -178,7 +178,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         }
                         else //Update only the new values
                         {
-                            //First Validate the attribute constraint
+                            //Fisrt run on updating
+                            if (isBuilderNotNull)
+                            {
+                                trigger.OnUpdating();
+                            }
+                            //Second Validate the attribute constraint
+
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -187,6 +193,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     string initial = item.ColumnValue.ToString();
                                     item.ColumnValue = initial.TakeChar(1).ToUpper();
                                 }
+                                if (item.ColumnValue == null) //Exit current iteration
+                                    continue; 
                                 var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
                                 if (!validationResult.isValidLength)
                                 {
@@ -216,7 +224,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
-                                trigger.OnUpdating();
+                              
                                 foreach (var item in basicData.Items)
                                 {
 
@@ -259,11 +267,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 if (userUpdated)
                                 {
                                     //Run updating trigger
-                                    if (isBuilderNotNull)
-                                    {
-                                        trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
-                                        trigger.OnUpdating();
-                                    }
+                                  
                                     //Enable User Account
                                     user.Save();
                                     if (isBuilderNotNull)
