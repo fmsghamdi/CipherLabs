@@ -69,9 +69,9 @@ namespace CL.Events.Core
                 if (employeeType == "1" || employeeType == "2")
                     roleID = 2;
                 if (employeeType == "4")
-                    roleID = 4;
-                if (employeeType == "5")
                     roleID = 3;
+                if (employeeType == "5")
+                    roleID = 4;
 
                 using (var cmd = connection.CreateCommand())
                 {
