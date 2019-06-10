@@ -73,34 +73,46 @@ namespace CL.Events.Core
                 if (employeeType == "5")
                     roleID = 4;
 
-                using (var cmd = connection.CreateCommand())
-                {
-                    cmd.CommandText = "insert into NET_NEW_MAIL (USER_ID,NATIONAL_ID,MOBILE_NO,EMPLOYEE_NAME,EMPLOYEE_NAME_S,ENTRY_DATE,ROLE_ID,USER_NAME,ENTRY_USER) values(:USER_ID,:NATIONAL_ID,:MOBILE_NO,:EMPLOYEE_NAME,:EMPLOYEE_NAME_S,:ENTRY_DATE,:ROLE_ID,:USER_NAME,:ENTRY_USER) ";
-                    cmd.Parameters.Add(":USER_ID", employeeID);
-                    cmd.Parameters.Add(":NATIONAL_ID", nationalID);
-                    cmd.Parameters.Add(":MOBILE_NO", mobileNo);
-                    cmd.Parameters.Add(":EMPLOYEE_NAME", userNameArabic);
-                    cmd.Parameters.Add(":EMPLOYEE_NAME_S", userNameEnglish);
-                    cmd.Parameters.Add(":ENTRY_DATE", DateTime.Now);
-                    cmd.Parameters.Add(":ROLE_ID", roleID);
-                    cmd.Parameters.Add(":USER_NAME", userEMail);
-                    cmd.Parameters.Add(":ENTRY_USER", 324);
-                    cmd.ExecuteNonQuery();
-                }
-            }
+            //    using (var cmd = connection.CreateCommand())
+            //    {
+            //        cmd.CommandText = "insert into NET_NEW_MAIL (USER_ID,NATIONAL_ID,MOBILE_NO,EMPLOYEE_NAME,EMPLOYEE_NAME_S,ENTRY_DATE,ROLE_ID,USER_NAME,ENTRY_USER) values(:USER_ID,:NATIONAL_ID,:MOBILE_NO,:EMPLOYEE_NAME,:EMPLOYEE_NAME_S,:ENTRY_DATE,:ROLE_ID,:USER_NAME,:ENTRY_USER) ";
+            //        cmd.Parameters.Add(":USER_ID", employeeID);
+            //        cmd.Parameters.Add(":NATIONAL_ID", nationalID);
+            //        cmd.Parameters.Add(":MOBILE_NO", mobileNo);
+            //        cmd.Parameters.Add(":EMPLOYEE_NAME", userNameArabic);
+            //        cmd.Parameters.Add(":EMPLOYEE_NAME_S", userNameEnglish);
+            //        cmd.Parameters.Add(":ENTRY_DATE", DateTime.Now);
+            //        cmd.Parameters.Add(":ROLE_ID", roleID);
+            //        cmd.Parameters.Add(":USER_NAME", userEMail);
+            //        cmd.Parameters.Add(":ENTRY_USER", 324);
+            //        cmd.ExecuteNonQuery();
+            //    }
+            //}
             base.ItemAdded(itemEventProperties);
 
         }
         public override void ItemUpdating(ItemEventProperties itemEventProperties)
         {
-            //Update user email
+            //get item list 
+            var dataList = itemEventProperties.ItemValueTable("Email");
+            string initName = itemEventProperties.GetItem("Initials").ToString();
+            itemEventProperties.Update("Initials", initName.TakeChar(1).ToUpper());
+            //Update email
+            string firstName = dataList["FIRST_NAME_S"].ToString();
+            string fatherName = dataList["FATHER_NAME_S"].ToString();
+            string midName = dataList["MID_NAME_S"].ToString();
+            string lastName = dataList["LAST_NAME_S"].ToString();
+            string displayName = string.Concat(firstName.ToUpper(), " ", initName.TakeChar(1).ToUpper(), " .", lastName.ToUpper());
+            itemEventProperties.Update("DisplayName", displayName);
+
+            //remove user email
             itemEventProperties.RemoveItem("Email");
             //Update cn
             itemEventProperties.RemoveItem("CommonName");
             //Update UserPrincipleName
             itemEventProperties.RemoveItem("PrincipalName");
-            itemEventProperties.RemoveItem("Initials");
-            itemEventProperties.RemoveItem("DisplayName");
+            //itemEventProperties.RemoveItem("Initials");
+            //itemEventProperties.RemoveItem("DisplayName");
 
             base.ItemUpdating(itemEventProperties);
         }
