@@ -39,8 +39,9 @@ namespace CL.ActiveEngine.Utility
             {
                 var schemalist = schema;
                 var userClass = schema.FindClass("user");
-
-                foreach (ActiveDirectorySchemaProperty property in userClass.GetAllProperties())
+                if (propList is null)
+                    propList = userClass.GetAllProperties();
+                foreach (ActiveDirectorySchemaProperty property in propList)
                 {
                     if (property.Name.ToLower() == attributeName.ToLower() && property.RangeUpper.HasValue)
                     {
