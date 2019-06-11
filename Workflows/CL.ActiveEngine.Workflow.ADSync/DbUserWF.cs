@@ -147,9 +147,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 basicData.Password = generator.Next();
                             }
-                        }          
+                        }
                         if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
-                            mapperList.Add(reader[driver.PKName].ToString(), basicData);                      
+                            mapperList.Add(reader[driver.PKName].ToString(), basicData);
                     }
                     //Release the resourses;         
                     paginationData.Dispose();
@@ -157,7 +157,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     //Create User builder
                     var userBbuilder = new UserBuilder();
                     //Create instance
-                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder,driver.ConstraintOption.Value);
+                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
@@ -173,14 +173,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
             currentSync.SyncFinished = DateTime.Now;
             //Get Main sync driver
             var driver = await _context.SyncDrivers.FindAsync(currentSync.SyncDriverID);
+            //get run at time
+            var runAt = driver.RunAt.Value;
+            //next run must match today
+            var nextRun = new DateTime(DateTime.Now.Year,DateTime.Now.Month, DateTime.Now.Day, runAt.Hour, runAt.Minute, runAt.Second);
+
+            //Match runAt with today
+     
             driver.SyncStatus = SyncStatus.Completed;
-            driver.SyncStatus = SyncStatus.Running;
             if (driver.Scheduling == SchedulingOption.Dayliy)
-                driver.RunAt = driver.RunAt.Value.AddDays(1);
+                driver.RunAt =nextRun.AddDays(1);
             if (driver.Scheduling == SchedulingOption.Weekly)
-                driver.RunAt = driver.RunAt.Value.AddDays(7); //week
+                driver.RunAt = nextRun.AddDays(7); //week
             if (driver.Scheduling == SchedulingOption.Monthly)
-                driver.RunAt = driver.RunAt.Value.AddMonths(1);
+                driver.RunAt =nextRun.AddMonths(1);
             driver.LastRun = DateTime.Now;
             driver.SyncStatus = SyncStatus.Completed;
             _context.Entry(driver).State = EntityState.Modified;
