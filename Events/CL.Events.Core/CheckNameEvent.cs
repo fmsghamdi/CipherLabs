@@ -30,7 +30,10 @@ namespace CL.Events.Core
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
 
-            var userResult = ApplyRole(firstName, fatherName, midName, lastName);
+            //remove white spaces
+            var userResult = ApplyRole(firstName.Replace(" ", ""), 
+                fatherName.Replace(" ", ""), midName.Replace(" ", ""), 
+                lastName.Replace(" ", ""));
             if (!userResult.IsEventValide)
                 itemEventProperties.RiseError(userResult.EventMessage);
             else
