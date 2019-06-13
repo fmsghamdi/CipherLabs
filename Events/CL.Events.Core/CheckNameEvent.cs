@@ -105,15 +105,18 @@ namespace CL.Events.Core
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
-            string displayName = string.Concat(firstName.ToUpper(), " ", initName.TakeChar(1).ToUpper(), " .", lastName.ToUpper());
+            string displayName = string.Concat(firstName, " ", initName.TakeChar(1).ToUpper(), " .", lastName);
             itemEventProperties.Update("DisplayName", displayName);
 
+            //Remove All Computed Value
             //remove user email
             itemEventProperties.RemoveItem("Email");
             //Update cn
             itemEventProperties.RemoveItem("CommonName");
             //Update UserPrincipleName
             itemEventProperties.RemoveItem("PrincipalName");
+            //Remove EmployeeType
+            itemEventProperties.RemoveItem("EmployeeType");
             //itemEventProperties.RemoveItem("Initials");
             //itemEventProperties.RemoveItem("DisplayName");
 

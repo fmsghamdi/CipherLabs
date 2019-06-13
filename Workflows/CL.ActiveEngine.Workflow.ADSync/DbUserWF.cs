@@ -47,11 +47,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 //    if (driver == null)
                 //        return;
                 //}
-#if RELEASE
-            else
+//#if RELEASE
+            //else
             if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
-                return;
-#endif
+                continue;
+//#endif
                 //Its must runing
                 await UpdateDriverStatusAsync(driver);
 
