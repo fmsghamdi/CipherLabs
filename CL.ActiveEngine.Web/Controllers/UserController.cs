@@ -160,6 +160,8 @@ namespace CL.ActiveEngine.Web.Controllers
                 col.Prefix = map.Prefix ?? null;
                 col.PostFix = map.PostFix ?? null;
                 col.DynamicType = map.Dynamic;
+                col.TitleCase = map.TitleCase == "on" ? true : false;
+                col.MinLength = map.MinLength ?? null;
                 col.SyncDriverID = id;
                 _context.ColumnAttributeMappings.Add(col);
 

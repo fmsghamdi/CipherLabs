@@ -13,5 +13,7 @@ namespace CL.ActiveEngine.Core.Models
         public string Prefix { get; set; }
         public string PostFix { get; set; }
         public bool Dynamic { get; set; }
+        public int? MinLength { get; set; }
+        public string TitleCase { get; set; }
     }
 }

@@ -218,6 +218,8 @@
                 prefixValue = $("#prefixValue").val();
                 postfixValue = $("#postfixValue").val();
                 var itemName = $("#ItemName").val();
+                var minLength = $("#minLength").val();
+                var titleCase = $("#titleCase").val();
                 if (valueType == 0) {
                     alert("Select Value Type");
                     return;
@@ -262,7 +264,9 @@
                     prefix: prefixValue,
                     postfix: postfixValue,
                     dynamic: dynamicValue,
-                    itemName: itemName
+                    itemName: itemName,
+                    minLength: minLength,
+                    titleCase:titleCase
                 });
                 $("#prefixValue").val("");
                 var textedJson = JSON.stringify(arr, null, 2);

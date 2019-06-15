@@ -28,6 +28,8 @@ namespace CL.ActiveEngine.Core.Models
         public string Prefix { get; set; }
         public string PostFix { get; set; }
         public bool DynamicType { get; set; }
+        public int? MinLength { get; set; }
+        public bool TitleCase { get; set; }
         #region ForeignKey
         [ForeignKey("SyncDriver")]
         public int SyncDriverID { get; set; }

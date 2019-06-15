@@ -33,11 +33,15 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("ItemName");
 
+                    b.Property<int?>("MinLength");
+
                     b.Property<string>("PostFix");
 
                     b.Property<string>("Prefix");
 
                     b.Property<int>("SyncDriverID");
+
+                    b.Property<bool>("TitleCase");
 
                     b.HasKey("MappingID");
 
