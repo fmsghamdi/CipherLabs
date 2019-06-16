@@ -35,7 +35,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     EventTrigger trigger = default(EventTrigger);
@@ -87,6 +87,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Run the attribute length validation
                                 foreach (var item in basicData.Items)
                                 {
+                                    //Now Validate the value
+                                  
                                     if (item.AttributeName == "initials") //alway return 1 char
                                     {
                                         string initial = item.ColumnValue.ToString();

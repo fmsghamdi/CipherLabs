@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
@@ -6,10 +7,11 @@ using CL.ActiveEngine.Core.Package.Pagination;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
 using Microsoft.EntityFrameworkCore;
-
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -49,8 +51,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 //}
 //#if RELEASE
             //else
-            if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
-                continue;
+            //if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
+            //    continue;
 //#endif
                 //Its must runing
                 await UpdateDriverStatusAsync(driver);
@@ -83,6 +85,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
                 //init event builder
                 EventBuilder eventBuilder = null;
+                //Item Validation flag
+                bool ItemValid = true;
                 if (eventData != null)
                 {
                     eventBuilder = new EventBuilder();
@@ -106,6 +110,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     mapperList.Clear();
                     while (reader.Read())
                     {
+                        //Reset flag
+                        ItemValid = true;
                         BasicData basicData = new BasicData();
                         basicData.Items = new List<DbMapperAD>();
 
@@ -117,8 +123,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             int colIndex = 1;
                             foreach (var ccol in cols)
                             {
+                               
                                 if (column.DynamicType == true) //Mean value from db
                                 {
+                                    var itemValue = reader[ccol] as string;
+                                    //Check the length
+                                    if(itemValue !=null && column.MinLength.HasValue && itemValue.Length<column.MinLength)
+                                    {
+                                        ItemValid = false;
+                                        UpdateLogsAsync(_context, transaction.SyncTransactionID, reader[driver.PKName].ToString(), ActionTypeOption.Policy,
+                                            $"The Value of {column.ItemName} less than ploicy= {column.MinLength}");
+                                        break;
+                                    }
                                     columnBuilder.Append(column.Prefix);
                                     columnBuilder.Append(reader[ccol]);
                                     //Append the values of each col in seprate
@@ -133,10 +149,23 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     columnBuilder.Append(ccol);
                                 }
                             }
-                            map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; ;
+                            //check if valid or not
+                            if(!ItemValid)
+                            {
+                                
+                                //remove object of map
+                                basicData.Items.Remove(map);
+                                //exist the loop
+                                break;
+                            }
+                            if (column.TitleCase)
+                                map.ColumnValue = CultureInfo.CurrentCulture.TextInfo.ToTitleCase((columnBuilder.ToString() + column.PostFix ?? ""));
+                            else
+                                map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; 
                             map.AttributeName = column.AttributeName;
                             map.ItemName = column.ItemName;
                             basicData.Items.Add(map);
+                            
                             //Set Password
                             if (driver.PasswordType == PaswordTypeOption.Fixed)
                                 basicData.Password = driver.PasswordFixedValue;
@@ -148,7 +177,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 basicData.Password = generator.Next();
                             }
                         }
-                        if (!mapperList.ContainsKey(reader[driver.PKName].ToString()))
+
+                        if (!mapperList.ContainsKey(reader[driver.PKName].ToString()) && ItemValid)
                             mapperList.Add(reader[driver.PKName].ToString(), basicData);
                     }
                     //Release the resourses;         
@@ -309,6 +339,19 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 totalRows = await command.ExecuteScalarAsync();
             }
             return int.Parse(totalRows.ToString());
+        }
+        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType,string message , Dictionary<string, object> userData = null)
+        {           
+                context.SyncLogs.Add(new SyncLog
+                {
+                    CreateAt = DateTime.Now,
+                    Message = message ?? "Item Successfully Synced ",
+                    ActionType = actionType,
+                    ItemID = key,
+                    SyncTransactionID = transactionID,
+                    Data = userData != null ? JsonConvert.SerializeObject(userData) : null
+                });
+
         }
     }
 
