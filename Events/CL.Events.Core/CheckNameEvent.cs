@@ -3,6 +3,7 @@ using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Data.SqlClient;
 using System.DirectoryServices.AccountManagement;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -47,7 +48,7 @@ namespace CL.Events.Core
                 //Get user name Initials
                 string initName = itemEventProperties.GetItem("Initials").ToString();
                 itemEventProperties.Update("Initials", initName.TakeChar(1));
-                string displayName = string.Concat(firstName, " ", initName.TakeChar(1), " .", lastName);
+                string displayName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(string.Concat(firstName, " ", initName.TakeChar(1), " .", lastName));
                 itemEventProperties.Update("DisplayName", displayName);
             }
             base.ItemAdding(itemEventProperties);
@@ -105,7 +106,7 @@ namespace CL.Events.Core
             string fatherName = dataList["FATHER_NAME_S"].ToString();
             string midName = dataList["MID_NAME_S"].ToString();
             string lastName = dataList["LAST_NAME_S"].ToString();
-            string displayName = string.Concat(firstName, " ", initName.TakeChar(1), " .", lastName);
+           string displayName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(string.Concat(firstName, " ", initName.TakeChar(1), " .", lastName));
             itemEventProperties.Update("DisplayName", displayName);
 
             //Remove All Computed Value
