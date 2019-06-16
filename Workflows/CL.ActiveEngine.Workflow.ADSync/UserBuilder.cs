@@ -92,7 +92,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (item.AttributeName == "initials") //alway return 1 char
                                     {
                                         string initial = item.ColumnValue.ToString();
-                                        item.ColumnValue = initial.TakeChar(1).ToUpper();
+                                        item.ColumnValue = initial.TakeChar(1);
                                     }
                                     var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
                                     if (!validationResult.isValidLength)
