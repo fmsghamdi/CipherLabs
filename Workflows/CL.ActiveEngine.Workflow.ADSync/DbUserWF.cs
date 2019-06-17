@@ -49,11 +49,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 //    if (driver == null)
                 //        return;
                 //}
-//#if RELEASE
-            //else
-            //if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
-            //    continue;
-//#endif
+                //#if RELEASE
+                //else
+                if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
+                    continue;
+                //#endif
                 //Its must runing
                 await UpdateDriverStatusAsync(driver);
 
@@ -186,6 +186,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     reader.Close();
                     //Create User builder
                     var userBbuilder = new UserBuilder();
+                    var lest = mapperList;
                     //Create instance
                     userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
