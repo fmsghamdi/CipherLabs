@@ -43,17 +43,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
-                //if (driver == null) //Check if there is running sync driver
-                //{
-                //    driver = _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().FirstOrDefault();
-                //    if (driver == null)
-                //        return;
-                //}
-                //#if RELEASE
-                //else
+               
                 if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                     continue;
-                //#endif
+
                 //Its must runing
                 await UpdateDriverStatusAsync(driver);
 
