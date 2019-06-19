@@ -123,12 +123,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             int colIndex = 1;
                             foreach (var ccol in cols)
                             {
-                               
+
                                 if (column.DynamicType == true) //Mean value from db
                                 {
                                     var itemValue = reader[ccol] as string;
                                     //Check the length
-                                    if(itemValue !=null && column.MinLength.HasValue && itemValue.Length<column.MinLength)
+                                    if (itemValue != null && column.MinLength.HasValue && itemValue.Length < column.MinLength)
                                     {
                                         ItemValid = false;
                                         UpdateLogsAsync(_context, transaction.SyncTransactionID, reader[driver.PKName].ToString(), ActionTypeOption.Policy,
@@ -150,9 +150,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 }
                             }
                             //check if valid or not
-                            if(!ItemValid)
+                            if (!ItemValid)
                             {
-                                
+
                                 //remove object of map
                                 basicData.Items.Remove(map);
                                 //exist the loop
@@ -161,11 +161,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             if (column.TitleCase)
                                 map.ColumnValue = CultureInfo.CurrentCulture.TextInfo.ToTitleCase((columnBuilder.ToString() + column.PostFix ?? ""));
                             else
-                                map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? ""; 
+                                map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";
                             map.AttributeName = column.AttributeName;
                             map.ItemName = column.ItemName;
                             basicData.Items.Add(map);
-                            
+
                             //Set Password
                             if (driver.PasswordType == PaswordTypeOption.Fixed)
                                 basicData.Password = driver.PasswordFixedValue;
@@ -188,7 +188,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     var lest = mapperList;
                     //Create instance
-                    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                    if (mapperList.Count > 0)
+                        userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
@@ -207,17 +208,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //get run at time
             var runAt = driver.RunAt.Value;
             //next run must match today
-            var nextRun = new DateTime(DateTime.Now.Year,DateTime.Now.Month, DateTime.Now.Day, runAt.Hour, runAt.Minute, runAt.Second);
+            var nextRun = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, runAt.Hour, runAt.Minute, runAt.Second);
 
             //Match runAt with today
-     
+
             driver.SyncStatus = SyncStatus.Completed;
             if (driver.Scheduling == SchedulingOption.Dayliy)
-                driver.RunAt =nextRun.AddDays(1);
+                driver.RunAt = nextRun.AddDays(1);
             if (driver.Scheduling == SchedulingOption.Weekly)
                 driver.RunAt = nextRun.AddDays(7); //week
             if (driver.Scheduling == SchedulingOption.Monthly)
-                driver.RunAt =nextRun.AddMonths(1);
+                driver.RunAt = nextRun.AddMonths(1);
             driver.LastRun = DateTime.Now;
             driver.SyncStatus = SyncStatus.Completed;
             _context.Entry(driver).State = EntityState.Modified;
@@ -341,17 +342,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
             return int.Parse(totalRows.ToString());
         }
-        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType,string message , Dictionary<string, object> userData = null)
-        {           
-                context.SyncLogs.Add(new SyncLog
-                {
-                    CreateAt = DateTime.Now,
-                    Message = message ?? "Item Successfully Synced ",
-                    ActionType = actionType,
-                    ItemID = key,
-                    SyncTransactionID = transactionID,
-                    Data = userData != null ? JsonConvert.SerializeObject(userData) : null
-                });
+        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, string message, Dictionary<string, object> userData = null)
+        {
+            context.SyncLogs.Add(new SyncLog
+            {
+                CreateAt = DateTime.Now,
+                Message = message ?? "Item Successfully Synced ",
+                ActionType = actionType,
+                ItemID = key,
+                SyncTransactionID = transactionID,
+                Data = userData != null ? JsonConvert.SerializeObject(userData) : null
+            });
 
         }
     }

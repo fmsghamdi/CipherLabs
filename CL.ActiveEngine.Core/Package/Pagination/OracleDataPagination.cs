@@ -20,9 +20,9 @@ namespace CL.ActiveEngine.Core.Package.Pagination
 
         public override DbCommand CreateDataPage(PaginationSetting setting)
         {
-            //if (setting.SyncMode == SyncMode.Full)
+            if (setting.SyncMode == SyncMode.Full)
                 return CreateFullPagination(setting);
-          //  return CreatePartialPagination(setting);
+            return CreatePartialPagination(setting);
         }
 
         private DbCommand CreatePartialPagination(PaginationSetting setting)
@@ -54,8 +54,8 @@ namespace CL.ActiveEngine.Core.Package.Pagination
 
             parmaDb = oracleCommand.CreateParameter();
             parmaDb.DbType = System.Data.DbType.Int32;
-            parmaDb.ParameterName = ":skip"; //Take
-            parmaDb.Value = take;
+            parmaDb.ParameterName = ":skip"; //Skip
+            parmaDb.Value = skip;
             AddParameter(parmaDb);
             return _command;
         }
