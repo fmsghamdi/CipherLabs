@@ -51,20 +51,18 @@
                         <div class="menu_section">
                             <h3>General</h3>
                             <ul class="nav side-menu">
-                                <li>
+                                @*<li>
                                     <a><i class="fa fa-users"></i> Users <span class="fa fa-chevron-down"></span></a>
                                     <ul class="nav child_menu">
                                         <li><a asp-action="changepassword" asp-controller="user">Reset Password</a></li>
                                         <li><a asp-action="automate" asp-controller="user">Automation</a></li>
                                         @*<li><a href="index2.html">Dashboard2</a></li>
-                <li><a href="index3.html">Dashboard3</a></li>*@
+                <li><a href="index3.html">Dashboard3</a></li>
                                     </ul>
-                                </li>
+                                </li>*@
                                 <li>
-                                    <a><i class="fa fa-flash"></i> Automation <span class="fa fa-chevron-down"></span></a>
-                                    <ul class="nav child_menu">
-                                        <li><a asp-action="automate" asp-controller="user">Students</a></li>
-                                    </ul>
+                                    <a asp-action="automate" asp-controller="user"><i class="fa fa-exchange"></i> Synchronizing </a>
+                                    
                                 </li>
                                 <li>
                                     <a><i class="fa fa-flash"></i> Events <span class="fa fa-chevron-down"></span></a>
