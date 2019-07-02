@@ -211,6 +211,37 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("SyncTransaction");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Synchronize.SyncDataSource", b =>
+                {
+                    b.Property<int>("SyncDataSourceID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("DataSourceName")
+                        .IsRequired();
+
+                    b.Property<string>("DatabaseName");
+
+                    b.Property<int>("DbType");
+
+                    b.Property<short?>("IntegratedSecurity");
+
+                    b.Property<string>("Password");
+
+                    b.Property<string>("ServerName");
+
+                    b.Property<string>("TableName")
+                        .IsRequired();
+
+                    b.Property<string>("TnsConnection");
+
+                    b.Property<string>("UserName");
+
+                    b.HasKey("SyncDataSourceID");
+
+                    b.ToTable("SyncDataSource");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.ColumnAttributeMapping", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
