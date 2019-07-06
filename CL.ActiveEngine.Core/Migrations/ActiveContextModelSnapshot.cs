@@ -224,14 +224,13 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("DbType");
 
+                    b.Property<string>("Description");
+
                     b.Property<short?>("IntegratedSecurity");
 
                     b.Property<string>("Password");
 
                     b.Property<string>("ServerName");
-
-                    b.Property<string>("TableName")
-                        .IsRequired();
 
                     b.Property<string>("TnsConnection");
 

@@ -1,53 +1,56 @@
 ﻿@model IEnumerable<SyncDriverViewModel>
+@{ 
+    ViewBag.Title = "DataSources";
+    int seq = 1;
+}
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-                <h2>DataSources <small>Try hovering over the rows</small></h2>
+                <h2>DataSources</h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content">
-                <button id="startSync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Synchronization</button>
-                @if (Model.Count()> 0)
+                <a asp-action="create" asp-controller="datasources" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New DataSource</a>
+                @if (Model.Count() > 0)
                 {
                     <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>First Name</th>
-                                <th>Last Name</th>
-                                <th>Username</th>
+                                <th>DataSource Name</th>
+                                <th>Description</th>
+                                <th>DataSource Type</th>
+                                <td></td>
                             </tr>
                         </thead>
                         <tbody>
+                           @foreach (var dataSoucrs in Model)
+                           {
                             <tr>
-                                <th scope="row">1</th>
-                                <td>Mark</td>
-                                <td>Otto</td>
-                                <td>@@mdo</td>
-                            </tr>
-                            <tr>
-                                <th scope="row">2</th>
-                                <td>Jacob</td>
-                                <td>Thornton</td>
-                                <td>@@fat</td>
-                            </tr>
-                            <tr>
-                                <th scope="row">3</th>
-                                <td>Larry</td>
-                                <td>the Bird</td>
-                                <td>@@twitter</td>
-                            </tr>
+                                <th scope="row">@seq</th>
+                                <td>@dataSoucrs.SyncName</td>
+                                <td>@dataSoucrs.SyncDescription</td>
+                                <td>@(dataSoucrs.DbType==DbType.SQLServer ? "SQL Server":"Oracle") </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@dataSoucrs.SyncID"><i class="fa fa-file-text-o"></i><strong> Details</strong> </a> |
+                                    <a href="#"><i class="fa fa-edit"></i><strong> Edit</strong> </a> |
+                                    <a class="text-danger" href="#"><i class="fa fa-trash"></i><strong> Delete</strong> </a>
+                                </td>
+                            </tr>   
+                               seq++;
+                           }
                         </tbody>
                     </table>
                 }
                 else
                 {
                     <div class="alert alert-info" role="alert">
-                        it's lonely here, start your first automation by click on <strong>New Synchronization</strong>
+                        it's lonely here, create your first DataSource by click on <strong>New DataSource</strong>
                     </div>
                 }
             </div>
         </div>
     </div>
 </div>
+

@@ -12,11 +12,7 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
 
         [Display(Name ="Description")]
         public string Description { get; set; }
-
-        [Required(ErrorMessage = "Set table name")]
-        [Display(Name = "")]
-        public string TableName { get; set; }
-
+ 
         public string UserName { get; set; }
 
         public string Password { get; set; }

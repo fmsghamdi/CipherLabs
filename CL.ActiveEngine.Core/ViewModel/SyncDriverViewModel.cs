@@ -8,6 +8,7 @@ namespace CL.ActiveEngine.Core.ViewModel
 /// </summary>
     public class SyncDriverViewModel
     {
+        public int SyncID { get; set; }
         [Required(ErrorMessage = "Seclect DataSource type")]
         [Display(Name = "DataSource Type")]
         public DbType DbType { get; set; }
