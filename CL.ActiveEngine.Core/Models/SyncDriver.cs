@@ -1,5 +1,7 @@
-﻿using System;
+﻿using CL.ActiveEngine.Core.Models.Synchronize;
+using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CL.ActiveEngine.Core.Models
 {
@@ -20,6 +22,13 @@ namespace CL.ActiveEngine.Core.Models
         [DataType(DataType.Password)]
         public string Password { get; set; }
         public ConstraintOption? ConstraintOption { get; set; }
+
+        #region ForeignKey
+        [ForeignKey("SyncDataSource")]
+        public int? DataSourceID { get; set; }
+        public SyncDataSource SyncDataSource { get; set; }
+        #endregion
+
         #region OptionalData
 
         public DateTime? LastRun { get; set; }
@@ -34,5 +43,6 @@ namespace CL.ActiveEngine.Core.Models
         public string PasswordSuffix { get; set; }
         public string PasswordSuffixValue { get; set; }
         #endregion
+
     }
 }

@@ -88,7 +88,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Automate()
         {
             //Load All automation settings
-            var syncList = await _context.SyncDrivers.ToListAsync();
+            var syncList = await _context.SyncDrivers.Include(s=>s.SyncDataSource).ToListAsync();
             return View(syncList);
         }
         //X-Resume The automation Wizard

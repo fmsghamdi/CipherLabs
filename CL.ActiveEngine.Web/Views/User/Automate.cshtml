@@ -1,272 +1,75 @@
 ﻿@model IEnumerable<SyncDriver>
 
-            <div class="row">
-                <div class="col-md-12 col-sm-12 col-xs-12">
-                    <div class="x_panel">
-                        <div class="x_content">
-                            <!--Start Content-->
-                            <div id="empty">
-                                @*<input id="startWizard" type="button" class="btn btn-dark" value="New Synchronization" />*@
-                                <button id="startSync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Synchronization</button>
-                                @if (Model.Count() > 0)
-                                {
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Sync Name</th>
-                                                <th scope="col">Server Name</th>
-                                                <th scope="col">Database</th>
-                                                <th scope="col">Status</th>
-                                                <th scope="col">Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var sync in Model)
-                                            {
-                                                <tr>
-                                                    <td>@sync.SyncName</td>
-                                                    <td>@(sync.ServerName == "." ? "localhost" : sync.ServerName)</td>
-                                                    <td>@sync.DatabaseName</td>
-                                                    <td>@sync.SyncStatus</td>
-                                                    <td>
-                                                        <a href="#" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> |
-                                                        <a href="#" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
-                                                    </td>
-                                                </tr>
-                                            }
-
-                                        </tbody>
-                                    </table>
-                                }
-                                else
-                                {
-                                    <div class="alert alert-info" role="alert">
-                                        it's lonely here, start your first automation by click on <strong>New Synchronization</strong>
-                                    </div>
-                                }
-                            </div>
-                            <div id="wizard">
-
-                            </div>
-                            <!-- End Content -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-    @section Scripts{
-        <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
-        <script src="~/vendors/select2/dist/js/select2.js"></script>
-        <script src="~/build/js/jquery.validate.js"></script>
-        <script src="~/build/js/jquery.validate.unobtrusive.js"></script>
-
-        <script>
-            $(document).ajaxComplete(function () {
-
-                $("#IntegratedSecurity").click(function () {
-                    var isCheckd = $(this).is(':checked');
-                    if (!isCheckd) {
-                        $("#credInfo").removeClass('hide');
-                    }
-                    else
-                        $("#credInfo").addClass('hide');
-                });
-                $("#dataSource").change(function () {
-                    var sourceType = $(this).val();
-                    if (sourceType == 1) {
-                        $("#sqlBox").removeClass('hide');
-                        $("#oraclBox").addClass('hide');
-                    }
-                    else {
-                        $("#sqlBox").addClass('hide');
-                        $("#oracleBox").removeClass('hide');
-                    }
-                });
-                //Save DataSource
-                $("#dsStep").off('click').on('click', function () {
-                    var formData = $("#dsForm").serialize();
-                    $.ajax({
-                        url: "/user/savedatasource",
-                        type: "POST",
-                        data: formData,
-                        contentType: "application/x-www-form-urlencoded; charset=UTF-8"
-                    }).done(function (data) {
-                        $("#wizard").html(data);
-                    });
-                });
-                //Show Tables Columns
-                $("#tableList").change(function () {
-                    var tableName = $(this).val();
-                    var syncID = $("#saveMapping").data('sync-id');
-
-                    //Fetch coloumns
-                    $.get("/user/getcolumns/" + syncID + "?t=" + tableName, function (data) {
-                        $("#columns").html(data);
-                    });
-                });
-                //Add select2 to each AD attribute for easy search
-                $(".ad-attribute").select2({ width: '100%' });
-                $("#OUName").select2({ width: '100%' });
-                $(".column-check").click(function () {
-                    columnID = $(this).data("column");
-                    var attrID = "[data-ad=" + columnID + "]";
-                    var prefix = $("[data-prefix=" + columnID + "]");
-                    var coloumOrder = $("[data-order=" + columnID + "]");
-                    var ad = $(attrID);
-                    if ($(this).prop('checked') == true) {
-                        ad.prop("disabled", false);
-                        prefix.prop("disabled", false);
-                        coloumOrder.prop("disabled", false);
-                    }
-                    else {
-                        ad.prop("disabled", true);
-                        prefix.prop("disabled", true);
-                        coloumOrder.prop("disabled", true);
-
-                    }
-
-                });
-
-                $("#saveMapping").off('click').on('click', function () {
-                    var syncID = $(this).data('sync-id');
-                    var table = $("#tableList").val();
-                    var formData = $("#output").val();
-
-                    $.ajax({
-                        url: "/user/savemapping/" + syncID + "?t=" + table,
-                        type: "POST",
-                        data: { output: formData }
-                    }).done(function (data) {
-                        $("#wizard").html(data);
-                    });
-                });
-                //Change Password type for sechdule
-                $("#passwordType").change(function () {
-                    var passType = $(this).val();
-                    if (passType == 1) {
-                        $("#fixed").removeClass('hide');
-                        $("#pattern").addClass('hide');
-                    }
-                    else if (passType == 2) {
-                        $("#pattern").removeClass('hide');
-                        $("#fixed").addClass('hide');
-                    }
-                });
-                $("#enableEmail").change(function () {
-                    var isCheckd = $(this).is(':checked');
-                    if (isCheckd) {
-                        $("#emailBox").removeClass('hide');
-                    }
-                    else
-                        $("#emailBox").addClass('hide');
-                });
-                /*Mapping Region*/
-                var arr;
-                $("#valueType").change(function () {
-                    var value = $(this).val();
-                    if (value == 1) {
-                        $("#valueBox").removeClass('hide');
-                        $("#adBox").removeClass('hide');
-                        $("#ad").removeClass('hide');
-
-                        $("#fixedValue").removeClass('hide');
-                        $("#db").addClass('hide');
-
-                    }
-                    else if (value == 2) {
-
-                        $("#valueBox").removeClass('hide');
-                        $("#adBox").removeClass('hide');
-                        $("#ad").removeClass('hide');
-                        $("#db").removeClass('hide');
-                        $("#ad").removeClass('hide');
-
-                        $("#fixedValue").addClass('hide');
-                    }
-                    else {
-                        $("#valueBox").addClass('hide');
-                        $("#adBox").addClass('hide');
-                        $("#fixedValue").hide();
-                        $("#db").addClass('hide');
-                        $("#ad").addClass('hide');
-                    }
-                });
-                $("#addMapping").click(function () {
-                    var columnValue, adAttribute, valueType, prefixValue, postfixValue, dynamicValue;
-                    valueType = $("#valueType").val();
-                    prefixValue = $("#prefixValue").val();
-                    postfixValue = $("#postfixValue").val();
-                    var itemName = $("#ItemName").val();
-                    var minLength = $("#minLength").val();
-                    var titleCase = $("#titleCase").val();
-                    if (valueType == 0) {
-                        alert("Select Value Type");
-                        return;
-                    }
-                    else {
-                        if (valueType == 1 && !$("#fixedValue").val()) {
-                            alert("Please enter value");
-                            return;
-                        }
-                        if (valueType == 2 && $("#db").val() == 0) {
-                            alert("Please enter Database value");
-                            return;
-                        }
-                        if ($("#ad").val() == 0) {
-                            alert("Please Select Active Directory attribute");
-                            return;
-                        }
-                    }
-                    //Retrive value from textarea
-                    if (arr == null) {
-                        arr = new Array();
-
-                    }
-                    else {
-                        arr = JSON.parse($("#output").val());
-                        console.log(arr);
-                    }
-                    if (valueType == 1) //Fixed value
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_content">
+                <!--Start Content-->
+                <div id="empty">
+                    @*<input id="startWizard" type="button" class="btn btn-dark" value="New Synchronization" />*@
+                    <button id="startSync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Synchronization</button>
+                    @if (Model.Count() > 0)
                     {
-                        columnValue = $("#fixedValue").val();
-                        dynamicValue = "false";
-                    }
-                    else {
-                        columnValue = $("#db").val();
-                        dynamicValue = "true";
-                    }
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sync Name</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">DataSource</th>
+                                    <th scope="col">Last run</th>
+                                    <th scope="col">Run At</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sync in Model)
+                                {
+                                    <tr>
+                                        <td>@sync.SyncName</td>
+                                        <td>@sync.SyncDescription</td>
+                                        <td>@sync.SyncDataSource.DataSourceName</td>
+                                        <td>@sync.RunAt</td>
+                                        <td>@sync.LastRun</td>
+                                        <td>@sync.SyncStatus</td>
+                                        <td>
+                                            <a asp-action="mapping" asp-controller="sync" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> |
+                                            <a href="#" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
+                                        </td>
+                                    </tr>
+                                }
 
-                    adAttribute = $("#ad").val();
-                    arr.push({
-                        columnValue: columnValue,
-                        adAttribute: adAttribute,
-                        prefix: prefixValue,
-                        postfix: postfixValue,
-                        dynamic: dynamicValue,
-                        itemName: itemName,
-                        minLength: minLength,
-                        titleCase: titleCase
-                    });
-                    $("#prefixValue").val("");
-                    var textedJson = JSON.stringify(arr, null, 2);
-                    $('#output').val(textedJson);
-                });
-                /*End Mapping Region*/
-                $.validator.unobtrusive.parse("#settingForm");
-            });
-            //End Ajaxcomplete
-            //1- Start Sync
-            $("#startSync").click(function () {
-                //Hide message
-                $("#empty").hide();
-                $.get("/user/getdatasource", function (data) {
-                    $("#wizard").html(data);
-                });
-            });
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info" role="alert">
+                            it's lonely here, start your first automation by click on <strong>New Synchronization</strong>
+                        </div>
+                    }
+                </div>
+                <div id="wizard">
 
-            $("#integrationChecked").click(function () {
+                </div>
+                <!-- End Content -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
+    <script src="~/build/js/jquery.validate.js"></script>
+    <script src="~/build/js/jquery.validate.unobtrusive.js"></script>
+
+    <script>
+        $(document).ajaxComplete(function () {
+
+            $("#IntegratedSecurity").click(function () {
                 var isCheckd = $(this).is(':checked');
-                if (isCheckd) {
+                if (!isCheckd) {
                     $("#credInfo").removeClass('hide');
                 }
                 else
@@ -274,39 +77,240 @@
             });
             $("#dataSource").change(function () {
                 var sourceType = $(this).val();
-                if (sourceType == 1)
+                if (sourceType == 1) {
                     $("#sqlBox").removeClass('hide');
+                    $("#oraclBox").addClass('hide');
+                }
                 else {
-
                     $("#sqlBox").addClass('hide');
+                    $("#oracleBox").removeClass('hide');
                 }
             });
-            //Read the configuration
-            $("#configure").click(function () {
-                var syncID = $(this).data("sync-id");
-                //Resuming Automation Wizard
-                $.get("/user/resume/" + syncID, function (data) {
-                    $("#empty").hide();
+            //Save DataSource
+            $("#dsStep").off('click').on('click', function () {
+                var formData = $("#dsForm").serialize();
+                $.ajax({
+                    url: "/user/savedatasource",
+                    type: "POST",
+                    data: formData,
+                    contentType: "application/x-www-form-urlencoded; charset=UTF-8"
+                }).done(function (data) {
                     $("#wizard").html(data);
                 });
             });
-            //Read the configuration
-            $(".configureMap").click(function () {
-                var syncID = $(this).data("sync-id");
-                //Resuming Automation Wizard
-                $.get("/user/mapping/" + syncID, function (data) {
-                    $("#empty").hide();
+            //Show Tables Columns
+            $("#tableList").change(function () {
+                var tableName = $(this).val();
+                var syncID = $("#saveMapping").data('sync-id');
+
+                //Fetch coloumns
+                $.get("/user/getcolumns/" + syncID + "?t=" + tableName, function (data) {
+                    $("#columns").html(data);
+                });
+            });
+            //Add select2 to each AD attribute for easy search
+            $(".ad-attribute").select2({ width: '100%' });
+            $("#OUName").select2({ width: '100%' });
+            $(".column-check").click(function () {
+                columnID = $(this).data("column");
+                var attrID = "[data-ad=" + columnID + "]";
+                var prefix = $("[data-prefix=" + columnID + "]");
+                var coloumOrder = $("[data-order=" + columnID + "]");
+                var ad = $(attrID);
+                if ($(this).prop('checked') == true) {
+                    ad.prop("disabled", false);
+                    prefix.prop("disabled", false);
+                    coloumOrder.prop("disabled", false);
+                }
+                else {
+                    ad.prop("disabled", true);
+                    prefix.prop("disabled", true);
+                    coloumOrder.prop("disabled", true);
+
+                }
+
+            });
+
+            $("#saveMapping").off('click').on('click', function () {
+                var syncID = $(this).data('sync-id');
+                var table = $("#tableList").val();
+                var formData = $("#output").val();
+
+                $.ajax({
+                    url: "/user/savemapping/" + syncID + "?t=" + table,
+                    type: "POST",
+                    data: { output: formData }
+                }).done(function (data) {
                     $("#wizard").html(data);
                 });
             });
-            //Read the configuration
-            $(".configureSync").click(function () {
-                var syncID = $(this).data("sync-id");
-                //Resuming Automation Wizard
-                $.get("/user/settings/" + syncID, function (data) {
-                    $("#empty").hide();
-                    $("#wizard").html(data);
-                });
+            //Change Password type for sechdule
+            $("#passwordType").change(function () {
+                var passType = $(this).val();
+                if (passType == 1) {
+                    $("#fixed").removeClass('hide');
+                    $("#pattern").addClass('hide');
+                }
+                else if (passType == 2) {
+                    $("#pattern").removeClass('hide');
+                    $("#fixed").addClass('hide');
+                }
             });
-        </script>
-    }
+            $("#enableEmail").change(function () {
+                var isCheckd = $(this).is(':checked');
+                if (isCheckd) {
+                    $("#emailBox").removeClass('hide');
+                }
+                else
+                    $("#emailBox").addClass('hide');
+            });
+            /*Mapping Region*/
+            var arr;
+            $("#valueType").change(function () {
+                var value = $(this).val();
+                if (value == 1) {
+                    $("#valueBox").removeClass('hide');
+                    $("#adBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+
+                    $("#fixedValue").removeClass('hide');
+                    $("#db").addClass('hide');
+
+                }
+                else if (value == 2) {
+
+                    $("#valueBox").removeClass('hide');
+                    $("#adBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+                    $("#db").removeClass('hide');
+                    $("#ad").removeClass('hide');
+
+                    $("#fixedValue").addClass('hide');
+                }
+                else {
+                    $("#valueBox").addClass('hide');
+                    $("#adBox").addClass('hide');
+                    $("#fixedValue").hide();
+                    $("#db").addClass('hide');
+                    $("#ad").addClass('hide');
+                }
+            });
+            $("#addMapping").click(function () {
+                var columnValue, adAttribute, valueType, prefixValue, postfixValue, dynamicValue;
+                valueType = $("#valueType").val();
+                prefixValue = $("#prefixValue").val();
+                postfixValue = $("#postfixValue").val();
+                var itemName = $("#ItemName").val();
+                var minLength = $("#minLength").val();
+                var titleCase = $("#titleCase").val();
+                if (valueType == 0) {
+                    alert("Select Value Type");
+                    return;
+                }
+                else {
+                    if (valueType == 1 && !$("#fixedValue").val()) {
+                        alert("Please enter value");
+                        return;
+                    }
+                    if (valueType == 2 && $("#db").val() == 0) {
+                        alert("Please enter Database value");
+                        return;
+                    }
+                    if ($("#ad").val() == 0) {
+                        alert("Please Select Active Directory attribute");
+                        return;
+                    }
+                }
+                //Retrive value from textarea
+                if (arr == null) {
+                    arr = new Array();
+
+                }
+                else {
+                    arr = JSON.parse($("#output").val());
+                    console.log(arr);
+                }
+                if (valueType == 1) //Fixed value
+                {
+                    columnValue = $("#fixedValue").val();
+                    dynamicValue = "false";
+                }
+                else {
+                    columnValue = $("#db").val();
+                    dynamicValue = "true";
+                }
+
+                adAttribute = $("#ad").val();
+                arr.push({
+                    columnValue: columnValue,
+                    adAttribute: adAttribute,
+                    prefix: prefixValue,
+                    postfix: postfixValue,
+                    dynamic: dynamicValue,
+                    itemName: itemName,
+                    minLength: minLength,
+                    titleCase: titleCase
+                });
+                $("#prefixValue").val("");
+                var textedJson = JSON.stringify(arr, null, 2);
+                $('#output').val(textedJson);
+            });
+            /*End Mapping Region*/
+            $.validator.unobtrusive.parse("#settingForm");
+        });
+        //End Ajaxcomplete
+        //1- Start Sync
+        $("#startSync").click(function () {
+            //Hide message
+            $("#empty").hide();
+            $.get("/user/getdatasource", function (data) {
+                $("#wizard").html(data);
+            });
+        });
+
+        $("#integrationChecked").click(function () {
+            var isCheckd = $(this).is(':checked');
+            if (isCheckd) {
+                $("#credInfo").removeClass('hide');
+            }
+            else
+                $("#credInfo").addClass('hide');
+        });
+        $("#dataSource").change(function () {
+            var sourceType = $(this).val();
+            if (sourceType == 1)
+                $("#sqlBox").removeClass('hide');
+            else {
+
+                $("#sqlBox").addClass('hide');
+            }
+        });
+        //Read the configuration
+        $("#configure").click(function () {
+            var syncID = $(this).data("sync-id");
+            //Resuming Automation Wizard
+            $.get("/user/resume/" + syncID, function (data) {
+                $("#empty").hide();
+                $("#wizard").html(data);
+            });
+        });
+        //Read the configuration
+        $(".configureMap").click(function () {
+            var syncID = $(this).data("sync-id");
+            //Resuming Automation Wizard
+            $.get("/user/mapping/" + syncID, function (data) {
+                $("#empty").hide();
+                $("#wizard").html(data);
+            });
+        });
+        //Read the configuration
+        $(".configureSync").click(function () {
+            var syncID = $(this).data("sync-id");
+            //Resuming Automation Wizard
+            $.get("/user/settings/" + syncID, function (data) {
+                $("#empty").hide();
+                $("#wizard").html(data);
+            });
+        });
+    </script>
+}

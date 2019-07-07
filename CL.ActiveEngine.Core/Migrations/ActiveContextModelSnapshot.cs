@@ -58,6 +58,8 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int?>("ConstraintOption");
 
+                    b.Property<int?>("DataSourceID");
+
                     b.Property<string>("DatabaseName");
 
                     b.Property<int>("DbType");
@@ -103,6 +105,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<string>("UserName");
 
                     b.HasKey("SyncDriverID");
+
+                    b.HasIndex("DataSourceID");
 
                     b.ToTable("SyncDriver");
                 });
@@ -247,6 +251,13 @@ namespace CL.ActiveEngine.Core.Migrations
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Synchronize.SyncDataSource", "SyncDataSource")
+                        .WithMany()
+                        .HasForeignKey("DataSourceID");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncEvent", b =>

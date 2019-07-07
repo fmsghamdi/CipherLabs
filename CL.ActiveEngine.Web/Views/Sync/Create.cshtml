@@ -1,0 +1,88 @@
+﻿@model SyncDriverViewModel
+@{ 
+    ViewBag.Title = "Create Sync";
+}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2></h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+
+                <p>This is a basic form wizard example that inherits the colors from the selected scheme.</p>
+                <div id="wizard" class="form_wizard wizard_horizontal">
+                    <ul class="wizard_steps anchor">
+                        <li>
+                            <a  class="selected" isdone="1" >
+                                <span class="step_no">1</span>
+                                <span class="step_descr">
+                                    Step 1<br>
+                                    <small>Step 1 Create Sync</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a  class="done" isdone="1" >
+                                <span class="step_no">2</span>
+                                <span class="step_descr">
+                                    Step 2<br>
+                                    <small>Step 2 Mapping</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a  class="done" isdone="1" >
+                                <span class="step_no">3</span>
+                                <span class="step_descr">
+                                    Step 3<br>
+                                    <small>Step 3 Sync settings</small>
+                                </span>
+                            </a>
+                        </li>                      
+                    </ul>
+                    <form asp-action="create" method="post" class="form-horizontal form-label-left">
+                        <div class="stepContainer" >
+                            <div id="step-1" class="content" style="display: block;">
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Sync Name  <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <input asp-for="SyncName" class="form-control col-md-7 col-xs-12" />
+                                        <span asp-validation-for="SyncName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Description  <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <textarea asp-for="SyncDescription" class="form-control col-md-7 col-xs-12" ></textarea>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Data Source Type  <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control col-md-7 col-xs-12">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <span asp-validation-for="SyncID" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="actionBar">                       
+                            <button class="buttonNext btn btn-success">Next</button>
+                        </div>
+                    </form>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
