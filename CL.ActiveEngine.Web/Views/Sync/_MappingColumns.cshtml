@@ -1,0 +1,106 @@
+﻿@model List<ActiveDirectoryMapping>
+
+<div class="x_title">
+    <h2>Mapping Information</h2>
+
+    <div class="clearfix"></div>
+</div>
+<div class="x_content">
+    <form class="form-horizontal form-label-left" method="post" id="dsForm">
+
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Item Name  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="text" id="ItemName" name="ItemName" placeholder="Item Name" class="form-control col-md-7 col-xs-12" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Select Value Type  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <select id="valueType" required class="form-control col-md-7 col-xs-12">
+                    <option value="0">Select Value Type</option>
+                    <option value="1">Fixed Value</option>
+                    <option value="2">Database Value</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group hide" id="valueBox">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Value Type  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="text" id="fixedValue" class="hide" />
+
+                <select id="db" asp-items="ViewBag.ColumnList" required class="form-control col-md-7 col-xs-12 hide">
+                    <option value="0">Select Database Column</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group hide" id="adBox">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Active Directory Attribute <span class="required">*</span>
+            </label>
+            <div class="col-md-5 col-sm-12 col-xs-12 form-group">
+                <select id="ad" asp-items="ViewBag.AttributeList" class="ad-attribute hide">
+                    <option value="0">Select Attribute</option>
+
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Prefix  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="text" id="prefixValue" placeholder="Prefix" class="form-control col-md-7 col-xs-12" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Postfix  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="text" id="postfixValue" placeholder="Postfix" class="form-control col-md-7 col-xs-12" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Min Length  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="text" id="minLength" placeholder="Minimum Length" class="form-control col-md-7 col-xs-12" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Title Case  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="radio" id="titleCase" name="titleCase" /> Yes
+                <input type="radio" id="titleCase" name="titleCase" /> No
+
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Configuration Result <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <textarea id="output" style="min-height: 30rem;width:100%;" cols="30" rows="10"></textarea>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="control-label col-md-3 col-sm-3 col-xs-12">
+            </div>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input type="button" id="addMapping" class="btn btn-primary btn-lg btn-block" value="Add Mapping">
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,4 +1,79 @@
 ﻿
-@*
-    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
-*@
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2></h2>
+                <div class="clearfix"></div>
+            </div>
+            <form class="form-horizontal form-label-left" method="post" id="mappingForm">
+                <div class="x_content">
+                    <!--  Wizard -->
+                    <div id="syncWizard" class="form_wizard wizard_horizontal">
+                        <ul class="wizard_steps">
+                            <li>
+                                <a href="#step-1"  class="done">
+                                    <span class="step_no">1</span>
+                                    <span class="step_descr">
+                                        Step 1<br />
+                                        <small>Create Sync</small>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a   href="#step-2" class="selected">
+                                    <span class="step_no">2</span>
+                                    <span class="step_descr">
+                                        Step 2<br />
+                                        <small>Matching Columns</small>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#step-3" class="done">
+                                    <span class="step_no">3</span>
+                                    <span class="step_descr">
+                                        Step 3<br />
+                                        <small>Sync Setting</small>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                        <div id="step-2">
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Data Source Table <span class="required">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select id="tableList" asp-items="ViewBag.TableList" required class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Table</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="columns"></div>
+                        </div>
+
+                    </div>
+                    <!-- End Content -->
+                </div>
+                <div class="text-right">
+                    <input type="button" data-sync-id="@ViewBag.DataSourceID" id="saveMapping" class="btn btn-primary" value="Next" />
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts{ 
+    <script>
+             //Show Tables Columns
+            $("#tableList").change(function () {
+                var tableName = $(this).val();
+                var syncID = $("#saveMapping").data('sync-id');
+
+                //Fetch coloumns
+                $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
+                    $("#columns").html(data);
+                });
+            });
+    </script>
+}

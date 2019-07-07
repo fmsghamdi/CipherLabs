@@ -343,20 +343,12 @@ namespace CL.ActiveEngine.Web.Controllers
             //var tableList = GetTableFromDb(dbSetting);
             var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
             var command = connection.CreateCommand();
-            command.CommandText = DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;
-            if (driverViewModel.DbType == DbType.Oracle)
-            {
-                var ownerName = DbFactory.CreateDbParameter(driverViewModel.DbType).OwnerName;
-                var ownerParm = command.CreateParameter();
-                ownerParm.ParameterName = DbFactory.CreateDbParameter(DbType.Oracle).OwnerName;
-                ownerParm.Value = driverViewModel.OracleUserName.ToUpper();
-                command.Parameters.Add(ownerParm);
-            }
+            command.CommandText = DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;           
             var reader = await command.ExecuteReaderAsync();
-            List<DbTable> tableList = new List<DbTable>();
+            List<DataSourceTable> tableList = new List<DataSourceTable>();
             while (reader.Read())
             {
-                tableList.Add(new DbTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
             }
             ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
             //Set SyncID for save

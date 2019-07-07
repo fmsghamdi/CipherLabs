@@ -54,6 +54,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
 
                 dataSource = new SyncDataSource();
+                dataSource.DbType = syncDriver.DbType;
                 dataSource.UserName = syncDriver.SQLUserName;
                 dataSource.Password = syncDriver.SQLPassword;
                 dataSource.IntegratedSecurity = syncDriver.IntegratedSecurity;

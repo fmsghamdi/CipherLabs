@@ -8,7 +8,7 @@ namespace CL.ActiveEngine.Core.User
 {
     public class OracleDriverSetting : IDriverSetting
     {
-        public async Task<IList<DbTable>> GetDbTableAsync(SyncDriver syncDriver)
+        public async Task<IList<DataSourceTable>> GetDbTableAsync(SyncDriver syncDriver)
         {
             var oracleSetting = syncDriver.MapConnection();
             var connection = await DbFactory.CreateConnectionAsync(DbType.Oracle, oracleSetting);
@@ -19,10 +19,10 @@ namespace CL.ActiveEngine.Core.User
             //ownerParm.Value = syncDriver.UserName.ToUpper();
             //command.Parameters.Add(ownerParm);
             var reader = await command.ExecuteReaderAsync();
-            List<DbTable> tableList = new List<DbTable>();
+            List<DataSourceTable> tableList = new List<DataSourceTable>();
             while (reader.Read())
             {
-                tableList.Add(new DbTable
+                tableList.Add(new DataSourceTable
                 {
                     TableName = reader["TABLE_NAME"]?.ToString()
                 });

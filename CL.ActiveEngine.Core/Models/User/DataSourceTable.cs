@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Core.Models.User
 {
-    public class DbTable
+    public class DataSourceTable
     {
         public string TableName { get; set; }
     }

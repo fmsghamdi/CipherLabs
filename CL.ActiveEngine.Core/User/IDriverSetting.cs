@@ -13,6 +13,6 @@ namespace CL.ActiveEngine.Core.User
     /// </summary>
    public interface IDriverSetting
     {
-       Task<IList<DbTable>> GetDbTableAsync(SyncDriver syncDriver);
+       Task<IList<DataSourceTable>> GetDbTableAsync(SyncDriver syncDriver);
     }
 }
