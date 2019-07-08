@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -7,6 +8,7 @@ namespace CL.ActiveEngine.Core.Models
 {
     public class ActiveDirectoryMapping
     {
+        [Required(ErrorMessage ="Set item name")]
         public string ItemName { get; set; }
         public string ColumnValue { get; set; }
         public string AdAttribute { get; set; }

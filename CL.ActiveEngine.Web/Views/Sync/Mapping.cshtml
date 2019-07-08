@@ -1,4 +1,6 @@
-﻿
+﻿@{ 
+    
+}
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
@@ -6,13 +8,13 @@
                 <h2></h2>
                 <div class="clearfix"></div>
             </div>
-            <form class="form-horizontal form-label-left" method="post" id="mappingForm">
+            <form class="form-horizontal form-label-left" method="post" id="mappingForm" asp-action="addmapping" asp-route-id="@ViewContext.RouteData.Values["id"]">
                 <div class="x_content">
                     <!--  Wizard -->
                     <div id="syncWizard" class="form_wizard wizard_horizontal">
                         <ul class="wizard_steps">
                             <li>
-                                <a href="#step-1"  class="done">
+                                <a href="#step-1" class="done">
                                     <span class="step_no">1</span>
                                     <span class="step_descr">
                                         Step 1<br />
@@ -21,7 +23,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a   href="#step-2" class="selected">
+                                <a href="#step-2" class="selected">
                                     <span class="step_no">2</span>
                                     <span class="step_descr">
                                         Step 2<br />
@@ -42,13 +44,48 @@
                         <div id="step-2">
                             <div class="form-group">
                                 <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Data Source Table <span class="required">*</span>
+                                    Table List <span class="required">*</span>
                                 </label>
                                 <div class="col-md-6 col-sm-6 col-xs-12">
                                     <select id="tableList" asp-items="ViewBag.TableList" required class="form-control col-md-7 col-xs-12">
                                         <option selected disabled>Select Table</option>
                                     </select>
                                 </div>
+                            </div>
+                            <div id="tableMap">
+
+                                <input type="button" class="btn btn-dark" value="Add" id="addMap">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">First</th>
+                                            <th scope="col">Last</th>
+                                            <th scope="col">Handle</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">1</th>
+                                            <td>Mark</td>
+                                            <td>Otto</td>
+                                            <td>@@mdo</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">2</th>
+                                            <td>Jacob</td>
+                                            <td>Thornton</td>
+                                            <td>@@fat</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">3</th>
+                                            <td>Larry</td>
+                                            <td>the Bird</td>
+                                            <td>@@twitter</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
                             </div>
                             <div id="columns"></div>
                         </div>
@@ -57,23 +94,91 @@
                     <!-- End Content -->
                 </div>
                 <div class="text-right">
-                    <input type="button" data-sync-id="@ViewBag.DataSourceID" id="saveMapping" class="btn btn-primary" value="Next" />
+                    <button data-sync-id="@ViewBag.DataSourceID" id="saveMapping" class="btn btn-primary">Next</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-@section Scripts{ 
+@section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
-             //Show Tables Columns
-            $("#tableList").change(function () {
-                var tableName = $(this).val();
-                var syncID = $("#saveMapping").data('sync-id');
+        //Show Tables Columns
+        $("#tableList").change(function () {
+            var tableName = $(this).val();
+            var syncID = $("#saveMapping").data('sync-id');
 
-                //Fetch coloumns
-                $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
-                    $("#columns").html(data);
-                });
+            //Fetch coloumns
+            $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
+                $("#columns").html(data);
             });
+        });
+        $("#addMap").click(function () {
+            var tableName = $("#tableList").val();
+            var syncID = $("#saveMapping").data('sync-id');
+
+            //Fetch coloumns
+            $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
+                $("#columns").html(data);
+            });
+        });
+        //----Ajax Complete----//
+        $(document).ajaxComplete(function () {
+            //Form Validation
+            $.validator.unobtrusive.parse("#mappingForm");
+
+            //----Value Type
+            $("#ValueType").change(function () {
+                var value = $(this).val();
+                if (value == 1) {
+                    $("#valueBox").removeClass('hide');
+                    $("#adBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+                    $("#FixedValue").removeClass('hide');
+                    $("#dbBox").addClass('hide');
+
+                }
+                else if (value == 2) {
+
+                    $("#valueBox").removeClass('hide');
+                    $("#adBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+                    $("#dbBox").removeClass('hide');
+                    $("#ad").removeClass('hide');
+                    $("#FixedValue").addClass('hide');
+                }
+                else {
+                    $("#valueBox").addClass('hide');
+                    $("#adBox").addClass('hide');
+                    $("#FixedValue").addClass('hide');
+                    $("#dbBox").addClass('hide');
+                    $("#ad").addClass('hide');
+                }
+            });
+            //Add select2 to each AD attribute for easy search
+            $(".ad-attribute").select2({ width: '100%' });
+            $("#dbCols").select2({ width: '100%' });
+
+            //Add mapping
+            //$("#addMapping").click(function (e) {
+            //    //
+              
+            //    //var x = $('#mappingForm').validate({
+            //    //    submitHandler: function (form) {
+            //    //        // do other things for a valid form
+            //    //        form.submit();
+            //    //    }
+
+            //    //});
+            //    var form = $("#myform");
+            //    form.validate();
+            //    if (form.valid()) {
+            //        e.preventDefault();
+            //    }
+
+              
+            //}); 
+        });
     </script>
 }

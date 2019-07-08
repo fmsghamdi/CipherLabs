@@ -1,6 +1,7 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Web.Models;
@@ -99,7 +100,11 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
             return PartialView("_MappingColumns");
         }
-
+        [HttpPost]
+        public IActionResult AddMapping(int id,SyncMapping mapping)
+        {
+            return View();
+        }
         #endregion
         #region  Helpers
         private async Task SetDataSourceBagAsync()
