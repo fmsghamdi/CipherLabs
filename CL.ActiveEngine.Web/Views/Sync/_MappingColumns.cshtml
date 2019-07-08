@@ -1,18 +1,15 @@
 ﻿@model SyncMapping
 
-
+<form method="post" id="mappingForm">
 <div class="form-group">
-    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+    <label  asp-for="ItemName">
         Item Name  <span class="required">*</span>
-    </label>
-    <div class="col-md-6 col-sm-6 col-xs-12">
+    </label> 
         <input type="text" asp-for="ItemName" placeholder="Item Name" class="form-control col-md-7 col-xs-12" />
         <span asp-validation-for="ItemName" class="text-danger"></span>
-    </div>
 </div>
-
 <div class="form-group">
-    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+    <label>
         Select Value Type  <span class="required">*</span>
     </label>
     <div class="col-md-6 col-sm-6 col-xs-12">
@@ -24,7 +21,6 @@
         <span asp-validation-for="ValueType" class="text-danger"></span>
     </div>
 </div>
-
 <div class="form-group hide" id="valueBox">
     <label class="control-label col-md-3 col-sm-3 col-xs-12" >
         Value  <span class="required">*</span>
@@ -81,23 +77,9 @@
         Title Case  <span class="required">*</span>
     </label>
     <div class="col-md-6 col-sm-6 col-xs-12">
-        <input type="radio" id="titleCase" name="titleCase" /> Yes
-        <input type="radio" id="titleCase" name="titleCase" /> No
+        <input type="radio" name="TitleCase"/> Yes
+        <input type="radio" name="TitleCase" /> No
 
     </div>
 </div>
-@*<div class="form-group">
-        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-            Configuration Result <span class="required">*</span>
-        </label>
-        <div class="col-md-6 col-sm-6 col-xs-12">
-            <textarea id="output" style="min-height: 30rem;width:100%;" cols="30" rows="10"></textarea>
-        </div>
-    </div>*@
-<div class="form-group">
-    <div class="control-label col-md-3 col-sm-3 col-xs-12">
-    </div>
-    <div class="col-md-6 col-sm-6 col-xs-12">
-        <input type="submit" id="addMapping" class="btn btn-primary btn-lg btn-block" value="Add Mapping">
-    </div>
-</div>
+</form>

@@ -31,5 +31,8 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
 
         [Required(ErrorMessage = "Set value")]
         public string FixedValue { get; set; }
+
+        [Required(ErrorMessage ="Select table name")]
+        public string TableName { get; set; }
     }
 }

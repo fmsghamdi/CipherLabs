@@ -53,29 +53,42 @@ namespace CL.ActiveEngine.Web.Controllers
             var driver = await _context.SyncDrivers.Include(d => d.SyncDataSource)
                 .Where(d => d.SyncDriverID == id)
                 .FirstOrDefaultAsync();
-            //2- Load all views based on driver data source
-            using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
+            if (!string.IsNullOrEmpty(driver.TableName)) //Check if mapping configured or not
             {
-                using (var command = connection.CreateCommand())
+                ViewBag.ShowTables = false;
+                ViewBag.TableName = driver.TableName;
+                ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
+                //Load All SynMapping items
+                var syncMapping = await _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == id).ToListAsync();
+                ViewBag.MappingList = syncMapping;
+            }
+            else
+            {
+                ViewBag.ShowTables = true;
+                //2- Load all views based on driver data source
+                using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
                 {
-                    command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
-                    var reader = await command.ExecuteReaderAsync();
-                    List<DataSourceTable> tableList = new List<DataSourceTable>();
-                    while (reader.Read())
+                    using (var command = connection.CreateCommand())
                     {
-                        tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                        command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
+                        var reader = await command.ExecuteReaderAsync();
+                        List<DataSourceTable> tableList = new List<DataSourceTable>();
+                        while (reader.Read())
+                        {
+                            tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                        }
+                        //3-Save tables as viewbag
+                        ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+                        //4- Set ViewBag DataSource ID
+                        ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
                     }
-                    //3-Save tables as viewbag
-                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-                    //4- Set ViewBag DataSource ID
-                    ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
                 }
             }
             return View();
         }
         public async Task<IActionResult> GetColumns(int id, string t)
         {
-          
+
             var syncDataSource = await _context.SyncDataSources.FindAsync(id);
             var connection = await DbFactory.CreateConnectionAsync(syncDataSource.DbType, syncDataSource.MapConnection());
             var command = connection.CreateCommand();
@@ -101,9 +114,44 @@ namespace CL.ActiveEngine.Web.Controllers
             return PartialView("_MappingColumns");
         }
         [HttpPost]
-        public IActionResult AddMapping(int id,SyncMapping mapping)
+        public IActionResult AddMapping(int id, SyncMapping mapping)
         {
-            return View();
+            //Load sync driver
+            var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == id).FirstOrDefault();
+            driver.TableName = mapping.TableName;
+            _context.Entry(driver).State = EntityState.Modified;
+            //Start mapping            
+            var colMapping = new ColumnAttributeMapping();
+            colMapping.AttributeName = mapping.AdAttributeName;
+            colMapping.SyncDriverID = id;
+            colMapping.MinLength = mapping.MinLength;
+            colMapping.TitleCase = mapping.TitleCase?.ToLower() == "on" ? true : false;
+            colMapping.ItemName = mapping.ItemName;
+            colMapping.PostFix = mapping.PostFix;
+            colMapping.Prefix = mapping.Prefix;
+            if (mapping.ValueType == SyncMappingValueOptions.FixedValue)
+            {
+                colMapping.DynamicType = false;
+                colMapping.ColumnName = mapping.FixedValue;
+            }
+            else
+            {
+                colMapping.DynamicType = true;
+                colMapping.ColumnName = mapping.DbColumnName;
+            }
+            _context.ColumnAttributeMappings.Add(colMapping);
+            _context.SaveChanges();
+            return RedirectToAction("mapping", "sync", new { id });
+        }
+        #endregion
+        #region Delete
+        public IActionResult Delete(int id,int item)
+        {
+            //load column map
+            var columnMap = _context.ColumnAttributeMappings.Where(c => c.MappingID == item).FirstOrDefault();
+            _context.Entry(columnMap).State = EntityState.Deleted;
+            _context.SaveChanges();
+            return RedirectToAction("mapping", "sync", new { id });
         }
         #endregion
         #region  Helpers
