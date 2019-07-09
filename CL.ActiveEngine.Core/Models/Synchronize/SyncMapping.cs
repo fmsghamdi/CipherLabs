@@ -9,6 +9,7 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
 {
     public class SyncMapping
     {
+        public int MapID { get; set; }
         [Required(ErrorMessage = "Set item name")]
         public string ItemName { get; set; }
 
@@ -24,7 +25,7 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
         public string PostFix { get; set; }
 
         [Required(ErrorMessage = "Select value type")]
-        public SyncMappingValueOptions ValueType { get; set; }
+        public SyncMappingValueOptions? ValueType { get; set; }
 
         public int? MinLength { get; set; }
         public string TitleCase { get; set; }

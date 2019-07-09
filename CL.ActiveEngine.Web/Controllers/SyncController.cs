@@ -88,7 +88,12 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         public async Task<IActionResult> GetColumns(int id, string t)
         {
+            await SetLookupBag(id, t);
+            return PartialView("_MappingColumns", new SyncMapping { TableName = t });
+        }
 
+        private async Task SetLookupBag(int id, string t)
+        {
             var syncDataSource = await _context.SyncDataSources.FindAsync(id);
             var connection = await DbFactory.CreateConnectionAsync(syncDataSource.DbType, syncDataSource.MapConnection());
             var command = connection.CreateCommand();
@@ -111,8 +116,8 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
             ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
-            return PartialView("_MappingColumns");
         }
+
         [HttpPost]
         public IActionResult AddMapping(int id, SyncMapping mapping)
         {
@@ -144,8 +149,40 @@ namespace CL.ActiveEngine.Web.Controllers
             return RedirectToAction("mapping", "sync", new { id });
         }
         #endregion
+        #region  EditMap
+        public async Task<IActionResult> Edit(int id)
+        {
+            //Load map data based on id
+            var mapdata = await _context.ColumnAttributeMappings.Where(c => c.MappingID == id).FirstOrDefaultAsync();
+
+            //Load table name
+            var dataSource = await _context.SyncDrivers.Where(s => s.SyncDriverID == mapdata.SyncDriverID).Include(s => s.SyncDataSource)
+                .Select(s => new { s.SyncDataSource.SyncDataSourceID, s.TableName }).FirstOrDefaultAsync();
+
+            //map to sync
+            var mapData = await _context.ColumnAttributeMappings
+                .Where(c => c.MappingID == id)
+                 .Select(c => new SyncMapping
+                 {
+                     TableName=dataSource.TableName,
+                     AdAttributeName = c.AttributeName,
+                     ItemName = c.ItemName,
+                     MapID = c.MappingID,
+                     PostFix = c.PostFix,
+                     Prefix = c.Prefix,
+                     MinLength = c.MinLength,
+                     TitleCase = c.TitleCase == true ? "on" : "off",
+                     ValueType = c.DynamicType == true ? SyncMappingValueOptions.DataBaseValue : SyncMappingValueOptions.FixedValue,
+                     DbColumnName = c.ColumnName
+                 })
+                .FirstOrDefaultAsync();
+            await SetLookupBag(dataSource.SyncDataSourceID,dataSource.TableName);
+
+            return PartialView("_MappingColumns", mapData);
+        }
+        #endregion
         #region Delete
-        public IActionResult Delete(int id,int item)
+        public IActionResult Delete(int id, int item)
         {
             //load column map
             var columnMap = _context.ColumnAttributeMappings.Where(c => c.MappingID == item).FirstOrDefault();

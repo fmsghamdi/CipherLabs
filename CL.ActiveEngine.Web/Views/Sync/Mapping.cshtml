@@ -4,108 +4,102 @@
     var mappingList = ViewBag.MappingList as List<ColumnAttributeMapping>;
 }
 <div class="row">
-    <button id="reval" type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal" data-whatever="mdo">Open modal for mdo</button>
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
                 <h2></h2>
                 <div class="clearfix"></div>
             </div>
-                <div class="x_content">
-                    <!--  Wizard -->
-                    <div id="syncWizard" class="form_wizard wizard_horizontal">
-                        <ul class="wizard_steps">
-                            <li>
-                                <a href="#step-1" class="done">
-                                    <span class="step_no">1</span>
-                                    <span class="step_descr">
-                                        Step 1<br />
-                                        <small>Create Sync</small>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#step-2" class="selected">
-                                    <span class="step_no">2</span>
-                                    <span class="step_descr">
-                                        Step 2<br />
-                                        <small>Matching Columns</small>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#step-3" class="done">
-                                    <span class="step_no">3</span>
-                                    <span class="step_descr">
-                                        Step 3<br />
-                                        <small>Sync Setting</small>
-                                    </span>
-                                </a>
-                            </li>
-                        </ul>
-                        <div id="step-2">
-                            @if (!showTable)
-                            {
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Table Name
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <input type="text" value="@ViewBag.TableName" readonly class="form-control col-md-7 col-xs-12" />
-                                    </div>
-                                </div>
-                                <div id="tableMap">
+            <div class="x_content">
+                <!--  Wizard -->
+                <div id="syncWizard" class="form_wizard wizard_horizontal">
+                    <ul class="wizard_steps">
+                        <li>
+                            <a href="#step-1" class="done">
+                                <span class="step_no">1</span>
+                                <span class="step_descr">
+                                    Step 1<br />
+                                    <small>Create Sync</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#step-2" class="selected">
+                                <span class="step_no">2</span>
+                                <span class="step_descr">
+                                    Step 2<br />
+                                    <small>Matching Columns</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#step-3" class="done">
+                                <span class="step_no">3</span>
+                                <span class="step_descr">
+                                    Step 3<br />
+                                    <small>Sync Setting</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                    <div id="step-2">
+                        @if (!showTable)
+                        {
 
-                                    <input type="button" class="btn btn-dark" value="Add" id="addMap">
-                                    <table class="table table-striped">
-                                        <thead>
+                            <div id="tableMap">
+                                <input type="button"  class="btn btn-primary" value="New Map" id="addMap">
+
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Item Name</th>
+                                            <th scope="col">Map From</th>
+                                            <th scope="col">Value</th>
+                                            <th scope="col">AD attribute</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var mapping in mappingList)
+                                        {
                                             <tr>
-                                                <th scope="col">#</th>
-                                                <th scope="col">Item Name</th>
-                                                <th scope="col">Value</th>
-                                                <th scope="col">AD attribute</th>
-                                                <th></th>
+                                                <td>1</td>
+                                                <td>@mapping.ItemName</td>
+                                                <td>@ViewBag.TableName</td>
+                                                <td>@mapping.ColumnName</td>
+                                                <td>@mapping.AttributeName</td>
+                                                <td>
+                                                    <a class="btn btn-primary edit" data-item-id="@mapping.MappingID"><span class="fa fa-edit"></span></a>| <a asp-action="Delete" asp-route-id="@syncID" asp-route-item="@mapping.MappingID" onclick="return confirm('The item will be delete permanently !')" class="btn btn-danger delete"><span class="fa fa-trash"></span></a>
+                                                </td>
                                             </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var mapping in mappingList)
-                                            {
-                                                <tr>
-                                                    <td>1</td>
-                                                    <td>@mapping.ItemName</td>
-                                                    <td>@mapping.ColumnName</td>
-                                                    <td>@mapping.AttributeName</td>
-                                                    <td>
-                                                        <a class="btn btn-primary"><span class="fa fa-edit"></span></a>| <a asp-action="Delete" asp-route-id="@syncID" asp-route-item="@mapping.MappingID" onclick="return confirm('are you sure')" class="btn btn-danger delete"><span class="fa fa-trash"></span></a>
-                                                    </td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
+                                        }
+                                    </tbody>
+                                </table>
 
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="form-group">
+                                <label class="control-label col-md-1 col-sm-3 col-xs-12" for="first-name">
+                                    Table List <span class="required">*</span>
+                                </label>
+                                <div class="col-md-5 col-sm-12 col-xs-12">
+                                    <select id="tableList" name="TableName" asp-items="ViewBag.TableList" required class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Table</option>
+                                    </select>
                                 </div>
-                            }
-                            else
-                            {
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Table List <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select id="tableList" name="TableName" asp-items="ViewBag.TableList" required class="form-control col-md-7 col-xs-12">
-                                            <option selected disabled>Select Table</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            }
+                            </div>
+                        }
 
-
-                        </div>
 
                     </div>
-                    <!-- End Content -->
+
                 </div>
-          
+                <!-- End Content -->
+            </div>
+
             <div class="text-right">
                 <button data-sync-id="@ViewBag.DataSourceID" id="saveMapping" class="btn btn-primary">Next</button>
             </div>
@@ -114,21 +108,24 @@
     <!--Modal-->
     <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">New message</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+            <form method="post" id="mappingForm" asp-action="addmapping" asp-route-id="@syncID">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">New message</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="columns"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Send message</button>
+
+                    </div>
                 </div>
-                <div class="modal-body">
-                    <div id="columns"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary">Send message</button>
-                </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
@@ -145,6 +142,8 @@
             $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
                 $("#columns").html(data);
             });
+            //Show modal
+            $("#exampleModal").modal("show");
         });
         $("#addMap").click(function () {
             var tableName = "@ViewBag.TableName"
@@ -154,25 +153,14 @@
             $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
                 $("#columns").html(data);
             });
-        });
-        $("#reval").click(function () {
-             var tableName = "@ViewBag.TableName"
-            var syncID = $("#saveMapping").data('sync-id');
-
-            //Fetch coloumns
-            $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
+            $("#exampleModal").modal("show");
+        });      
+        $(".edit").click(function () {
+            var mapID = $(this).data("item-id");
+            $.get("/sync/edit/" + mapID , function (data) {
                 $("#columns").html(data);
             });
-            //-- bootstrap modal
-            //$('#exampleModal').on('show.bs.modal', function (event) {
-            //    var button = $(event.relatedTarget) // Button that triggered the modal
-            //    var recipient = button.data('whatever') // Extract info from data-* attributes
-            //    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
-            //    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-            //    var modal = $(this)
-            //    modal.find('.modal-title').text('New message to ' + recipient)
-            //    modal.find('.modal-body input').val(recipient)
-            //})
+            $("#exampleModal").modal("show");
         });
 
         //----Ajax Complete----//
