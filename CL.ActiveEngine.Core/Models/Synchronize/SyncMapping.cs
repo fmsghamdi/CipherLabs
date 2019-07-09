@@ -14,7 +14,7 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
         public string ItemName { get; set; }
 
         [Required(ErrorMessage ="Set column name")]
-        public string DbColumnName { get; set; }
+        public string [] DbColumnName { get; set; }
 
         [Required(ErrorMessage = "Set AD attribute")]
         public string AdAttributeName { get; set; }

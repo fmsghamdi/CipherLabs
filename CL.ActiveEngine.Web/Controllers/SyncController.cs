@@ -123,28 +123,54 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             //Load sync driver
             var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == id).FirstOrDefault();
-            driver.TableName = mapping.TableName;
-            _context.Entry(driver).State = EntityState.Modified;
-            //Start mapping            
-            var colMapping = new ColumnAttributeMapping();
-            colMapping.AttributeName = mapping.AdAttributeName;
-            colMapping.SyncDriverID = id;
-            colMapping.MinLength = mapping.MinLength;
-            colMapping.TitleCase = mapping.TitleCase?.ToLower() == "on" ? true : false;
-            colMapping.ItemName = mapping.ItemName;
-            colMapping.PostFix = mapping.PostFix;
-            colMapping.Prefix = mapping.Prefix;
-            if (mapping.ValueType == SyncMappingValueOptions.FixedValue)
+            //Check if create or update
+            if (mapping.MapID == 0) //update
             {
-                colMapping.DynamicType = false;
-                colMapping.ColumnName = mapping.FixedValue;
+                driver.TableName = mapping.TableName;
+                _context.Entry(driver).State = EntityState.Modified;
+
+
+                //Start mapping            
+                var colMapping = new ColumnAttributeMapping();
+                colMapping.AttributeName = mapping.AdAttributeName;
+                colMapping.SyncDriverID = id;
+                colMapping.MinLength = mapping.MinLength;
+                colMapping.TitleCase = mapping.TitleCase?.ToLower() == "on" ? true : false;
+                colMapping.ItemName = mapping.ItemName;
+                colMapping.PostFix = mapping.PostFix;
+                colMapping.Prefix = mapping.Prefix;
+                if (mapping.ValueType == SyncMappingValueOptions.FixedValue)
+                {
+                    colMapping.DynamicType = false;
+                    colMapping.ColumnName = mapping.FixedValue;
+                }
+                else
+                {
+                    colMapping.DynamicType = true;
+                    colMapping.ColumnName = string.Join(",", mapping.DbColumnName);
+                }
+                _context.ColumnAttributeMappings.Add(colMapping);
             }
-            else
+            else //Update
             {
-                colMapping.DynamicType = true;
-                colMapping.ColumnName = mapping.DbColumnName;
+                var colMapping = _context.ColumnAttributeMappings.Where(c => c.MappingID == mapping.MapID).FirstOrDefault();
+                colMapping.AttributeName = mapping.AdAttributeName;              
+                colMapping.MinLength = mapping.MinLength;
+                colMapping.TitleCase = mapping.TitleCase?.ToLower() == "on" ? true : false;               
+                colMapping.PostFix = mapping.PostFix;
+                colMapping.Prefix = mapping.Prefix;
+                if (mapping.ValueType == SyncMappingValueOptions.FixedValue)
+                {
+                    colMapping.DynamicType = false;
+                    colMapping.ColumnName = mapping.FixedValue;
+                }
+                else
+                {
+                    colMapping.DynamicType = true;
+                    colMapping.ColumnName = string.Join(",", mapping.DbColumnName);
+                }
+                _context.Entry(colMapping).State = EntityState.Modified;
             }
-            _context.ColumnAttributeMappings.Add(colMapping);
             _context.SaveChanges();
             return RedirectToAction("mapping", "sync", new { id });
         }
@@ -173,7 +199,7 @@ namespace CL.ActiveEngine.Web.Controllers
                      MinLength = c.MinLength,
                      TitleCase = c.TitleCase == true ? "on" : "off",
                      ValueType = c.DynamicType == true ? SyncMappingValueOptions.DataBaseValue : SyncMappingValueOptions.FixedValue,
-                     DbColumnName = c.ColumnName
+                     DbColumnName = c.ColumnName.Split(',')
                  })
                 .FirstOrDefaultAsync();
             await SetLookupBag(dataSource.SyncDataSourceID,dataSource.TableName);

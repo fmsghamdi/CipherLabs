@@ -25,13 +25,20 @@
         Map From  <span class="required">*</span>
     </label>
     <input type="text" asp-for="TableName" readonly class="form-control" />
-
+    <input type="hidden" asp-for="MapID" />
 </div>
 <div class="form-group">
     <label asp-for="ItemName">
         Item Name  <span class="required">*</span>
     </label>
-    <input type="text" asp-for="ItemName" placeholder="Item Name" class="form-control" />
+    @if (!string.IsNullOrEmpty(Model.ItemName))
+    {
+        <input type="text" asp-for="ItemName" placeholder="Item Name" readonly class="form-control" />
+    }
+    else
+    {
+        <input type="text" asp-for="ItemName" placeholder="Item Name" class="form-control" />
+    }
     <span asp-validation-for="ItemName" class="text-danger"></span>
 </div>
 <div class="form-group">
@@ -54,9 +61,7 @@
     <span asp-validation-for="FixedValue" class="text-danger"></span>
 
     <div class="@hideDbValue" id="dbBox">
-        <select id="dbCols" asp-for="DbColumnName" asp-items="ViewBag.ColumnList" required class="form-control">
-            <option selected disabled>Select Database Column</option>
-        </select>
+        <select id="dbCols" asp-for="DbColumnName" asp-items="ViewBag.ColumnList" multiple="multiple" required class="form-control"></select>
         <span asp-validation-for="DbColumnName" class="text-danger"></span>
     </div>
 

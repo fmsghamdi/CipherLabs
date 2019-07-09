@@ -47,7 +47,7 @@
                         {
 
                             <div id="tableMap">
-                                <input type="button"  class="btn btn-primary" value="New Map" id="addMap">
+                                <input type="button" class="btn btn-primary" value="New Map" id="addMap">
 
                                 <table class="table table-striped">
                                     <thead>
@@ -121,7 +121,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Send message</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
 
                     </div>
                 </div>
@@ -154,7 +154,7 @@
                 $("#columns").html(data);
             });
             $("#exampleModal").modal("show");
-        });      
+        });
         $(".edit").click(function () {
             var mapID = $(this).data("item-id");
             $.get("/sync/edit/" + mapID , function (data) {
@@ -197,8 +197,12 @@
                 }
             });
             //Add select2 to each AD attribute for easy search
-            $(".ad-attribute").select2({ width: '100%' });
-            $("#dbCols").select2({ width: '100%' });
+            $(".ad-attribute").select2({ width: '100%'});
+            $("#dbCols").select2({
+                width: '100%',
+                placeholder: 'Select Column',              
+                allowClear: true
+            });
 
             //Add mapping
             //$("#addMapping").click(function (e) {
