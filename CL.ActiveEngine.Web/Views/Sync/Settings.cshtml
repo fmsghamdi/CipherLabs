@@ -1,0 +1,191 @@
+﻿@model SyncSettingViewModel
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title">
+                    <h2>Sync Settings</h2>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="x_content">
+                    <!--  Wizard -->
+                    <div id="syncWizard" class="form_wizard wizard_horizontal">
+                        <ul class="wizard_steps">
+                            <li>
+                                <a href="#step-1" class="done">
+                                    <span class="step_no">1</span>
+                                    <span class="step_descr">
+                                        Step 1<br />
+                                        <small>Create Sync</small>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#step-2" class="done">
+                                    <span class="step_no">2</span>
+                                    <span class="step_descr">
+                                        Step 2<br />
+                                        <small>Mapping Columns</small>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#step-3" class="selected">
+                                    <span class="step_no">3</span>
+                                    <span class="step_descr">
+                                        Step 3<br />
+                                        <small>Sync Setting</small>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                        <form id="settingForm" method="post" class="form-horizontal form-label-left" asp-route-id="@ViewBag.SyncID">
+                            <div id="step-1">
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Primary Key Column <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control col-md-7 col-xs-12"></select>
+                                        <span asp-validation-for="PKName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Order By Column <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
+                                        <span asp-validation-for="OrderByName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Chekcer Column <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
+                                        <span asp-validation-for="UpdateChecker" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Scheduling <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select asp-for="Scheduling" class="form-control col-md-7 col-xs-12">
+                                            <option selected disabled>Select Scheduling</option>
+                                            <option value="1">Daily</option>
+                                            <option value="2">Weekly</option>
+                                            <option value="3">Monthly</option>
+                                        </select>
+                                        <span asp-validation-for="Scheduling" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Select OU <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control col-md-7 col-xs-12">
+                                            <option selected disabled>Select OU</option>
+                                        </select>
+                                        <span asp-validation-for="OUName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Run At <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <select asp-for="RunAt" class="form-control col-md-7 col-xs-12">
+                                            <partial name="_HoursOption" />
+                                        </select>
+                                        <span asp-validation-for="RunAt" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Constraint violation condition <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-3 col-sm-3 col-xs-12">
+                                        <select asp-for="ConstraintOption" id="constraintOption" class="form-control col-md-7 col-xs-12">
+                                            <option selected value="" disabled>Select Constraint Condition</option>
+                                            <option value="1">Prevent user creation</option>
+                                            <option value="2">Trim user attribute</option>
+                                        </select>
+                                        <span asp-validation-for="ConstraintOption" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Password Type <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-3 col-sm-3 col-xs-12">
+                                        <select asp-for="PasswordType" id="passwordType" class="form-control col-md-7 col-xs-12">
+                                            <option selected value="" disabled>Select Password Type</option>
+                                            <option value="1">Fixed Password</option>
+                                            <option value="2">Pattern Password</option>
+                                            <option value="3">Random Password</option>
+                                        </select>
+                                        <span asp-validation-for="PasswordType" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group hide" id="pattern">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Start With <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-1 col-sm-12 col-xs-12 form-group">
+                                        <input type="text" asp-for="PasswordSuffix" placeholder="Suffix" class="form-control">
+                                        <span asp-validation-for="PasswordSuffix" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-5 col-sm-12 col-xs-12 form-group">
+                                        <select asp-for="PasswordSuffixValue" asp-items="ViewBag.PatternList" class="form-control col-md-7 col-xs-12">
+                                            <option selected value="" disabled>Select Column</option>
+                                        </select>
+                                        <label> Example : stxxxxxx</label>
+                                        <span asp-validation-for="PasswordSuffixValue" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group hide" id="fixed">
+                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                        Fixed <span class="required">*</span>
+                                    </label>
+                                    <div class="col-md-4 col-sm-4 col-xs-12">
+                                        <input asp-for="PasswordFixedValue" type="text" placeholder="" class="form-control">
+                                        <label> Example : 123456678</label>
+                                        <span asp-validation-for="PasswordFixedValue" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <a asp-action="mapping" asp-route-id="@ViewContext.RouteData.Values["id"]" class="buttonPrevious btn btn-primary">Previous</a>
+                                <input type="submit" data-sync-id="@ViewBag.SyncID" id="saveSetting" class="btn btn-success" value="Save" />
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@section Scripts{ 
+    <script>
+         //Change Password type for sechdule
+            $("#passwordType").change(function () {
+                var passType = $(this).val();
+                if (passType == 1) {
+                    $("#fixed").removeClass('hide');
+                    $("#pattern").addClass('hide');
+                }
+                else if (passType == 2) {
+                    $("#pattern").removeClass('hide');
+                    $("#fixed").addClass('hide');
+                }
+                else {
+                    $("#pattern").addClass('hide');
+                    $("#fixed").addClass('hide');
+                }
+            });
+    </script>
+}

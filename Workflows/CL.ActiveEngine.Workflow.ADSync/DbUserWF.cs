@@ -35,23 +35,27 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Define Password generator
             var generator = new PasswordGenerator(8).IncludeNumeric().IncludeLowercase();
             //Check the driver status
-            var driverList = await _context.SyncDrivers.Where(s => s.SyncStatus == SyncStatus.Running).AsNoTracking().ToListAsync();
+            var driverList = await _context.SyncDrivers.Include(s => s.SyncDataSource)
+                .Where(s => s.SyncStatus == SyncStatus.Running)
+                .AsNoTracking()
+                .ToListAsync();
 
             if (driverList.Count == 0)
-                driverList = await _context.SyncDrivers
+               driverList = await _context.SyncDrivers
+               .Include(s => s.SyncDataSource)
                .Where(s => s.SyncStatus == SyncStatus.Configured
                || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
-               
+#if DEBUGf
                 if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                     continue;
-
+#endif
                 //Its must runing
                 await UpdateDriverStatusAsync(driver);
 
                 //First Build the connection
-                var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
+                var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection());
                 //Gt the schema
 
 
@@ -96,7 +100,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         .SetTransactionType(transaction.SyncMode)
                         .Build();
 
-                    var paginationData = PaginationFactory.CreateDataPagination(driver.DbType, connection.CreateCommand());
+                    var paginationData = PaginationFactory.CreateDataPagination(driver.SyncDataSource.DbType, connection.CreateCommand());
                     var commandDb = paginationData.CreateDataPage(paginationSettings);
                     var text = commandDb.CommandText;
                     var reader = await commandDb.ExecuteReaderAsync();

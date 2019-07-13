@@ -19,7 +19,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
         {
           
                 //setting.ColumnsName
-            setting.DriverType = driver.DbType;
+            setting.DriverType = driver.SyncDataSource.DbType;
             setting.OrderByName = driver.OrderByName;
             setting.LastRun = driver.LastRun;
             setting.UpdateByName = driver.UpdateChekerName;

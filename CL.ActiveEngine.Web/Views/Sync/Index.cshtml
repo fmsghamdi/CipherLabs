@@ -1,0 +1,59 @@
+﻿@model IEnumerable<SyncDriver>
+
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_content">
+                <!--Start Content-->
+                <div id="empty">
+                    @*<input id="startWizard" type="button" class="btn btn-dark" value="New Synchronization" />*@
+                    <a  asp-action="create" asp-controller="sync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Synchronization</a>
+                    @if (Model.Count() > 0)
+                    {
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sync Name</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">DataSource</th>
+                                    <th scope="col">Last run</th>
+                                    <th scope="col">Run At</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sync in Model)
+                                {
+                                    <tr>
+                                        <td>@sync.SyncName</td>
+                                        <td>@sync.SyncDescription</td>
+                                        <td>@sync.SyncDataSource.DataSourceName</td>
+                                        <td>@sync.RunAt</td>
+                                        <td>@sync.LastRun</td>
+                                        <td>@sync.SyncStatus</td>
+                                        <td>
+                                            <a asp-action="mapping" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a> |
+                                            <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Setting</a>
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info" role="alert">
+                            it's lonely here, start your first automation by click on <strong>New Synchronization</strong>
+                        </div>
+                    }
+                </div>
+                <div id="wizard">
+
+                </div>
+                <!-- End Content -->
+            </div>
+        </div>
+    </div>
+</div>
