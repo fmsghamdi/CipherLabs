@@ -7,22 +7,48 @@ using Microsoft.AspNetCore.Mvc;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Core.Data;
 using System.IO;
+using Microsoft.EntityFrameworkCore;
+using CL.ActiveEngine.Core.Data.Automation;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ActiveContext activeContext;
-        public HomeController(ActiveContext activeContext)
+        private readonly ActiveContext _context;
+        public HomeController(ActiveContext context)
         {
             var path=Directory.GetCurrentDirectory();
-            this.activeContext = activeContext;
+            _context = context;
         }
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             
-            var data = activeContext.SyncDrivers.ToList();
+            var data = _context.SyncDrivers.ToList();
+            await SetDashboardBag();
             return View();
+        }
+
+        private async Task SetDashboardBag()
+        {
+            var totalUsers = await _context.SyncLogs.CountAsync();
+            ViewBag.TotalUser = totalUsers;
+            //success
+            var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create).CountAsync();
+            ViewBag.Success = successUser;
+            //faileds
+            var failedUsers = await _context.SyncLogs.Where(s => s.ActionType >= ActionTypeOption.Error && s.ActionType <= ActionTypeOption.Constraint).CountAsync();
+            ViewBag.Failed = failedUsers;
+
+            //Total Create
+            ViewBag.Create = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create).CountAsync();
+            //Total Update
+            ViewBag.Update = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).CountAsync();
+            //Total Error
+            ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error).CountAsync();
+            //Total constraint violation
+            ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
+            //Total Policy violation
+            ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
         }
 
         public IActionResult Privacy()

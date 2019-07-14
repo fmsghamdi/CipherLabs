@@ -685,9 +685,7 @@ if (typeof NProgress != 'undefined') {
 	function init_chart_doughnut(){
 				
 		if( typeof (Chart) === 'undefined'){ return; }
-		
-		console.log('init_chart_doughnut');
-	 
+					 
 		if ($('.canvasDoughnut').length){
 			
 		var chart_doughnut_settings = {
@@ -695,27 +693,27 @@ if (typeof NProgress != 'undefined') {
 				tooltipFillColor: "rgba(51, 51, 51, 0.55)",
 				data: {
 					labels: [
-						"Symbian",
-						"Blackberry",
-						"Other",
-						"Android",
-						"IOS"
+						"Create",
+						"Update",
+						"Error",
+						"Constraint",
+						"Policy"
 					],
 					datasets: [{
-						data: [15, 20, 30, 10, 30],
+						data: [settings.create,settings.update,settings.error, settings.constraint,settings.policy],
 						backgroundColor: [
-							"#BDC3C7",
-							"#9B59B6",
+							"#3498DB",
+							"#1ABB9C",
 							"#E74C3C",
-							"#26B99A",
-							"#3498DB"
+							"#9B59B6",
+							"#9CC2CB"
 						],
 						hoverBackgroundColor: [
-							"#CFD4D8",
-							"#B370CF",
-							"#E95E4F",
+							"#49A9EA",
 							"#36CAAB",
-							"#49A9EA"
+							"#E95E4F",
+							"#B370CF",
+							"#CFD4D8"
 						]
 					}]
 				},
