@@ -33,7 +33,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var totalUsers = await _context.SyncLogs.CountAsync();
             ViewBag.TotalUser = totalUsers;
             //success
-            var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create).CountAsync();
+            var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create || s.ActionType==ActionTypeOption.Update).CountAsync();
             ViewBag.Success = successUser;
             //faileds
             var failedUsers = await _context.SyncLogs.Where(s => s.ActionType >= ActionTypeOption.Error && s.ActionType <= ActionTypeOption.Constraint).CountAsync();

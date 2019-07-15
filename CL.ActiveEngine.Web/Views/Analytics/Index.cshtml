@@ -1,0 +1,141 @@
+﻿@model IEnumerable<SyncLog>
+@{
+    int rowSeq = 1;
+}
+<div class="row tile_count">
+    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+        <span class="count_top"><i class="fa fa-user"></i> Total Transactions</span>
+        <div class="count">@ViewBag.TotalUser</div>
+        @*<span class="count_bottom"><i class="green">4% </i> From last Week</span>*@
+    </div>
+    @*<div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+            <span class="count_top"><i class="fa fa-clock-o"></i> Average Time</span>
+            <div class="count">123.50</div>
+            <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>3% </i> From last Week</span>
+        </div>*@
+    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+        <span class="count_top"><i class="fa fa-user"></i> Success</span>
+        <div class="count green">@ViewBag.Success</div>
+        @* <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
+    </div>
+    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+        <span class="count_top"><i class="fa fa-user"></i> Failed</span>
+        <div class="count red">@ViewBag.Failed</div>
+        @* <span class="count_bottom"><i class="red"><i class="fa fa-sort-desc"></i>12% </i> From last Week</span>*@
+    </div>
+    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+        <span class="count_top"><i class="fa fa-user"></i> Error</span>
+        <div class="count red">@ViewBag.Error</div>
+        @*<span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
+    </div>
+    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+        <span class="count_top"><i class="fa fa-user"></i> Constraint violations</span>
+        <div class="count red">@ViewBag.Constraint</div>
+        @*<span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
+    </div>
+    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+        <span class="count_top"><i class="fa fa-user"></i> Policy violations</span>
+        <div class="count red">@ViewBag.Policy</div>
+        @*<span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
+    </div>
+</div>
+
+
+<br>
+<div class="row">
+    <div class="col-md-12 col-sm-4 col-xs-12">
+        <div class="x_panel tile">
+            <div class="x_title">
+                <h2>Transaction Details</h2>
+
+                <div class="clearfix"></div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <select class="form-control">
+                            <option>Select Result</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="x_content">
+
+                <table class="table table-striped jambo_table bulk_action">
+                    <thead>
+                        <tr>
+                            <th>Row</th>
+                            <th>Item ID</th>
+                            <th>Item Status</th>
+                            <th>Action Type</th>
+                            <th>Message</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model)
+                        {
+
+                            <tr>
+                                <td>@rowSeq</td>
+                                <td>@log.ItemID</td>
+                                @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
+                                {
+                                    <td>Item Created</td>
+                                }
+                                else if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Update)
+                                {
+                                    <td>Item Updated</td>
+                                }
+                                else
+                                {
+                                    <td>Unable to sync item</td>
+                                }
+                                <td>@log.ActionType</td>
+                                <td>@log.Message</td>
+                                <td>
+                                    <a data-toggle="tooltip" data-placement="top" data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" title="More details" class="btn btn-primary edit"><span class="fa fa-edit"></span></a>
+                                </td>
+                            </tr>
+                            rowSeq++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!--Modal-->
+        <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Item Details</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="form"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $(".edit").click(function () {
+
+            var itemId = $(this).data("item-id");
+            var actionId = $(this).data("action-id");
+            $.get("/analytics/getitem/" + itemId + "?type=" + actionId, function (data) {
+                $("#form").html(data);
+                $("#exampleModal").modal("show");
+            });
+
+        });
+    </script>
+}

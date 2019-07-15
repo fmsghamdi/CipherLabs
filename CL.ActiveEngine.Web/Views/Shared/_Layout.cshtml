@@ -30,8 +30,8 @@
         <div class="main_container">
             <div class="col-md-3 left_col">
                 <div class="left_col scroll-view">
-                    <div class="navbar nav_title" style="border: 0;">
-                        <a href="/" class="site_title"><i class="fa fa-dashboard"></i> <span>Synk</span></a>
+                    <div class="navbar nav_title text-center" style="border: 0;">
+                        <a href="/" class="site_title"> <span>Synk</span></a>
                     </div>
                     <div class="clearfix"></div>
                     <!-- menu profile quick info -->
@@ -55,15 +55,9 @@
                                     <a asp-action="index" asp-controller="home"><i class="fa fa-home"></i> Home </a>
 
                                 </li>
-                                @*<li>
-                                                        <a><i class="fa fa-users"></i> Users <span class="fa fa-chevron-down"></span></a>
-                                                        <ul class="nav child_menu">
-                                                            <li><a asp-action="changepassword" asp-controller="user">Reset Password</a></li>
-                                                            <li><a asp-action="automate" asp-controller="user">Automation</a></li>
-                                                            @*<li><a href="index2.html">Dashboard2</a></li>
-                                    <li><a href="index3.html">Dashboard3</a></li>
-                                                        </ul>
-                                                    </li>*@
+                                <li>
+                                    <a asp-action="index" asp-controller="analytics"><i class="fa fa-bar-chart-o"></i> Analytics </a>                                   
+                                </li>
                                 <li>
                                     <a asp-action="index" asp-controller="sync"><i class="fa fa-exchange"></i> Synchronizing </a>
 
@@ -74,12 +68,12 @@
                                         <li><a asp-action="Add" asp-controller="Events">Add Event</a></li>
                                     </ul>
                                 </li>
-                                <li>
-                                    <a><i class="fa fa-cog"></i> Timers <span class="fa fa-chevron-down"></span></a>
-                                    <ul class="nav child_menu">
-                                        <li><a asp-action="Add" asp-controller="Timers">Add Timer</a></li>
-                                    </ul>
-                                </li>
+                                @*<li>
+                                        <a><i class="fa fa-cog"></i> Timers <span class="fa fa-chevron-down"></span></a>
+                                        <ul class="nav child_menu">
+                                            <li><a asp-action="Add" asp-controller="Timers">Add Timer</a></li>
+                                        </ul>
+                                    </li>*@
                                 <li>
                                     <a asp-action="index" asp-controller="datasources"><i class="fa fa-database"></i> DataSources </a>
                                 </li>

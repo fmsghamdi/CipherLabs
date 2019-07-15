@@ -1,11 +1,11 @@
 ﻿@{
     ViewBag.Title = "Synk - Home";
-    var create = ViewBag.Create / ViewBag.TotalUser * 100;
-    var update = ViewBag.Update / ViewBag.TotalUser * 100;
-    var error = ViewBag.Error / ViewBag.TotalUser * 100;
-    var constraint = ViewBag.Constraint / ViewBag.TotalUser * 100;
-    var policy = ViewBag.Policy / ViewBag.TotalUser * 100;
-}
+    var create =Math.Ceiling((double) ViewBag.Create / ViewBag.TotalUser * 100);
+    var update = Math.Ceiling((double) ViewBag.Update / ViewBag.TotalUser * 100);
+    var error = Math.Ceiling((double)ViewBag.Error / ViewBag.TotalUser * 100);
+    var constraint = Math.Ceiling((double)ViewBag.Constraint / ViewBag.TotalUser * 100);
+    var policy = Math.Ceiling((double)ViewBag.Policy / ViewBag.TotalUser * 100);
+    }
 <div class="row tile_count">
     <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
         <span class="count_top"><i class="fa fa-user"></i> Total Transactions</span>
@@ -67,7 +67,7 @@
                     </div>
                     <div class="w_center w_55">
                         <div class="progress">
-                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @(ViewBag.Create/ViewBag.TotalUser * 100)%;">
+                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width:@create%;">
                                 <span class="sr-only">60% Complete</span>
                             </div>
                         </div>
@@ -83,7 +83,7 @@
                     </div>
                     <div class="w_center w_55">
                         <div class="progress">
-                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width:  @(ViewBag.Update/ViewBag.TotalUser * 100)%;">
+                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @update%;">
                                 <span class="sr-only">60% Complete</span>
                             </div>
                         </div>
@@ -99,7 +99,7 @@
                     </div>
                     <div class="w_center w_55">
                         <div class="progress">
-                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @(ViewBag.Error/ViewBag.TotalUser * 100)%;">
+                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width:@error%;">
                                 <span class="sr-only">60% Complete</span>
                             </div>
                         </div>
@@ -115,7 +115,7 @@
                     </div>
                     <div class="w_center w_55">
                         <div class="progress">
-                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @(ViewBag.Constraint/ViewBag.TotalUser * 100)%;">
+                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @constraint%;">
                                 <span class="sr-only">60% Complete</span>
                             </div>
                         </div>
@@ -131,7 +131,7 @@
                     </div>
                     <div class="w_center w_55">
                         <div class="progress">
-                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @(ViewBag.Policy/ViewBag.TotalUser * 100)%;">
+                            <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: @policy%;">
                                 <span class="sr-only">60% Complete</span>
                             </div>
                         </div>

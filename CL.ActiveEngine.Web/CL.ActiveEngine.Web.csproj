@@ -4,6 +4,7 @@
     <TargetFramework>net461</TargetFramework>
     <DebugType>full</DebugType>
     <TypeScriptToolsVersion>3.1</TypeScriptToolsVersion>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
