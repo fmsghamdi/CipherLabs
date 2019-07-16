@@ -1,6 +1,7 @@
 ﻿using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.User;
 using Oracle.ManagedDataAccess.Client;
+using System;
 using System.Data.Common;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
@@ -44,6 +45,12 @@ namespace CL.ActiveEngine.Core.Models
                 return new OracleDbParameter();
             return null; //In case of more Provider
         }
+
+        public static Task CreateConnectionAsync(DbType dbType, object p)
+        {
+            throw new NotImplementedException();
+        }
+
         public static IDriverSetting CreateDriverSetting(DbType dbType)
         {
             if (dbType == DbType.SQLServer)

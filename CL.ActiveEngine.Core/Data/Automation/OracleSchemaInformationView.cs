@@ -17,13 +17,13 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string SchemaColumnDateTimeView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='DATE'";
 
-//        string colum = @" SELECT cols.table_name, cols.column_name
-//    FROM all_constraints cons, all_cons_columns cols
-//   WHERE     cols.table_name = :table_name
-//         AND cons.constraint_type = 'P'
-//         AND cons.constraint_name = cols.constraint_name
-//         AND cons.owner = cols.owner
-//ORDER BY cols.table_name, cols.position";
+        //        string colum = @" SELECT cols.table_name, cols.column_name
+        //    FROM all_constraints cons, all_cons_columns cols
+        //   WHERE     cols.table_name = :table_name
+        //         AND cons.constraint_type = 'P'
+        //         AND cons.constraint_name = cols.constraint_name
+        //         AND cons.owner = cols.owner
+        //ORDER BY cols.table_name, cols.position";
 
         public string SchemaPKColumnView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name";
 
@@ -38,7 +38,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             WHERE line_number BETWEEN :skip AND :take
                                             ORDER BY line_number";
 
-        public string TotalUpdatePageCount => "select count(1) FROM {0} where entry_date > :date_time or update_date > :date_time" ;
+        public string TotalUpdatePageCount => "select count(1) FROM {0} where entry_date > :date_time or update_date > :date_time";
 
         public string UpdatePaginationView => @"SELECT {0},{1}, {2}
                                             FROM (SELECT t.*,
@@ -47,5 +47,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             FROM {4} t where  (t.{5} >= :lastRun or t.{6}>=:lastRun))
                                             WHERE line_number BETWEEN :skip AND :take
                                             ORDER BY line_number";
+
+        public string SelectItemView => "select {0} from {1} where {2}=:pk";
     }
 }

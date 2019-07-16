@@ -46,5 +46,7 @@
         public string TotalUpdatePageCount => "select count(1) from {0} where {1} > '{2}' or ({3} is not null and {3}> '{2}' )";
 
         public string UpdatePaginationView => "select {0},{1},{2} from {3}  where {4} > @lastRun  or ({5} > @lastRun ) order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
+
+        public string SelectItemView => "select {0} from {1} where {2}=@pk";
     }
 }

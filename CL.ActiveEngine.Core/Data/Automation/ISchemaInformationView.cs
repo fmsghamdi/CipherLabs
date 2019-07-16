@@ -29,5 +29,6 @@
         string PaginationView { get; }
         string TotalUpdatePageCount { get; }
         string UpdatePaginationView { get; }
+        string SelectItemView { get; }
     }
 }

@@ -12,7 +12,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string OwnerName => ":owner";
 
-        public string Pk => throw new NotImplementedException();
+        public string Pk => ":pk";
 
         public string ColumnList => throw new NotImplementedException();
 
