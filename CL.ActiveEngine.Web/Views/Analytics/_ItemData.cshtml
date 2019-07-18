@@ -2,69 +2,107 @@
 @{
     int rowSeq = 1;
 }
-<div class="row tile_count">
-    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-        <span class="count_top"><i class="fa fa-user"></i> Total Transactions</span>
-        <div class="count">@ViewBag.TotalUser</div>
-        @*<span class="count_bottom"><i class="green">4% </i> From last Week</span>*@
+<div class="row top_tiles">
+    <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
+        <div class="tile-stats">
+            <div class="icon"><i class="fa fa-user"></i></div>
+            <div class="count">@ViewBag.TotalUser</div>
+            <h3>Total Transactions</h3>
+        </div>
     </div>
-    @*<div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-            <span class="count_top"><i class="fa fa-clock-o"></i> Average Time</span>
-            <div class="count">123.50</div>
-            <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>3% </i> From last Week</span>
-        </div>*@
-    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-        <span class="count_top"><i class="fa fa-user"></i> Success</span>
-        <div class="count green">@ViewBag.Success</div>
-        @* <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
+    <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
+        <div class="tile-stats">
+            <div class="icon"><i class="fa fa-user"></i></div>
+            <div class="count green">@ViewBag.Create</div>
+            <h3>Created</h3>
+        </div>
     </div>
-    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-        <span class="count_top"><i class="fa fa-user"></i> Failed</span>
-        <div class="count red">@ViewBag.Failed</div>
-        @* <span class="count_bottom"><i class="red"><i class="fa fa-sort-desc"></i>12% </i> From last Week</span>*@
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-        <span class="count_top"><i class="fa fa-user"></i> Error</span>
-        <div class="count red">@ViewBag.Error</div>
-        @*<span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-        <span class="count_top"><i class="fa fa-user"></i> Constraint violations</span>
-        <div class="count red">@ViewBag.Constraint</div>
-        @*<span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
-    </div>
-    <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
-        <span class="count_top"><i class="fa fa-user"></i> Policy violations</span>
-        <div class="count red">@ViewBag.Policy</div>
-        @*<span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span>*@
+    <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
+        <div class="tile-stats">
+            <div class="icon"><i class="fa fa fa-user"></i></div>
+            <div class="count green">@ViewBag.Update</div>
+            <h3>Updated</h3>
+        </div>
     </div>
 </div>
+<div class="row top_tiles">
+    <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
+        <div class="tile-stats">
+            <div class="icon"><i class="fa fa fa-user"></i></div>
+            <div class="count red">@ViewBag.Error</div>
+            <h3>Failed</h3>
 
-
+        </div>
+    </div>
+    <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
+        <div class="tile-stats">
+            <div class="icon"><i class="fa fa fa-user"></i></div>
+            <div class="count red">@ViewBag.Constraint</div>
+            <h3>Constraint</h3>
+        </div>
+    </div>
+    <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
+        <div class="tile-stats">
+            <div class="icon"><i class="fa fa fa-user"></i></div>
+            <div class="count red">@ViewBag.Policy</div>
+            <h3>Policy</h3>
+        </div>
+    </div>
+</div>
 <br>
 <div class="row">
     <div class="col-md-12 col-sm-4 col-xs-12">
         <div class="x_panel tile">
             <div class="x_title">
-                <h2>Transaction Details</h2>
+                <h2>Transaction Filters</h2>
 
                 <div class="clearfix"></div>
+
+
+
                 <div class="row">
-                    <div class="col-md-6">
-                        <select class="form-control">
-                            <option>Select Result</option>
-                        </select>
-                    </div>
+                    <form asp-action="search" method="get">
+                        <div class="col-md-3">
+                            <select class="form-control" name="Type">
+                                <option value="0">Select Action Type</option>
+                                <option value="1">All</option>
+                                <option value="2">Create</option>
+                                <option value="3">Update</option>
+                                <option value="4">All Errors</option>
+                                <option value="5">Constraint Errors</option>
+                                <option value="6">Policy Errors</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-control" name="PageSize">
+                                <option value="0">Select Page Size</option>
+                                <option >100</option>
+                                <option value="50">50</option>
+                                <option value="25">25</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-control" name="OrderBy">
+                                <option>Select Order</option>
+                                <option selected value="1">Descending Order</option>
+                                <option value="2">Ascending Order</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary">Search</button>
+                            <a asp-action="index" class="btn btn-default">Clear</a>
+                        </div>
+                    </form>
                 </div>
             </div>
 
             <div class="x_content">
-
                 <table class="table table-striped jambo_table bulk_action">
                     <thead>
                         <tr>
                             <th>Row</th>
                             <th>Item ID</th>
+                            <th>Create At</th>
                             <th>Item Status</th>
                             <th>Action Type</th>
                             <th>Message</th>
@@ -78,6 +116,7 @@
                             <tr>
                                 <td>@rowSeq</td>
                                 <td>@log.ItemID</td>
+                                <td>@log.CreateAt</td>
                                 @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
                                 {
                                     <td>Item Created</td>

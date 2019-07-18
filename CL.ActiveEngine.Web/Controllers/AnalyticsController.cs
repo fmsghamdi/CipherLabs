@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
@@ -22,8 +23,10 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            var logList = await _context.SyncLogs.Take(1000).ToListAsync();
-            return View(logList);
+            await SetDashboardBag();
+            //Load 100 default
+            var logReport = await _context.SyncLogs.OrderByDescending(s => s.CreateAt).Take(100).ToListAsync();
+            return View("_ItemData", logReport); //if empty
         }
         #region API
         public async Task<IActionResult> GetItem(int id, ActionTypeOption type)
@@ -81,6 +84,57 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
             return PartialView("_ItemPolicy", items);
+        }
+        #endregion
+        #region Dashboard
+        private async Task SetDashboardBag()
+        {
+            var totalUsers = await _context.SyncLogs.CountAsync();
+            ViewBag.TotalUser = totalUsers;
+            //success
+            var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create || s.ActionType == ActionTypeOption.Update).CountAsync();
+            ViewBag.Success = successUser;
+            //faileds
+            var failedUsers = await _context.SyncLogs.Where(s => s.ActionType >= ActionTypeOption.Error && s.ActionType <= ActionTypeOption.Constraint).CountAsync();
+            ViewBag.Failed = failedUsers;
+
+            //Total Create
+            ViewBag.Create = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create).CountAsync();
+            //Total Update
+            ViewBag.Update = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).CountAsync();
+            //Total Error
+            ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error).CountAsync();
+            //Total constraint violation
+            ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
+            //Total Policy violation
+            ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
+        }
+
+        public async Task<IActionResult> Search(FindBuilder find)
+        {
+            await SetDashboardBag();
+            int pageSize = 100;
+            if (find.PageSize > 0)
+                pageSize = find.PageSize;
+            IQueryable<SyncLog> logReport;
+            //Check type
+            if (find.Type == 0)
+                logReport = _context.SyncLogs.Take(pageSize).Take(pageSize);
+            else
+            {
+                Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == ActionTypeOption.Create;
+                logReport =  _context.SyncLogs.Where(actionType).Take(pageSize);
+            }
+            //Check oreder by
+            if (find.OrderBy == 1)
+                logReport = logReport.OrderByDescending(s => s.CreateAt);
+            else if (find.OrderBy == 2)
+                logReport = logReport.OrderBy(s => s.CreateAt);
+            else //Default descnding
+                logReport = logReport.OrderByDescending(s => s.CreateAt);
+
+            var logReportList = await logReport.ToListAsync();
+            return View("_ItemData", logReportList); //if empty
         }
         #endregion
     }
