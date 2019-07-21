@@ -5,6 +5,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
+using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Analytics;
@@ -21,13 +22,21 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             _context = context;
         }
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? page)
         {
+
             await SetDashboardBag();
+            int skipSize = ((page ?? 1) - 1) * 100;
             //Load 100 default
-            var logReport = await _context.SyncLogs.OrderByDescending(s => s.CreateAt).Take(100).ToListAsync();
+            var logReport = await _context.SyncLogs.OrderByDescending(s => s.CreateAt)                
+                .Skip(skipSize)
+                .Take(100)
+                .ToListAsync();
+            SetUpPagination(page ?? 1);
             return View("_ItemData", logReport); //if empty
         }
+
+
         #region API
         public async Task<IActionResult> GetItem(int id, ActionTypeOption type)
         {
@@ -87,7 +96,7 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         #endregion
         #region Dashboard
-        private async Task SetDashboardBag()
+        private async Task SetDashboardBag(FindBuilder builder=null)
         {
             var totalUsers = await _context.SyncLogs.CountAsync();
             ViewBag.TotalUser = totalUsers;
@@ -108,22 +117,31 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
             //Total Policy violation
             ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
+            //Set Find builder
+            ViewBag.FindBuilder = builder;
         }
 
         public async Task<IActionResult> Search(FindBuilder find)
         {
-            await SetDashboardBag();
+            
+            await SetDashboardBag(find);
+
             int pageSize = 100;
             if (find.PageSize > 0)
                 pageSize = find.PageSize;
+
+            SetUpPagination(find.Page??1);
+            //Consider pagination
+            int skipSize = ((find.Page ?? 1) - 1) * 100; //Default pageSize
+            
             IQueryable<SyncLog> logReport;
             //Check type
-            if (find.Type == 0)
-                logReport = _context.SyncLogs.Take(pageSize).Take(pageSize);
+            if (find.Type == ActionTypeOption.NoAction)
+                logReport = _context.SyncLogs.Skip(skipSize).Take(pageSize);
             else
             {
-                Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == ActionTypeOption.Create;
-                logReport =  _context.SyncLogs.Where(actionType).Take(pageSize);
+                Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == find.Type;
+                logReport = _context.SyncLogs.Where(actionType).Skip(pageSize).Take(pageSize);
             }
             //Check oreder by
             if (find.OrderBy == 1)
@@ -133,8 +151,46 @@ namespace CL.ActiveEngine.Web.Controllers
             else //Default descnding
                 logReport = logReport.OrderByDescending(s => s.CreateAt);
 
+          
+
+           
+
             var logReportList = await logReport.ToListAsync();
             return View("_ItemData", logReportList); //if empty
+        }
+        #endregion
+        #region Pagination
+        private void SetUpPagination(int? currentPage = 1)
+        {
+            int pageSize = 100;
+            //Get Count of synclogs
+            var totalCount = _context.SyncLogs.Count();
+            var allPages = Calculator.TotalPages(pageSize, totalCount);
+
+            var pageChunk = allPages - currentPage;
+
+            var pageNo = Math.Ceiling((double)(allPages - pageChunk) / 10);
+            var pageLoop = pageNo * 10;
+
+            int startIndex = (int)(pageLoop - 10) + 1; //Decrease per page size then increas 1;          
+            if (pageNo == 1)
+            {
+                if (currentPage == pageLoop) //mean reach to end of the first page
+                {
+                    startIndex = (int)pageLoop - 5;
+                }
+            }
+            else
+            {
+                startIndex = (int)currentPage - 5;
+            }
+            ViewBag.LastPage = allPages;
+            ViewBag.CurrentPage = currentPage;
+            ViewBag.StartIndex = startIndex;
+            if (currentPage == allPages) //mean reach to the end
+                ViewBag.Pages = allPages+1; //just for indicator
+            else
+                ViewBag.Pages = (startIndex) + 10;// Increase by page size and increase 1 for value
         }
         #endregion
     }

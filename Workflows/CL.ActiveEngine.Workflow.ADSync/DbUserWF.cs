@@ -47,7 +47,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
-#if DEBUGf
+#if DEBUG
                 if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                     continue;
 #endif

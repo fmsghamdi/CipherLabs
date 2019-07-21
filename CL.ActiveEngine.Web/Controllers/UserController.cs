@@ -328,35 +328,35 @@ namespace CL.ActiveEngine.Web.Controllers
         /// </summary>
         /// <param name="driver"></param>
         /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> SaveDataSource(SyncDriverViewModel driverViewModel)
-        {
-            SyncDriver driver = driverViewModel.MapFromViewModel();
-            _context.SyncDrivers.Add(driver);
-            await _context.SaveChangesAsync();
-            ////Return the get coloumn
-            //var dbSetting = new DbSetting
-            //{
-            //    ServerName = driver.ServerName,
-            //    DataBaseName = driver.DatabaseName
-            //};
-            //var tableList = GetTableFromDb(dbSetting);
-            var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
-            var command = connection.CreateCommand();
-            command.CommandText = DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;           
-            var reader = await command.ExecuteReaderAsync();
-            List<DataSourceTable> tableList = new List<DataSourceTable>();
-            while (reader.Read())
-            {
-                tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
-            }
-            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-            //Set SyncID for save
-            ViewBag.SyncID = driver.SyncDriverID;
+        //[HttpPost]
+        //public async Task<IActionResult> SaveDataSource(SyncDriverViewModel driverViewModel)
+        //{
+        //    SyncDriver driver = driverViewModel.MapFromViewModel();
+        //    _context.SyncDrivers.Add(driver);
+        //    await _context.SaveChangesAsync();
+        //    ////Return the get coloumn
+        //    //var dbSetting = new DbSetting
+        //    //{
+        //    //    ServerName = driver.ServerName,
+        //    //    DataBaseName = driver.DatabaseName
+        //    //};
+        //    //var tableList = GetTableFromDb(dbSetting);
+        //    var connection = await DbFactory.CreateConnectionAsync(driver.DbType, driver.MapConnection());
+        //    var command = connection.CreateCommand();
+        //    command.CommandText = DbFactory.CreateSchemaView(driver.DbType).SchemaTableView;           
+        //    var reader = await command.ExecuteReaderAsync();
+        //    List<DataSourceTable> tableList = new List<DataSourceTable>();
+        //    while (reader.Read())
+        //    {
+        //        tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
+        //    }
+        //    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+        //    //Set SyncID for save
+        //    ViewBag.SyncID = driver.SyncDriverID;
 
 
-            return PartialView("_MappingData");
-        }
+        //    return PartialView("_MappingData");
+        //}
         #endregion
         #region Methods
         private ADUser SetUserInfo(string userName)

@@ -12,11 +12,11 @@ namespace CL.ActiveEngine.Core.Models
         public DbType DbType { get; set; }
         public string SyncName { get; set; }
         public string SyncDescription { get; set; }
-        public string ServerName { get; set; }
-        public string DatabaseName { get; set; }
-        public short? IntegratedSecurity { get; set; }
-        public string UserName { get; set; }
-        public string TnsConnection { get; set; }
+        //public string ServerName { get; set; }
+        //public string DatabaseName { get; set; }
+        //public short? IntegratedSecurity { get; set; }
+        //public string UserName { get; set; }
+        //public string TnsConnection { get; set; }
         public string TableName { get; set; }
         public SyncStatus SyncStatus { get; set; }
         [DataType(DataType.Password)]

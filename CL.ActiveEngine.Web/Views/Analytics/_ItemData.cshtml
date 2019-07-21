@@ -1,6 +1,14 @@
 ﻿@model IEnumerable<SyncLog>
 @{
     int rowSeq = 1;
+    int number = int.Parse(ViewBag.Pages.ToString());
+    int currentPage = int.Parse(ViewBag.CurrentPage.ToString());
+    int lastPage = int.Parse(ViewBag.LastPage.ToString());
+    //Routing value  
+    var type = Context.Request.Query["Type"];
+    var pageSize = Context.Request.Query["PageSize"];
+    var orderBy = Context.Request.Query["OrderBy"];
+    var findBuilder = ViewBag.FindBuilder as CL.ActiveEngine.Core.Models.Analytics.FindBuilder;
 }
 <div class="row top_tiles">
     <div class="animated flipInY col-lg-4 col-md-3 col-sm-6 col-xs-12">
@@ -57,42 +65,8 @@
                 <h2>Transaction Filters</h2>
 
                 <div class="clearfix"></div>
-
-
-
                 <div class="row">
-                    <form asp-action="search" method="get">
-                        <div class="col-md-3">
-                            <select class="form-control" name="Type">
-                                <option value="0">Select Action Type</option>
-                                <option value="1">All</option>
-                                <option value="2">Create</option>
-                                <option value="3">Update</option>
-                                <option value="4">All Errors</option>
-                                <option value="5">Constraint Errors</option>
-                                <option value="6">Policy Errors</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-control" name="PageSize">
-                                <option value="0">Select Page Size</option>
-                                <option >100</option>
-                                <option value="50">50</option>
-                                <option value="25">25</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-control" name="OrderBy">
-                                <option>Select Order</option>
-                                <option selected value="1">Descending Order</option>
-                                <option value="2">Ascending Order</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <button class="btn btn-primary">Search</button>
-                            <a asp-action="index" class="btn btn-default">Clear</a>
-                        </div>
-                    </form>
+                    @{ await Html.RenderPartialAsync("_ItemSearch", findBuilder);}
                 </div>
             </div>
 
@@ -139,6 +113,49 @@
                         }
                     </tbody>
                 </table>
+                <nav class="text-center">
+                    <ul class="pagination">
+
+                        @if (currentPage == 1)
+                        {
+                            <li class="page-item disabled">
+                                <a class="page-link" tabindex="-1">First</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link"  asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy"  asp-route-page="1">First</a>
+                            </li>
+                        }
+                        @for (int i = ViewBag.StartIndex; i < number; i++)
+                        {
+
+                            if (i == currentPage)
+                            {
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">@i <span class="sr-only">(current)</span></a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item"><a class="page-link"  asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
+                            }
+                        }
+                        @if (currentPage != lastPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link"  asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <a class="page-link">Last</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
             </div>
         </div>
         <!--Modal-->

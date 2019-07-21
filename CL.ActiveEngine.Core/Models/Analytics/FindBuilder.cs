@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CL.ActiveEngine.Core.Data.Automation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,8 +12,9 @@ namespace CL.ActiveEngine.Core.Models.Analytics
     /// </summary>
     public class FindBuilder
     {
-        public int Type { get; set; } //Action type
+        public ActionTypeOption Type { get; set; } //Action type
         public int PageSize { get; set; } //Page size
         public int OrderBy { get; set; }// Order By Descinding or asending 
+        public int? Page { get; set; }
     }
 }
