@@ -34,7 +34,7 @@
                         <a href="/" class="site_title">
                             <span>Synk</span>
                         </a>
-                    
+
                     </div>
                     <div class="clearfix"></div>
                     <!-- menu profile quick info -->
@@ -59,7 +59,7 @@
 
                                 </li>
                                 <li>
-                                    <a asp-action="index" asp-controller="analytics"><i class="fa fa-bar-chart-o"></i> Analytics </a>                                   
+                                    <a asp-action="index" asp-controller="analytics"><i class="fa fa-bar-chart-o"></i> Analytics </a>
                                 </li>
                                 <li>
                                     <a asp-action="index" asp-controller="sync"><i class="fa fa-exchange"></i> Synchronizing </a>
@@ -319,7 +319,10 @@
     <!-- NProgress -->
     <script src="~/vendors/nprogress/nprogress.js"></script>
     <!-- Chart.js -->
-    <script src="~/vendors/Chart.js/dist/Chart.min.js"></script>
+    @*<script src="~/vendors/Chart.js/dist/Chart.min.js"></script>*@
+    <script src="https://www.chartjs.org/dist/2.8.0/Chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+    <script src="https://www.chartjs.org/samples/latest/utils.js"></script>
     <!-- gauge.js -->
     <script src="~/vendors/gauge.js/dist/gauge.min.js"></script>
     <!-- bootstrap-progressbar -->
@@ -347,6 +350,7 @@
     <!-- bootstrap-daterangepicker -->
     <script src="~/vendors/moment/min/moment.min.js"></script>
     <script src="~/vendors/bootstrap-daterangepicker/daterangepicker.js"></script>
+    <script src="~/vendors/jquery-sparkline/dist/jquery.sparkline.min.js"></script>
     <!-- Custom Theme Scripts -->
     <script src="~/build/js/custom.js"></script>
     @RenderSection("Scripts", required: false)

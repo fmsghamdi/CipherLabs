@@ -801,7 +801,7 @@ if (typeof NProgress != 'undefined') {
 			
 		function init_sparklines() {
 			
-			if(typeof (jQuery.fn.sparkline) === 'undefined'){ return; }
+            if (typeof (jQuery.fn.sparkline) === 'undefined') { console.log("error"); return; }
 			console.log('init_sparklines'); 
 			
 			
