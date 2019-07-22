@@ -60,11 +60,7 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int?>("DataSourceID");
 
-                    b.Property<string>("DatabaseName");
-
                     b.Property<int>("DbType");
-
-                    b.Property<short?>("IntegratedSecurity");
 
                     b.Property<DateTime?>("LastRun");
 
@@ -88,8 +84,6 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("Scheduling");
 
-                    b.Property<string>("ServerName");
-
                     b.Property<string>("SyncDescription");
 
                     b.Property<string>("SyncName");
@@ -98,11 +92,7 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("TableName");
 
-                    b.Property<string>("TnsConnection");
-
                     b.Property<string>("UpdateChekerName");
-
-                    b.Property<string>("UserName");
 
                     b.HasKey("SyncDriverID");
 
