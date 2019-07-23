@@ -9,6 +9,7 @@ using CL.ActiveEngine.Core.Data;
 using System.IO;
 using Microsoft.EntityFrameworkCore;
 using CL.ActiveEngine.Core.Data.Automation;
+using CL.ActiveEngine.Core.Models.Analytics;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -17,15 +18,56 @@ namespace CL.ActiveEngine.Web.Controllers
         private readonly ActiveContext _context;
         public HomeController(ActiveContext context)
         {
-            var path=Directory.GetCurrentDirectory();
+            var path = Directory.GetCurrentDirectory();
             _context = context;
         }
         public async Task<IActionResult> Index()
         {
-            
-            var data = _context.SyncDrivers.ToList();
+            await SetWeeklySummaryBag();
             await SetDashboardBag();
             return View();
+        }
+
+        private async Task SetWeeklySummaryBag()
+        {
+            var data = await _context.TransactionSummaries.ToListAsync();
+            //Create DateTimeList
+            var dateList = new List<DateTime>();
+            var actionList = new List<ActionTypeOption>
+            {
+                ActionTypeOption.Create,
+                ActionTypeOption.Update,
+                ActionTypeOption.Error,
+                ActionTypeOption.Constraint,
+                ActionTypeOption.Policy
+            };
+
+            for (int i = 6; i >= 0; i--)
+            {
+
+                dateList.Add(DateTime.Now.AddDays(i * -1));
+            }
+            var allTransaction = new List<TrnsactionChart>();
+            dateList.ForEach(date =>
+            {
+                var result = data.Where(d => d.MyDay.Date == date.Date);
+                TrnsactionChart chart = new TrnsactionChart();
+                chart.DateLabel = date.Date;
+                chart.TrnsactionNumbers = new List<TrnsactionNumber>();
+                foreach (var action in actionList)
+                {
+                    var actionData = result.Where(a => a.ActionType == action).Select(a => new TrnsactionNumber { ActionType = a.ActionType, Total = a.TotalTransaction }).FirstOrDefault();
+                    if (actionData != null)
+                        chart.TrnsactionNumbers.Add(actionData);
+                    else
+                        chart.TrnsactionNumbers.Add(new TrnsactionNumber { ActionType = action, Total = 0 });
+
+                }
+                allTransaction.Add(chart);
+            });
+            ViewBag.WeeklySummary = allTransaction;
+
+         
         }
 
         private async Task SetDashboardBag()
@@ -33,7 +75,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var totalUsers = await _context.SyncLogs.CountAsync();
             ViewBag.TotalUser = totalUsers;
             //success
-            var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create || s.ActionType==ActionTypeOption.Update).CountAsync();
+            var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create || s.ActionType == ActionTypeOption.Update).CountAsync();
             ViewBag.Success = successUser;
             //faileds
             var failedUsers = await _context.SyncLogs.Where(s => s.ActionType >= ActionTypeOption.Error && s.ActionType <= ActionTypeOption.Constraint).CountAsync();

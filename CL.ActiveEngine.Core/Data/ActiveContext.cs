@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Analytics;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -20,6 +21,9 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<SyncLog> SyncLogs { get; set; }
         public DbSet<SyncTimer> SyncTimers { get; set; }
         public DbSet<SyncDataSource> SyncDataSources { get; set; }
+        #region Views
+        public DbQuery<TransactionSummary> TransactionSummaries { get; set; }
+        #endregion
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<SyncDriver>().ToTable("SyncDriver");
@@ -28,6 +32,8 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<SyncTransaction>().ToTable("SyncTransaction");
             modelBuilder.Entity<SyncTimer>().ToTable("SyncTimer");
             modelBuilder.Entity<SyncDataSource>().ToTable("SyncDataSource");
+            //Include the Database Views
+            modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
         }
     }
 }

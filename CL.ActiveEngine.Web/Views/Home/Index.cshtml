@@ -5,6 +5,27 @@
     var error = Math.Ceiling((double)ViewBag.Error / ViewBag.TotalUser * 100);
     var constraint = Math.Ceiling((double)ViewBag.Constraint / ViewBag.TotalUser * 100);
     var policy = Math.Ceiling((double)ViewBag.Policy / ViewBag.TotalUser * 100);
+    var weeklySummary = ViewBag.WeeklySummary as List<CL.ActiveEngine.Core.Models.Analytics.TrnsactionChart>;
+    var labelSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.DateLabel.ToShortDateString()).ToArray()));
+    var createSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
+    .Where(a => a.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
+    .Select(total => total.Total)).ToArray()));
+
+    var updateSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
+   .Where(a => a.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Update)
+   .Select(total => total.Total)).ToArray()));
+
+    var errorSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
+  .Where(a => a.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Error)
+  .Select(total => total.Total)).ToArray()));
+
+    var policySet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
+.Where(a => a.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Policy)
+.Select(total => total.Total)).ToArray()));
+
+    var constraintSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
+.Where(a => a.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Constraint)
+.Select(total => total.Total)).ToArray()));
 }
 <div class="row tile_count">
     <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
@@ -50,11 +71,11 @@
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel tile fixed_height_320">
             <div class="x_title">
-                <h2>Transaction Details</h2>
+                <h2>Transaction Summary (Last 7 days)</h2>
                 <div class="clearfix"></div>
             </div>
             <div class="chart-container" style="position:relative;margin:auto;height:80%;">
-                <canvas id="chart" ></canvas>
+                <canvas id="chart"></canvas>
             </div>
         </div>
     </div>
@@ -166,20 +187,6 @@
                     <li>
                         <a class="collapse-link"><i class="fa fa-chevron-up"></i></a>
                     </li>
-                    @*<li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-wrench"></i></a>
-                            <ul class="dropdown-menu" role="menu">
-                                <li>
-                                    <a href="#">Settings 1</a>
-                                </li>
-                                <li>
-                                    <a href="#">Settings 2</a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
-                            <a class="close-link"><i class="fa fa-close"></i></a>
-                        </li>*@
                 </ul>
                 <div class="clearfix"></div>
             </div>
@@ -252,43 +259,45 @@
 @section Scripts{
     <script>
         var settings = { create:@create, update:@update, error:@error, constraint:@constraint, policy:@policy};
-        new Chart(document.getElementById("chart"), {
+        //Get Array Value
+
+
+
+
+            new Chart(document.getElementById("chart"), {
             type: 'line',
             data: {
-                labels: [1500, 1600, 1700, 1750, 1800, 1850, 1900, 1950, 1999, 2050],
+                labels: @labelSet,
                 datasets: [{
-                    data: [86, 114, 106, 106, 107, 111, 133, 221, 783, 2478],
+                    data: @createSet,
                     label: "Create",
-                    borderColor: "#3e95cd",
-                    fill: false
-                }, {
-                    data: [282, 350, 411, 502, 635, 809, 947, 1402, 3700, 5267],
-                    label: "Update",
-                    borderColor: "#8e5ea2",
-                    fill: false
-                }, {
-                    data: [168, 170, 178, 190, 203, 276, 408, 547, 675, 734],
-                    label: "Error",
                     borderColor: "#3cba9f",
-                    fill: false
+                    fill: true
                 }, {
-                    data: [40, 20, 10, 16, 24, 38, 74, 167, 508, 784],
+                    data: @updateSet,
+                    label: "Update",
+                        borderColor: "#3e95cd" ,
+                    fill: true
+                }, {
+                    data: @errorSet,
+                    label: "Error",
+                        borderColor: "#c45850"  ,
+                    fill: true
+                }, {
+                    data: @constraintSet,
                     label: "Constraint",
-                    borderColor: "#e8c3b9",
-                    fill: false
+                        borderColor: "#8e5ea2" ,
+                    fill: true
                 }, {
-                    data: [6, 3, 2, 2, 7, 26, 82, 172, 312, 433],
+                    data: @policySet,
                     label: "Policy",
-                    borderColor: "#c45850",
-                    fill: false
+                        borderColor: "#e8c3b9",
+                    fill: true
                 }
                 ]
             },
             options: {
-                title: {
-                    display: true,
-                    text: 'World population per region (in millions)'
-                },
+              
                 maintainAspectRatio: false
             }
         });
