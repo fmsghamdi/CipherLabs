@@ -1,0 +1,48 @@
+﻿@model IEnumerable<SyncEvent>
+@{
+    int seq = 1;
+}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Pipelines</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <a asp-action="create" asp-controller="pipelines" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Pipeline</a>
+                @if (Model.Count() > 0)
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Pipeline Name</th>
+                                <th>Description</th>
+                                <td></td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pipe in Model)
+                            {
+                                <tr>
+                                    <th scope="row">@seq</th>
+                                    <td>@pipe.EventName</td>
+                                    <td>@pipe.EventDiscription</td>
+                                    <td></td>
+                                </tr>
+                                seq++;
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-info" role="alert">
+                        it's lonely here, create your first DataSource by click on <strong>New DataSource</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

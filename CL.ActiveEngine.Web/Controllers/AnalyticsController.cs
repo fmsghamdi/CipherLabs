@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
@@ -12,6 +13,8 @@ using CL.ActiveEngine.Core.Models.Analytics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -28,24 +31,85 @@ namespace CL.ActiveEngine.Web.Controllers
             await SetDashboardBag();
             int skipSize = ((page ?? 1) - 1) * 100;
             //Load 100 default
-            var logReport = await _context.SyncLogs.OrderByDescending(s => s.CreateAt)                
+            var logReport = await _context.SyncLogs.OrderByDescending(s => s.CreateAt)
                 .Skip(skipSize)
                 .Take(100)
                 .ToListAsync();
-            SetUpPagination(page ?? 1);
+            SetUpPagination(currentPage: page ?? 1);
             return View("_ItemData", logReport); //if empty
         }
 
+        #region Excel
+        public IActionResult Export()
+        {
+            //Load all SyncLogs
+            var logs = _context.SyncLogs.ToList();
+            var file = new MemoryStream();
+            int index = 2;
+            using (ExcelPackage package = new ExcelPackage(file))
+            {
+                ExcelWorksheet workSheet = package.Workbook.Worksheets.Add("Synk");
+                workSheet.Cells["A1:D1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                workSheet.Cells["A1:D1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Azure);
+                workSheet.Cells.AutoFitColumns();
+                workSheet.Cells[1, 1].Value = "Item ID";
+                workSheet.Cells[1, 2].Value = "Action Type";
+                workSheet.Cells[1, 3].Value = "Item Status";
+                workSheet.Cells[1, 4].Value = "Message";
+              
+                foreach (var log in logs)
+                {
 
+
+                    workSheet.Cells[index, 1].Value = log.ItemID;
+                    workSheet.Cells[index, 2].Value = log.ActionType;
+
+                    if (log.ActionType == ActionTypeOption.Create)
+                        workSheet.Cells[index, 3].Value = "Item Created";
+                    else if (log.ActionType == ActionTypeOption.Update)
+                        workSheet.Cells[index, 3].Value = "Item Updated";
+                    else
+                        workSheet.Cells[index, 3].Value = "Unable to sync item";
+
+                    if (log.ActionType == ActionTypeOption.Error)
+                        workSheet.Cells[index, 4].Value = log.Exception;
+                    else
+                        workSheet.Cells[index, 4].Value = log.Message;
+                    index++;
+                }
+
+                //Response.ContentType = 
+                //Response.AddHeader("content-disposition", "attachment;filename=" + HttpUtility.UrlEncode("Logs.xlsx", System.Text.Encoding.UTF8));
+                System.Net.Mime.ContentDisposition cd = new System.Net.Mime.ContentDisposition
+                {
+                    FileName = $"logs-{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx",
+                    Inline = true  // false = prompt the user for downloading;  true = browser to try to show the file inline
+                };
+                Response.Headers.Add("Content-Disposition", cd.ToString());
+                Response.Headers.Add("X-Content-Type-Options", "nosniff");
+                return File(package.GetAsByteArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            }
+
+        }
+        #endregion
         #region API
         public async Task<IActionResult> GetItem(int id, ActionTypeOption type)
         {
-            if (type == ActionTypeOption.Create || type == ActionTypeOption.Update)
+            if (type == ActionTypeOption.Create || type == ActionTypeOption.Update || type == ActionTypeOption.Error)
             {
                 var item = await _context.SyncLogs.Where(s => s.SyncLogID == id).FirstOrDefaultAsync();
+                if (type == ActionTypeOption.Error)
+                {
+                    //declare dictionary
+                    var errorData = new Dictionary<string, string>();
+                    errorData.Add("Error Description", item.Exception);
+                    return PartialView("_ItemDetails", errorData);
+                }
+
                 var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.Data);
                 return PartialView("_ItemCreated", data);
             }
+
             //Get transaction ID
             var itemDetail = await _context.SyncLogs.Where(s => s.SyncLogID == id).Select(s => new { s.SyncTransactionID, s.ItemID }).FirstOrDefaultAsync();
             //Get Driver id
@@ -96,7 +160,7 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         #endregion
         #region Dashboard
-        private async Task SetDashboardBag(FindBuilder builder=null)
+        private async Task SetDashboardBag(FindBuilder builder = null)
         {
             var totalUsers = await _context.SyncLogs.CountAsync();
             ViewBag.TotalUser = totalUsers;
@@ -123,48 +187,53 @@ namespace CL.ActiveEngine.Web.Controllers
 
         public async Task<IActionResult> Search(FindBuilder find)
         {
-            
-            await SetDashboardBag(find);
+
+            //Declare total account
+            int totalCount;
 
             int pageSize = 100;
             if (find.PageSize > 0)
                 pageSize = find.PageSize;
 
-            SetUpPagination(find.Page??1);
             //Consider pagination
             int skipSize = ((find.Page ?? 1) - 1) * 100; //Default pageSize
-            
+
             IQueryable<SyncLog> logReport;
+            //Check oreder by
+            if (find.OrderBy == 1)
+                logReport = _context.SyncLogs.OrderByDescending(s => s.CreateAt);
+            else if (find.OrderBy == 2)
+                logReport = _context.SyncLogs.OrderBy(s => s.CreateAt);
+            else //Default descnding
+                logReport = _context.SyncLogs.OrderByDescending(s => s.CreateAt);
             //Check type
             if (find.Type == ActionTypeOption.NoAction)
-                logReport = _context.SyncLogs.Skip(skipSize).Take(pageSize);
+            {
+                totalCount = await _context.SyncLogs.CountAsync();
+                logReport = logReport.Skip(skipSize).Take(pageSize);
+            }
             else
             {
                 Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == find.Type;
-                logReport = _context.SyncLogs.Where(actionType).Skip(pageSize).Take(pageSize);
+                //Count the total
+                totalCount = await _context.SyncLogs.Where(actionType).CountAsync();
+                logReport = logReport.Where(actionType).Skip(skipSize).Take(pageSize);
             }
-            //Check oreder by
-            if (find.OrderBy == 1)
-                logReport = logReport.OrderByDescending(s => s.CreateAt);
-            else if (find.OrderBy == 2)
-                logReport = logReport.OrderBy(s => s.CreateAt);
-            else //Default descnding
-                logReport = logReport.OrderByDescending(s => s.CreateAt);
-
-          
-
-           
-
             var logReportList = await logReport.ToListAsync();
+
+            SetUpPagination(totalCount, find.Page ?? 1);
+            await SetDashboardBag(find);
             return View("_ItemData", logReportList); //if empty
         }
         #endregion
         #region Pagination
-        private void SetUpPagination(int? currentPage = 1)
+        private void SetUpPagination(int totalCount = 0, int? currentPage = 1)
         {
             int pageSize = 100;
             //Get Count of synclogs
-            var totalCount = _context.SyncLogs.Count();
+            if (totalCount == 0)
+                totalCount = _context.SyncLogs.Count();
+
             var allPages = Calculator.TotalPages(pageSize, totalCount);
 
             var pageChunk = allPages - currentPage;
@@ -188,7 +257,7 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.CurrentPage = currentPage;
             ViewBag.StartIndex = startIndex;
             if (currentPage == allPages) //mean reach to the end
-                ViewBag.Pages = allPages+1; //just for indicator
+                ViewBag.Pages = allPages + 1; //just for indicator
             else
                 ViewBag.Pages = (startIndex) + 10;// Increase by page size and increase 1 for value
         }

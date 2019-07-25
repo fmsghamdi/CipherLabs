@@ -3,16 +3,15 @@
     var pageNo = Context.Request.Query["page"];
 }
 <form asp-action="search" method="get">
-    <input hidden asp-for="Page" value="@pageNo" />
     <div class="col-md-3">
         <select class="form-control" asp-for="Type">
             <option value="0">Select Action Type</option>
             <option value="1">All</option>
             <option value="2">Create</option>
             <option value="3">Update</option>
-            <option value="4">All Errors</option>
-            <option value="5">Constraint Errors</option>
-            <option value="6">Policy Errors</option>
+            <option value="4">Errors</option>
+            <option value="5">Policy</option>
+            <option value="6">Constraint</option>
         </select>
     </div>
     <div class="col-md-3">
@@ -26,7 +25,7 @@
     <div class="col-md-3">
         <select class="form-control" asp-for="OrderBy">
             <option>Select Order</option>
-            <option selected value="1">Descending Order</option>
+            <option value="1">Descending Order</option>
             <option value="2">Ascending Order</option>
         </select>
     </div>

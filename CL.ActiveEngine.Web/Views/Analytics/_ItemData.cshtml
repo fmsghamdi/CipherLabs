@@ -4,7 +4,7 @@
     int number = int.Parse(ViewBag.Pages.ToString());
     int currentPage = int.Parse(ViewBag.CurrentPage.ToString());
     int lastPage = int.Parse(ViewBag.LastPage.ToString());
-    //Routing value  
+    //Routing value
     var type = Context.Request.Query["Type"];
     var pageSize = Context.Request.Query["PageSize"];
     var orderBy = Context.Request.Query["OrderBy"];
@@ -71,6 +71,7 @@
             </div>
 
             <div class="x_content">
+                <a asp-action="Export" id="exportButton" class="btn  btn-success clearfix" title="Export to excel"><span class="fa fa-file-excel-o"> Export</span></a>
                 <table class="table table-striped jambo_table bulk_action">
                     <thead>
                         <tr>
@@ -79,7 +80,7 @@
                             <th>Create At</th>
                             <th>Item Status</th>
                             <th>Action Type</th>
-                            <th>Message</th>
+                            <th width="40%">Message</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -104,7 +105,14 @@
                                     <td>Unable to sync item</td>
                                 }
                                 <td>@log.ActionType</td>
-                                <td>@log.Message</td>
+                                @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Error)
+                                {
+                                    <td>@log.Exception</td>
+                                }
+                                else
+                                {
+                                    <td>@log.Message</td>
+                                }
                                 <td>
                                     <a data-toggle="tooltip" data-placement="top" data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" title="More details" class="btn btn-primary edit"><span class="fa fa-edit"></span></a>
                                 </td>
@@ -125,7 +133,7 @@
                         else
                         {
                             <li class="page-item">
-                                <a class="page-link"  asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy"  asp-route-page="1">First</a>
+                                <a class="page-link" asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="1">First</a>
                             </li>
                         }
                         @for (int i = ViewBag.StartIndex; i < number; i++)
@@ -139,13 +147,13 @@
                             }
                             else
                             {
-                                <li class="page-item"><a class="page-link"  asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
+                                <li class="page-item"><a class="page-link" asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
                             }
                         }
                         @if (currentPage != lastPage)
                         {
                             <li class="page-item">
-                                <a class="page-link"  asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
+                                <a class="page-link" asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
                             </li>
                         }
                         else
