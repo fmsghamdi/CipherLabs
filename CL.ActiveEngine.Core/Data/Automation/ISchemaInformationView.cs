@@ -18,6 +18,7 @@
         /// Get all datetime column based on table name
         /// </summary>
         string SchemaColumnDateTimeView { get; }
+        string SchemaColumnNoDateView { get; }
         /// <summary>
         /// Get Primart Key list based on Table
         /// </summary>

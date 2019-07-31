@@ -48,5 +48,7 @@
         public string UpdatePaginationView => "select {0},{1},{2} from {3}  where {4} > @lastRun  or ({5} > @lastRun ) order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
 
         public string SelectItemView => "select {0} from {1} where {2}=@pk";
+
+        public string SchemaColumnNoDateView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE <>'datetime' and TABLE_NAME=@tableName";
     }
 }

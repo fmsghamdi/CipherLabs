@@ -1,0 +1,11 @@
+﻿@model Dictionary<string, dynamic>
+
+@foreach (var item in Model)
+{
+    <div class="form-group">
+        <label>
+            @item.Key
+        </label>
+        <input type="text" readonly class="form-control" value="@item.Value" />
+    </div>
+}

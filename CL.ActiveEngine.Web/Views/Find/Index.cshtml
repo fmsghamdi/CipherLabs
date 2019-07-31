@@ -1,0 +1,86 @@
+﻿@model List<CL.ActiveEngine.Core.Models.Find.ItemData>
+<form method="post">
+    <select id="syncList" name="syncList" asp-items="ViewBag.SyncList">
+        <option></option>
+    </select>
+    <select id="dataSource" name="dataSource">
+        <option></option>
+    </select>
+    <input type="text" id="keyword" name="keyword" />
+    <input type="submit" class="btn btn-success" value="Find" />
+</form>
+<div>
+    <table class="table table-striped jambo_table bulk_action">
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Item Value</th>
+                <th>Created At</th>
+                <th>Modified At</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ItemName</td>
+                        <td>@item.ItemValue</td>
+                        <td>@item.CreatedAt</td>
+                        <td>@item.UpdatedAt</td>
+                        <td><a href="#" id="more" data-item-id="@item.ItemValue" data-item-sync="@item.SyncDriverID"> <i class="fa fa-info"></i> <strong>More Details</strong> </a></td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Item Details</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="form"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $("#syncList").change(function () {
+            var id = $(this).val();
+            $.get("/find/metadata/" + id, function (data) {
+                $.each(data, function (key, model) {
+                    //Use the Option() constructor to create a new HTMLOptionElement.
+                    var option = new Option(model.objName, model.objName);
+                    //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                    $(option).html(model.objName);
+                    //Append the option to our Select element.
+                    $("#dataSource").append(option);
+                });
+            });
+        });
+        $("#more").click(function () {
+
+            var itemId = $(this).data("item-id");
+            var actionId = $(this).data("item-sync");
+           
+            $.get("/find/Details/" + itemId + "?sync=" + actionId, function (data) {
+                $("#form").html(data);
+                $("#exampleModal").modal("show");
+            });
+
+        });
+    </script>
+}

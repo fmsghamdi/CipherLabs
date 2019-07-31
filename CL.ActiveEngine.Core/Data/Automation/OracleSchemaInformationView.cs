@@ -17,13 +17,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string SchemaColumnDateTimeView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type='DATE'";
 
-        //        string colum = @" SELECT cols.table_name, cols.column_name
-        //    FROM all_constraints cons, all_cons_columns cols
-        //   WHERE     cols.table_name = :table_name
-        //         AND cons.constraint_type = 'P'
-        //         AND cons.constraint_name = cols.constraint_name
-        //         AND cons.owner = cols.owner
-        //ORDER BY cols.table_name, cols.position";
+      
 
         public string SchemaPKColumnView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name";
 
@@ -49,5 +43,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             ORDER BY line_number";
 
         public string SelectItemView => "select {0} from {1} where {2}=:pk";
+
+        public string SchemaColumnNoDateView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type<>'DATE'";
     }
 }
