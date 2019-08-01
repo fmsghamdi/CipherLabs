@@ -4,12 +4,14 @@ using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Find;
 using CL.ActiveEngine.Web.Models;
+using CL.Entity.SyncAD;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -34,7 +36,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Get Table Name
             var syncDriver = _context.SyncDrivers.Include(s => s.SyncDataSource)
                 .Where(s => s.SyncDriverID == syncList)
-                .Select(s => new {s.OrderByName,s.UpdateChekerName, s.PKName, s.TableName, s.SyncDataSource })
+                .Select(s => new { s.OrderByName, s.UpdateChekerName, s.PKName, s.TableName, s.SyncDataSource })
                 .FirstOrDefault();
             List<ItemData> data = new List<ItemData>();
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
@@ -46,18 +48,19 @@ namespace CL.ActiveEngine.Web.Controllers
                     //command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
                     List<DbColumn> columnList = new List<DbColumn>();
-                  
+
                     while (reader.Read())
                     {
-                       // string pkName = reader[syncDriver.PKName].ToString();
-                        data.Add(new ItemData{
-                           ItemName =syncDriver.PKName,
-                           ItemValue= reader[syncDriver.PKName].ToString(),
-                           CreatedAt=reader[syncDriver.OrderByName] as DateTime?,
-                           UpdatedAt=reader[syncDriver.UpdateChekerName] as DateTime?,
-                           SyncDriverID=syncList
+                        // string pkName = reader[syncDriver.PKName].ToString();
+                        data.Add(new ItemData
+                        {
+                            ItemName = syncDriver.PKName,
+                            ItemValue = reader[syncDriver.PKName].ToString(),
+                            CreatedAt = reader[syncDriver.OrderByName] as DateTime?,
+                            UpdatedAt = reader[syncDriver.UpdateChekerName] as DateTime?,
+                            SyncDriverID = syncList
 
-                             
+
                         });
                     }
                 }
@@ -73,16 +76,15 @@ namespace CL.ActiveEngine.Web.Controllers
 
                 .FirstOrDefault();
             //get ad name
-            var dbColumn = _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == sync)
+            var syncColumns = _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == sync)
                 .ToList();
-            var dbEmployeeID = dbColumn.Where(c => c.AttributeName == "employeeID").Select(s => s.ColumnName).FirstOrDefault();
+            var columnlist = string.Join(",", syncColumns.Select(s => s.ColumnName));
             //Open Connection and get employeeID based on pk
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
             {
                 using (var command = connection.CreateCommand())
                 {
-#warning need to change
-                    command.CommandText = $"select {dbEmployeeID} from {syncDriver.TableName} where {syncDriver.PKName}=:itemID";
+                    command.CommandText = $"select {columnlist} from {syncDriver.TableName} where {syncDriver.PKName}=:itemID";
                     //Get Parameter provider 
                     var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType);
                     var parm = command.CreateParameter();
@@ -90,15 +92,47 @@ namespace CL.ActiveEngine.Web.Controllers
                     parm.Value = id;
                     command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
-                    List<DbColumn> columnList = new List<DbColumn>();
-                    string employeeID=string.Empty;
+
+                    BasicData basicData = new BasicData();
                     while (reader.Read())
                     {
-                        employeeID = reader[dbEmployeeID].ToString();
 
+                        basicData.Items = new List<DbMapperAD>();
+
+                        foreach (var column in syncColumns)
+                        {
+                            DbMapperAD map = new DbMapperAD();
+                            StringBuilder columnBuilder = new StringBuilder();
+                            var cols = column.ColumnName.Split(',');
+                            map.ColumnName = column.ColumnName;
+                            int colIndex = 1;
+                            foreach (var ccol in cols)
+                            {
+
+                                if (column.DynamicType == true) //Mean value from db
+                                {
+                                    columnBuilder.Append(reader[ccol]);
+                                    //Append the values of each col in seprate
+                                    if (cols.Count() > 1)
+                                        map.AddItem(ccol, reader[ccol]);
+                                    if (colIndex < cols.Count())
+                                        columnBuilder.Append(" ");
+                                    colIndex++;
+                                }
+                                else //static Value
+                                {
+                                    columnBuilder.Append(ccol);
+                                }
+                            }
+                            map.ColumnValue = columnBuilder.ToString();
+                            map.AttributeName = column.AttributeName;
+                            map.ItemName = column.ItemName;
+                            basicData.Items.Add(map);
+                        }
                     }
-                    Dictionary<string, dynamic> userAdData = new Dictionary<string, dynamic>();
-
+                    //Get employee ID
+                    var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
+                        .Select(i => i.ColumnValue).FirstOrDefault();
                     using (PrincipalContext context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name, "activeeng", "AC.369"))
                     {
                         using (UserPrincipal user = new UserPrincipal(context))
@@ -115,18 +149,17 @@ namespace CL.ActiveEngine.Web.Controllers
                                 ///
                                 var adUser = ps.FindOne();
                                 var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
-                                foreach(var column in dbColumn)
+                                foreach (var item in basicData.Items)
                                 {
-                                    userAdData.Add(column.AttributeName, userObject.Properties[column.AttributeName]?.Value);
+                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
                                 }
-                                return PartialView("_ItemSearch",userAdData); 
                             }
                         }
                     }
-
+                    return PartialView("_ItemSearch",basicData);
                 }
             }
-           
+
         }
         private async Task SetDriverBagAsync()
         {
