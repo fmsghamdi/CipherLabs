@@ -107,7 +107,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
 
                 var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.Data);
-                return PartialView("_ItemCreated", data);
+                return PartialView("_ItemDetails", data);
             }
 
             //Get transaction ID

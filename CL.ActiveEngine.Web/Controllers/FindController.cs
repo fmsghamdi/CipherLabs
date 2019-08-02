@@ -31,11 +31,13 @@ namespace CL.ActiveEngine.Web.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Index(int syncList, string dataSource, string keyword)
+        public async Task<IActionResult> Index(FindQuery query)
         {
+            if (query.SyncName == 0 || string.IsNullOrEmpty(query.ItemName) || string.IsNullOrEmpty(query.KeyWord))
+                return View();
             //Get Table Name
             var syncDriver = _context.SyncDrivers.Include(s => s.SyncDataSource)
-                .Where(s => s.SyncDriverID == syncList)
+                .Where(s => s.SyncDriverID == query.SyncName)
                 .Select(s => new { s.OrderByName, s.UpdateChekerName, s.PKName, s.TableName, s.SyncDataSource })
                 .FirstOrDefault();
             List<ItemData> data = new List<ItemData>();
@@ -43,7 +45,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = $"select {syncDriver.PKName},{syncDriver.OrderByName},{syncDriver.UpdateChekerName} from {syncDriver.TableName} where {dataSource} like '%{keyword}%'";
+                    command.CommandText = $"select {syncDriver.PKName},{syncDriver.OrderByName},{syncDriver.UpdateChekerName} from {syncDriver.TableName} where {query.ItemName} like '%{query.KeyWord}%'";
                     //Get Parameter provider                                      
                     //command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
@@ -58,13 +60,14 @@ namespace CL.ActiveEngine.Web.Controllers
                             ItemValue = reader[syncDriver.PKName].ToString(),
                             CreatedAt = reader[syncDriver.OrderByName] as DateTime?,
                             UpdatedAt = reader[syncDriver.UpdateChekerName] as DateTime?,
-                            SyncDriverID = syncList
+                            SyncDriverID = query.SyncName
 
 
                         });
                     }
                 }
             }
+            ViewBag.FindResult = query;
             return View(data);
         }
         public async Task<IActionResult> Details(string id, int sync)
@@ -72,7 +75,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Load PK from driver
             var syncDriver = _context.SyncDrivers.Include(s => s.SyncDataSource)
                .Where(s => s.SyncDriverID == sync)
-                .Select(s => new { s.SyncDataSource, s.PKName, s.TableName })
+                .Select(s => new { s.OrderByName, s.UpdateChekerName, s.SyncDataSource, s.PKName, s.TableName })
 
                 .FirstOrDefault();
             //get ad name
@@ -84,7 +87,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = $"select {columnlist} from {syncDriver.TableName} where {syncDriver.PKName}=:itemID";
+                    command.CommandText = $"select {columnlist},{syncDriver.OrderByName},{syncDriver.UpdateChekerName} from {syncDriver.TableName} where {syncDriver.PKName}=:itemID";
                     //Get Parameter provider 
                     var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType);
                     var parm = command.CreateParameter();
@@ -99,9 +102,20 @@ namespace CL.ActiveEngine.Web.Controllers
 
                         basicData.Items = new List<DbMapperAD>();
 
+                        //Added Entry Date
+                        DbMapperAD map = new DbMapperAD();
+                        map.ColumnName = syncDriver.OrderByName;
+                        map.ColumnValue = reader[syncDriver.OrderByName];
+
+                        basicData.Items.Add(map);
+                        //Added update date
+                        map = new DbMapperAD();
+                        map.ColumnName = syncDriver.UpdateChekerName;
+                        map.ColumnValue = reader[syncDriver.UpdateChekerName];
+                        basicData.Items.Add(map);
                         foreach (var column in syncColumns)
                         {
-                            DbMapperAD map = new DbMapperAD();
+                            map = new DbMapperAD();
                             StringBuilder columnBuilder = new StringBuilder();
                             var cols = column.ColumnName.Split(',');
                             map.ColumnName = column.ColumnName;
@@ -148,15 +162,29 @@ namespace CL.ActiveEngine.Web.Controllers
                                 //// that match the supplied user principal object. 
                                 ///
                                 var adUser = ps.FindOne();
-                                var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
-                                foreach (var item in basicData.Items)
+                                if (adUser != null)
                                 {
-                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
+                                    foreach (var item in basicData.Items)
+                                    {
+                                        if (item.ColumnName == syncDriver.OrderByName)
+                                        {
+                                            item.AttributeName = "whenCreated";
+                                            item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                        }
+                                        else if (item.ColumnName == syncDriver.UpdateChekerName)
+                                        {
+                                            item.AttributeName = "whenUpdated";
+                                            item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                        }
+                                        else
+                                            item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    }
                                 }
                             }
                         }
                     }
-                    return PartialView("_ItemSearch",basicData);
+                    return PartialView("_ItemSearch", basicData);
                 }
             }
 
@@ -192,7 +220,7 @@ namespace CL.ActiveEngine.Web.Controllers
                             ColumnName = reader["COLUMN_NAME"].ToString()
                         });
                     }
-
+                    columnList = columnList.OrderBy(c => c.ColumnName).ToList();
                     return Json(columnList.Select(c => new { objName = c.ColumnName }));
 
                 }

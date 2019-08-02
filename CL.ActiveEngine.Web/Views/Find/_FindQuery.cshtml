@@ -1,0 +1,19 @@
+﻿@model CL.ActiveEngine.Core.Models.Find.FindQuery
+<form method="post">
+    <div class="col-md-3 col-sm-6 col-xs-12 form-group has-feedback">
+        <select asp-for="SyncName" asp-items="ViewBag.SyncList" class="form-control col-md-4 col-xs-12">
+            <option value="" selected disabled>Select Sync</option>
+        </select>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12 form-group has-feedback">
+        <select asp-for="ItemName" class="form-control col-md-4 col-xs-12">
+            <option value="" selected disabled>Select Column</option>
+        </select>
+    </div>
+    <div class="col-md-4 col-sm-6 col-xs-12 form-group has-feedback">
+        <input type="text" asp-for="KeyWord" class="form-control col-md-4 col-xs-12" />
+        <span class="input-group-btn">
+            <button class="btn btn-primary">Find</button>
+        </span>
+    </div>
+</form>
