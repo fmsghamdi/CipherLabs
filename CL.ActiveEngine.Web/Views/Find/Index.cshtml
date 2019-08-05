@@ -68,8 +68,10 @@
         </div>
     </div>
 </div>
-</div>
+
 @section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $("#SyncName").change(function () {
             var id = $(this).val();
@@ -95,6 +97,6 @@
             });
 
         });
-
+        $("#ItemName").select2();
     </script>
 }

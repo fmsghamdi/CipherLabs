@@ -68,6 +68,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
             ViewBag.FindResult = query;
+            await SetDriverBagAsync();
             return View(data);
         }
         public async Task<IActionResult> Details(string id, int sync)
