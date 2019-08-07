@@ -31,5 +31,12 @@
         string TotalUpdatePageCount { get; }
         string UpdatePaginationView { get; }
         string SelectItemView { get; }
+        /// <summary>
+        /// View used to retrive item information
+        /// </summary>
+        string FindItemView { get; }
+        /// <summary>
+        /// </summary>
+        string FindItemDetailView { get; }
     }
 }

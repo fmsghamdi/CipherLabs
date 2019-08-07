@@ -16,6 +16,12 @@
 
                 @if (Model != null)
                 {
+                    if (Model.Count == 20)
+                    {
+                        <div class="alert alert-info" role="alert">
+                            For matter of performnace results limited to 20 item !
+                        </div>
+                    }
                     <div>
                         <table class="table table-striped jambo_table bulk_action">
                             <thead>

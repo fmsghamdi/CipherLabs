@@ -45,5 +45,9 @@ namespace CL.ActiveEngine.Core.Data.Automation
         public string SelectItemView => "select {0} from {1} where {2}=:pk";
 
         public string SchemaColumnNoDateView => "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS where Table_Name=:table_name and data_type<>'DATE'";
+
+        public string FindItemView => "select {0},{1},{2} from {3} where {4} like '%{5}%' where rownum<=20";
+
+        public string FindItemDetailView => "select {0},{1},{2} from {3} where {4}=:pk";
     }
 }

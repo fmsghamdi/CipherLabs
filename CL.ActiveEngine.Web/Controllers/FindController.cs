@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.DirectoryServices;
-using System.DirectoryServices.AccountManagement;
-using System.DirectoryServices.ActiveDirectory;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Find;
@@ -15,6 +7,14 @@ using CL.Entity.SyncAD;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.DirectoryServices;
+using System.DirectoryServices.AccountManagement;
+using System.DirectoryServices.ActiveDirectory;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -28,6 +28,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             await SetDriverBagAsync();
+         
             return View();
         }
         [HttpPost]
@@ -41,16 +42,18 @@ namespace CL.ActiveEngine.Web.Controllers
                 .Select(s => new { s.OrderByName, s.UpdateChekerName, s.PKName, s.TableName, s.SyncDataSource })
                 .FirstOrDefault();
             List<ItemData> data = new List<ItemData>();
+            //1- Define Connection
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
             {
+                //2- Define Command
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = $"select {syncDriver.PKName},{syncDriver.OrderByName},{syncDriver.UpdateChekerName} from {syncDriver.TableName} where {query.ItemName} like '%{query.KeyWord}%'";
+                    //3- Define View
+                    var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemView;
+                    command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord);
                     //Get Parameter provider                                      
                     //command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
-                    List<DbColumn> columnList = new List<DbColumn>();
-
                     while (reader.Read())
                     {
                         // string pkName = reader[syncDriver.PKName].ToString();
@@ -68,6 +71,8 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
             ViewBag.FindResult = query;
+            var columnList = await GetDataSourceColumns(query.SyncName);          
+            ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
             await SetDriverBagAsync();
             return View(data);
         }
@@ -88,15 +93,15 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = $"select {columnlist},{syncDriver.OrderByName},{syncDriver.UpdateChekerName} from {syncDriver.TableName} where {syncDriver.PKName}=:itemID";
+                    var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemDetailView;
+                    command.CommandText = string.Format(findDetailView, columnlist, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
                     //Get Parameter provider 
-                    var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType);
+                    var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
                     var parm = command.CreateParameter();
-                    parm.ParameterName = ":itemID";
+                    parm.ParameterName = dbParameter;
                     parm.Value = id;
                     command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
-
                     BasicData basicData = new BasicData();
                     while (reader.Read())
                     {
@@ -145,10 +150,12 @@ namespace CL.ActiveEngine.Web.Controllers
                             basicData.Items.Add(map);
                         }
                     }
+                    //Close the reader
+                    reader.Close();
                     //Get employee ID
                     var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
                         .Select(i => i.ColumnValue).FirstOrDefault();
-                    using (PrincipalContext context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name, "activeeng", "AC.369"))
+                    using (PrincipalContext context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name))//, "activeeng", "AC.369"))
                     {
                         using (UserPrincipal user = new UserPrincipal(context))
                         {
@@ -175,7 +182,7 @@ namespace CL.ActiveEngine.Web.Controllers
                                         }
                                         else if (item.ColumnName == syncDriver.UpdateChekerName)
                                         {
-                                            item.AttributeName = "whenUpdated";
+                                            item.AttributeName = "whenChanged";
                                             item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
                                         }
                                         else
@@ -198,7 +205,12 @@ namespace CL.ActiveEngine.Web.Controllers
 
         public async Task<IActionResult> MetaData(int id)
         {
+            var columnList = await GetDataSourceColumns(id);
+            return Json(columnList.Select(c => new { objName = c.ColumnName }));
+        }
 
+        private async Task<List<DbColumn>> GetDataSourceColumns(int id)
+        {
             var syncDriver = await _context.SyncDrivers.Include(s => s.SyncDataSource)
                  .Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
@@ -222,7 +234,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         });
                     }
                     columnList = columnList.OrderBy(c => c.ColumnName).ToList();
-                    return Json(columnList.Select(c => new { objName = c.ColumnName }));
+                    return columnList;
 
                 }
             }
