@@ -194,11 +194,11 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<DateTime?>("SyncFinished");
 
+                    b.Property<bool>("SyncInstant");
+
                     b.Property<int>("SyncMode");
 
-                    b.Property<DateTime>("SyncStarted");
-
-                    b.Property<int>("TotalCounts");
+                    b.Property<DateTime?>("SyncStarted");
 
                     b.HasKey("SyncTransactionID");
 

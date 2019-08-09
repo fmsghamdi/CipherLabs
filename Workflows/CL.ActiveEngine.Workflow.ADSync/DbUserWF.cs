@@ -41,13 +41,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 .ToListAsync();
 
             if (driverList.Count == 0)
-               driverList = await _context.SyncDrivers
-               .Include(s => s.SyncDataSource)
-               .Where(s => s.SyncStatus == SyncStatus.Configured
-               || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
+                driverList = await _context.SyncDrivers
+                .Include(s => s.SyncDataSource)
+                .Where(s => s.SyncStatus == SyncStatus.Configured
+                || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
-#if DEBUG
+#if DEBUGd
                 if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
                     continue;
 #endif
@@ -247,61 +247,125 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
         private async Task<(SyncTransaction transaction, int totalRows)> InitTransactionSync(SyncDriver driver, DbConnection connection)
         {
-            int objectCounts = 0;
-            //Get the partial if exist
-            var partialSync = _context.SyncTransactions
-                .Where(sync => sync.SyncMode == SyncMode.Partial && !sync.SyncFinished.HasValue)
-                .OrderByDescending(sync => sync.SyncTransactionID)
-                .AsNoTracking()
-                .FirstOrDefault();
+            int totalRows = 0;
+            //Fist run the full sync if not exist
 
-            if (partialSync != null)
+            //First check if there is a running transaction
+            var existedSync = await _context.SyncTransactions.Where(s => s.SyncDriverID == driver.SyncDriverID
+              && s.SyncStarted != null && s.SyncFinished == null).AsNoTracking().FirstOrDefaultAsync();
+            if (existedSync != null)
             {
-                return (partialSync, objectCounts = partialSync.TotalCounts);
+                if (existedSync.SyncMode == SyncMode.Full)
+                    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                else
+                    //Get update counts
+                    totalRows = await TotalRowsUpdateAsync(connection, driver);
+                return (existedSync, totalRows);
             }
 
-            //Check if full method completed
-            var fullSync = await _context.SyncTransactions
-                .AsNoTracking()
-                .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full)
-                .FirstOrDefaultAsync();
-
-            if (fullSync != null && fullSync.SyncFinished.HasValue) //Mean create a partial sync
+            //Second check if there is transication run for future (From sync screen mode settings)
+            existedSync = await _context.SyncTransactions.Where(s => s.SyncDriverID == driver.SyncDriverID
+               && s.SyncStarted == null).AsNoTracking().FirstOrDefaultAsync();
+            if (existedSync != null)
             {
-                //Set update total roiws 
-                objectCounts = await TotalRowsUpdateAsync(connection, driver);
-                partialSync = new SyncTransaction
+                if (existedSync.SyncMode == SyncMode.Full)
+                    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                else
+                    totalRows = await TotalRowsUpdateAsync(connection, driver);
+                return (existedSync, totalRows);
+            }
+
+            var newSync = await _context.SyncTransactions
+            .Where(s => s.SyncDriverID == driver.SyncDriverID)
+            .OrderByDescending(s => s.SyncTransactionID)
+            .FirstOrDefaultAsync();
+            if (newSync == null)
+            {
+                totalRows = await TotalRowsAsync(connection, driver.TableName);
+                newSync = new SyncTransaction
+                {
+                    SyncDriverID = driver.SyncDriverID,
+                    SyncStarted = DateTime.Now,
+                    CurrentPage = 0,
+                    SyncMode = SyncMode.Full
+                };
+                _context.SyncTransactions.Add(newSync);
+                await _context.SaveChangesAsync();
+                return (newSync, totalRows);
+            }
+            else
+            {
+                //Create partial sync
+                totalRows = await TotalRowsUpdateAsync(connection, driver);
+                existedSync = new SyncTransaction
                 {
                     SyncDriverID = driver.SyncDriverID,
                     SyncStarted = DateTime.Now,
                     SyncMode = SyncMode.Partial,
                     CurrentPage = 0,
-                    TotalCounts = objectCounts
                 };
-                _context.SyncTransactions.Add(partialSync);
+                _context.SyncTransactions.Add(existedSync);
                 await _context.SaveChangesAsync();
-                return (partialSync, objectCounts);
+                return (existedSync, totalRows);
             }
-            else
-            {
-                if (fullSync != null && !fullSync.SyncFinished.HasValue)
-                    return (fullSync, fullSync.TotalCounts);
+            //Run full sync if none of above exist
 
-                //Count the total of rows
-                objectCounts = await TotalRowsAsync(connection, driver.TableName);
-                //mean we need to run a full sync
-                fullSync = new SyncTransaction
-                {
-                    SyncDriverID = driver.SyncDriverID,
-                    SyncStarted = DateTime.Now,
-                    TotalCounts = objectCounts,
-                    CurrentPage = 0,
-                    SyncMode = SyncMode.Full
-                };
-                _context.SyncTransactions.Add(fullSync);
-                await _context.SaveChangesAsync();
-                return (fullSync, objectCounts);
-            }
+
+            //int objectCounts = 0;
+            ////Get the partial if exist
+            //var partialSync = _context.SyncTransactions
+            //    .Where(sync => sync.SyncMode == SyncMode.Partial && !sync.SyncFinished.HasValue)
+            //    .OrderByDescending(sync => sync.SyncTransactionID)
+            //    .AsNoTracking()
+            //    .FirstOrDefault();
+
+            //if (partialSync != null)
+            //{
+            //    return (partialSync, objectCounts = partialSync.TotalCounts);
+            //}
+
+            ////Check if full method completed
+            //var fullSync = await _context.SyncTransactions
+            //    .AsNoTracking()
+            //    .Where(s => s.SyncDriverID == driver.SyncDriverID && s.SyncMode == SyncMode.Full)
+            //    .FirstOrDefaultAsync();
+
+            //if (fullSync != null && fullSync.SyncFinished.HasValue) //Mean create a partial sync
+            //{
+            //    //Set update total roiws 
+            //    objectCounts = await TotalRowsUpdateAsync(connection, driver);
+            //    partialSync = new SyncTransaction
+            //    {
+            //        SyncDriverID = driver.SyncDriverID,
+            //        SyncStarted = DateTime.Now,
+            //        SyncMode = SyncMode.Partial,
+            //        CurrentPage = 0,
+            //        TotalCounts = objectCounts
+            //    };
+            //    _context.SyncTransactions.Add(partialSync);
+            //    await _context.SaveChangesAsync();
+            //    return (partialSync, objectCounts);
+            //}
+            //else
+            //{
+            //    if (fullSync != null && !fullSync.SyncFinished.HasValue)
+            //        return (fullSync, fullSync.TotalCounts);
+
+            //    //Count the total of rows
+            //    objectCounts = await TotalRowsAsync(connection, driver.TableName);
+            //    //mean we need to run a full sync
+            //    fullSync = new SyncTransaction
+            //    {
+            //        SyncDriverID = driver.SyncDriverID,
+            //        SyncStarted = DateTime.Now,
+            //        TotalCounts = objectCounts,
+            //        CurrentPage = 0,
+            //        SyncMode = SyncMode.Full
+            //    };
+            //    _context.SyncTransactions.Add(fullSync);
+            //    await _context.SaveChangesAsync();
+            //    return (fullSync, objectCounts);
+            //}
 
 
         }
@@ -321,8 +385,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
             object totalRows;
             using (var command = connection.CreateCommand())
             {
-                var schema = DbFactory.CreateSchemaView(driver.DbType);
-                if (driver.DbType == DbType.SQLServer)
+                var schema = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType);
+                if (driver.SyncDataSource.DbType == DbType.SQLServer)
                 {
                     command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName);
                 }
