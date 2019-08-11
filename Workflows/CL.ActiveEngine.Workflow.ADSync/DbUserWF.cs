@@ -47,15 +47,26 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
-#if DEBUGd
-                if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
-                    continue;
-#endif
+                //First Build the connection
+                var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType,
+                    driver.MapConnection());
+
+                //Load Latest Sync
+                var (transaction, totalRows) = await InitTransactionSync(driver, connection);
+
+                if (!transaction.SyncInstant.HasValue) // Mean no sync run instatly
+                {
+                    if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
+                        continue;
+                }
+                else if (!transaction.SyncInstant.Value)// Mean no sync run instatly
+                    if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
+                        continue;
+
                 //Its must runing
                 await UpdateDriverStatusAsync(driver);
 
-                //First Build the connection
-                var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection());
+
                 //Gt the schema
 
 
@@ -68,8 +79,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 //Get Columns list fixed
                 var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
 
-                //Load Latest Sync
-                var (transaction, totalRows) = await InitTransactionSync(driver, connection);
+
 
                 //Declare Db columns and AD attribute
                 Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
@@ -217,7 +227,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
             if (driver.Scheduling == SchedulingOption.Monthly)
                 driver.RunAt = nextRun.AddMonths(1);
             driver.LastRun = DateTime.Now;
-            driver.SyncStatus = SyncStatus.Completed;
+            if (driver.SyncStatus < SyncStatus.Stopped)  //Dont update the driver if stopped or deleted
+                driver.SyncStatus = SyncStatus.Completed;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -272,6 +283,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     totalRows = await TotalRowsAsync(connection, driver.TableName);
                 else
                     totalRows = await TotalRowsUpdateAsync(connection, driver);
+                //Set started date
+                existedSync.SyncStarted = DateTime.Now;
                 return (existedSync, totalRows);
             }
 
@@ -290,7 +303,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     SyncMode = SyncMode.Full
                 };
                 _context.SyncTransactions.Add(newSync);
-                await _context.SaveChangesAsync();
+                //await _context.SaveChangesAsync();
                 return (newSync, totalRows);
             }
             else
@@ -305,7 +318,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     CurrentPage = 0,
                 };
                 _context.SyncTransactions.Add(existedSync);
-                await _context.SaveChangesAsync();
+                //await _context.SaveChangesAsync();
                 return (existedSync, totalRows);
             }
             //Run full sync if none of above exist

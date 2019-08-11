@@ -11,6 +11,7 @@ namespace CL.ActiveEngine.Core.Models
         Configured=1,
         Running,
         Completed,
-        Stopped
+        Stopped,
+        Deleted
     }
 }

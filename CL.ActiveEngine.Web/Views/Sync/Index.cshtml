@@ -17,8 +17,7 @@
                                     <th scope="col">Sync Name</th>
                                     <th scope="col">Description</th>
                                     <th scope="col">DataSource</th>
-                                    <th scope="col">Run At</th>
-                                    <th scope="col">Next run</th>
+                                    <th scope="col">Last Run</th>
                                     <th scope="col">Status</th>
                                     <th scope="col"></th>
                                 </tr>
@@ -31,7 +30,6 @@
                                     <td>@sync.SyncDescription</td>
                                     <td>@sync.SyncDataSource.DataSourceName</td>
                                     <td>@sync.LastRun</td>
-                                    <td>@sync.RunAt</td>
                                     <td>@sync.SyncStatus</td>
                                     <td>
                                         <ul class="nav navbar-right panel_toolbox text-right ">
@@ -45,7 +43,7 @@
                                                         <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Sync Setting</a>
                                                     </li>
                                                     <li>
-                                                        <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Run Mode</a>
+                                                        <a asp-action="mode" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Run Mode</a>
                                                     </li>
                                                 </ul>
                                             </li>

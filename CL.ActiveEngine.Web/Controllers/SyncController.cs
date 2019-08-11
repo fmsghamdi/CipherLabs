@@ -27,7 +27,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             //Load all drivers
-            var driverList =await  _context.SyncDrivers.Include(s=>s.SyncDataSource).ToListAsync();
+            var driverList = await _context.SyncDrivers.Include(s => s.SyncDataSource).ToListAsync();
             return View(driverList);
         }
         #region Create
@@ -47,7 +47,7 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.DataSourceID = syncDriver.SyncID;
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
-            return RedirectToAction("mapping", "sync", new { id=driver.SyncDriverID });
+            return RedirectToAction("mapping", "sync", new { id = driver.SyncDriverID });
         }
         #endregion
         #region Mapping
@@ -223,7 +223,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 .Include(s => s.SyncDataSource)
                 .Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
 
-          
+
             await SetupSyncSetting(syncData);
             return View();
         }
@@ -256,7 +256,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Save Changes
             _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();
-            return RedirectToAction("index","sync");
+            return RedirectToAction("index", "sync");
         }
         private async Task SetupSyncSetting(SyncDriver syncData)
         {
@@ -327,6 +327,80 @@ namespace CL.ActiveEngine.Web.Controllers
             _context.Entry(columnMap).State = EntityState.Deleted;
             _context.SaveChanges();
             return RedirectToAction("mapping", "sync", new { id });
+        }
+        #endregion
+        #region Mode
+
+        public IActionResult Mode(int id)
+        {
+            var istransactionExist = _context.SyncTransactions.Where(s => s.SyncDriverID == id
+            && (s.SyncStarted == null || s.SyncFinished == null)).Any();
+            if (istransactionExist)
+                return View("_SyncModeError");
+            //Check again if there is full sync occured or not
+            var fullSyncExist = _context.SyncTransactions.Where(s => s.SyncMode == SyncMode.Full && s.SyncDriverID == id).Any();
+            if (!fullSyncExist)
+                return View("_SyncFullError");
+            //Load Driver name and id
+            var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == id)
+                .Select(s => new { s.SyncName, s.SyncDriverID }).
+                FirstOrDefault();
+            var modeSetting = new SyncModeSetting();
+            modeSetting.SyncID = driver.SyncDriverID;
+            modeSetting.SyncName = driver.SyncName;
+            modeSetting.StartFrom = DateTime.Now;
+            return View(modeSetting);
+        }
+        [HttpPost]
+        public IActionResult Mode(SyncModeSetting modeSetting)
+        {
+            if (!ModelState.IsValid)
+                return View(modeSetting);
+            //Check if there is exist job
+
+            //Start proccessing
+            if (modeSetting.ModeType == 1) //Full Sync
+            {
+                //Added new SyncTransaction
+                var transaction = new SyncTransaction();
+                transaction.SyncMode = SyncMode.Full;
+                transaction.SyncInstant = modeSetting.RunNow == "on" ? true : false;
+                transaction.SyncDriverID = modeSetting.SyncID;
+                _context.SyncTransactions.Add(transaction);
+            }
+            else
+            {
+                var transaction = new SyncTransaction();
+                transaction.SyncMode = SyncMode.Partial;
+                transaction.SyncInstant = modeSetting.RunNow == "on" ? true : false;
+                transaction.SyncDriverID = modeSetting.SyncID;
+                _context.SyncTransactions.Add(transaction);
+                //Check if start from has time 
+                if (modeSetting.StartFrom.HasValue)
+                {
+                    var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == modeSetting.SyncID).FirstOrDefault();
+                    driver.RunAt = modeSetting.StartFrom;
+                    _context.SyncDrivers.Add(driver);
+                }
+            }
+            //Save Changes;
+            _context.SaveChanges();
+            return RedirectToAction("index", "sync");
+        }
+        public IActionResult Run(int id)
+        {
+            var istransactionExist = _context.SyncTransactions.Where(s => s.SyncDriverID == id
+           && (s.SyncStarted == null || s.SyncFinished == null)).Any();
+            if (istransactionExist)
+                return View("_SyncModeError");
+
+            var transaction = new SyncTransaction();
+            transaction.SyncMode = SyncMode.Full;
+            transaction.SyncInstant = true;
+            transaction.SyncDriverID = id;
+            _context.SyncTransactions.Add(transaction);
+            _context.SaveChanges();
+            return RedirectToAction("index", "sync");
         }
         #endregion
         #region  Helpers
