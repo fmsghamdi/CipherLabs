@@ -379,8 +379,8 @@ namespace CL.ActiveEngine.Web.Controllers
                 if (modeSetting.StartFrom.HasValue)
                 {
                     var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == modeSetting.SyncID).FirstOrDefault();
-                    driver.RunAt = modeSetting.StartFrom;
-                    _context.SyncDrivers.Add(driver);
+                    driver.LastRun = modeSetting.StartFrom;
+                    _context.Entry(driver).State = EntityState.Modified;
                 }
             }
             //Save Changes;
