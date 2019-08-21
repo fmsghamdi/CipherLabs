@@ -253,10 +253,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         }
                                 }
                                 //Check if user create while sync out of service
-                                if (LastRun.HasValue)
+                                if (syncTransaction.SyncStarted.HasValue)
                                 {
                                     var userCreation = DateTime.Parse(userEntry.Properties["whenCreated"].Value.ToString());
-                                    if (DateTime.Compare(userCreation, LastRun.Value) > 0)//mean user created while sync stopped
+                                    if (DateTime.Compare(userCreation, syncTransaction.SyncStarted.Value) > 0)//mean user created while sync stopped
                                     {
                                         //Check if item id exist
                                         var itemExist = context.SyncLogs.Where(s => s.ItemID == mapKey.Key).Any();
