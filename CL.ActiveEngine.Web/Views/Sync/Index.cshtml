@@ -7,14 +7,14 @@
                 <!--Start Content-->
                 <div id="empty">
                     @*<input id="startWizard" type="button" class="btn btn-dark" value="New Synchronization" />*@
-                    <a  asp-action="create" asp-controller="sync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Synchronization</a>
+                    <a  asp-action="create" asp-controller="sync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Job</a>
                     
                     @if (Model.Count() > 0)
                     {
                         <table class="table table-striped">
                             <thead>
                                 <tr>
-                                    <th scope="col">Sync Name</th>
+                                    <th scope="col">Job Name</th>
                                     <th scope="col">Description</th>
                                     <th scope="col">DataSource</th>
                                     <th scope="col">Last Run</th>
@@ -40,7 +40,7 @@
                                                         <a asp-action="mapping" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a>
                                                     </li>
                                                     <li>
-                                                        <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Sync Setting</a>
+                                                        <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Job Setting</a>
                                                     </li>
                                                     <li>
                                                         <a asp-action="passwordsetting" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Password Setting</a>
