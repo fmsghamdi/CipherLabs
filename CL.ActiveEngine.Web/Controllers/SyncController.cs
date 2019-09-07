@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.DirectoryServices.ActiveDirectory;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -232,7 +233,7 @@ namespace CL.ActiveEngine.Web.Controllers
             settings.Scheduling = syncData.Scheduling;
             settings.PKName = syncData.PKName;
             settings.OrderByName = syncData.OrderByName;
-            settings.UpdateChecker = syncData.UpdateChekerName;         
+            settings.UpdateChecker = syncData.UpdateChekerName;
             if (syncData.RunAt.HasValue)
                 settings.RunAt = syncData.RunAt.Value.ToString("HH:mm");
             if (syncData.ConstraintOption.HasValue)
@@ -244,32 +245,32 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> Settings(int id, SyncSettingViewModel setting)
         {
-            
-                //Load Sync Driver for setting
-                var driver = await _context.SyncDrivers.FindAsync(id);
 
-                //Calculate 
-                if (setting.Scheduling == SchedulingOption.Dayliy)
-                {
-                    var hours = setting.RunAt.Split(':');
-                    //Create new TimeSpan
-                    var time = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, int.Parse(hours.First()), int.Parse(hours.Last()), 0);
-                    driver.RunAt = time;
-                }
-                //check if update or insert              
-                driver.OUName = setting.OUName;
-                driver.Scheduling = setting.Scheduling;
-                driver.PKName = setting.PKName;
-                driver.OrderByName = setting.OrderByName;
-                driver.UpdateChekerName = setting.UpdateChecker;
+            //Load Sync Driver for setting
+            var driver = await _context.SyncDrivers.FindAsync(id);
 
-                driver.SyncStatus = SyncStatus.Configured;
-                driver.ConstraintOption = setting.ConstraintOption;
-                //Save Changes
-                _context.Entry(driver).State = EntityState.Modified;
-                await _context.SaveChangesAsync();
-                return RedirectToAction("index", "sync");
-           
+            //Calculate 
+            if (setting.Scheduling == SchedulingOption.Dayliy)
+            {
+                var hours = setting.RunAt.Split(':');
+                //Create new TimeSpan
+                var time = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, int.Parse(hours.First()), int.Parse(hours.Last()), 0);
+                driver.RunAt = time;
+            }
+            //check if update or insert              
+            driver.OUName = setting.OUName;
+            driver.Scheduling = setting.Scheduling;
+            driver.PKName = setting.PKName;
+            driver.OrderByName = setting.OrderByName;
+            driver.UpdateChekerName = setting.UpdateChecker;
+
+            driver.SyncStatus = SyncStatus.Configured;
+            driver.ConstraintOption = setting.ConstraintOption;
+            //Save Changes
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("index", "sync");
+
         }
         private async Task SetupSyncSetting(SyncDriver syncData)
         {
@@ -336,17 +337,17 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> PasswordSetting(int id)
         {
             //Load sync driver
-            var driver = _context.SyncDrivers.Include(s=>s.SyncDataSource).Where(s => s.SyncDriverID == id).FirstOrDefault();
+            var driver = _context.SyncDrivers.Include(s => s.SyncDataSource).Where(s => s.SyncDriverID == id).FirstOrDefault();
             SyncPasswordSetting setting = new SyncPasswordSetting();
             setting.SyncName = driver.SyncName;
             await SetupSyncSetting(driver);
             return View(setting);
         }
         [HttpPost]
-        public async Task<IActionResult> PasswordSetting(int id,SyncPasswordSetting passwordSetting)
+        public async Task<IActionResult> PasswordSetting(int id, SyncPasswordSetting passwordSetting)
         {
             //Load driver
-            var driver =await _context.SyncDrivers.Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
+            var driver = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
             driver.PasswordType = passwordSetting.PasswordType;
             driver.PasswordSuffix = passwordSetting.PasswordSuffix;
             driver.PasswordSuffixValue = passwordSetting.PasswordSuffixValue;
@@ -486,7 +487,21 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             return orgUnits;
         }
-    }
-    #endregion
 
+        #endregion
+        #region Individual
+        public IActionResult Individual()
+        {
+            return View();
+        }
+        [HttpPost]
+        public IActionResult Individual(string pks)
+        {
+            //var reader = new StringReader(pks);
+            var line = pks.Trim().Split('\n');
+             
+            return View();
+        }
+        #endregion
+    }
 }
