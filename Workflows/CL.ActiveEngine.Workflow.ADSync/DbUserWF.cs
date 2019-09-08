@@ -202,8 +202,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     var lest = mapperList;
                     //Create instance
-                    //   if (mapperList.Count > 0)
-                    //   userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                    if (mapperList.Count > 0)
+                        userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
@@ -315,7 +315,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     CurrentPage = 0,
                     SyncMode = SyncMode.Full
                 };
-                _context.SyncTransactions.Add(newSync);               
+                _context.SyncTransactions.Add(newSync);
                 return (newSync, totalRows);
             }
             else
