@@ -4,6 +4,7 @@ using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Package.Pagination;
+using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +34,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
             //Load Driver Only one right now
             //Define Password generator
-            var generator = new PasswordGenerator(8).IncludeNumeric().IncludeLowercase();
+            var generator = PasswordFactory.CreatePasswordGenerator();
             //Check the driver status
             var driverList = await _context.SyncDrivers.Include(s => s.SyncDataSource)
                 .Where(s => s.SyncStatus == SyncStatus.Running)
@@ -100,7 +101,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 //init event builder
                 EventBuilder eventBuilder = null;
                 //Item Validation flag
-                bool ItemValid = true;
+
                 if (eventData != null)
                 {
                     eventBuilder = new EventBuilder();
@@ -119,85 +120,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                     var paginationData = PaginationFactory.CreateDataPagination(driver.SyncDataSource.DbType, connection.CreateCommand());
                     var commandDb = paginationData.CreateDataPage(paginationSettings);
-                    var reader = await commandDb.ExecuteReaderAsync();
+                    //Clear mapper list for each sync driver
                     mapperList.Clear();
-                    while (reader.Read())
-                    {
-                        //Reset flag
-                        ItemValid = true;
-                        BasicData basicData = new BasicData();
-                        basicData.Items = new List<DbMapperAD>();
 
-                        foreach (var column in syncColumns)
-                        {
-                            DbMapperAD map = new DbMapperAD();
-                            StringBuilder columnBuilder = new StringBuilder();
-                            var cols = column.ColumnName.Split(',');
-                            int colIndex = 1;
-                            foreach (var ccol in cols)
-                            {
+                    await SetItemDataAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb,generator);
 
-                                if (column.DynamicType == true) //Mean value from db
-                                {
-                                    var itemValue = reader[ccol] as string;
-                                    //Check the length
-                                    if (itemValue != null && column.MinLength.HasValue && itemValue.Length < column.MinLength)
-                                    {
-                                        ItemValid = false;
-                                        UpdateLogsAsync(_context, transaction.SyncTransactionID, reader[driver.PKName].ToString(), ActionTypeOption.Policy,
-                                            $"The Value of {column.ItemName} less than ploicy= {column.MinLength}");
-                                        break;
-                                    }
-                                    columnBuilder.Append(column.Prefix);
-                                    columnBuilder.Append(reader[ccol]);
-                                    //Append the values of each col in seprate
-                                    if (cols.Count() > 1)
-                                        map.AddItem(ccol, reader[ccol]);
-                                    if (colIndex < cols.Count())
-                                        columnBuilder.Append(" ");
-                                    colIndex++;
-                                }
-                                else //static Value
-                                {
-                                    columnBuilder.Append(ccol);
-                                }
-                            }
-                            //check if valid or not
-                            if (!ItemValid)
-                            {
-
-                                //remove object of map
-                                basicData.Items.Remove(map);
-                                //exist the loop
-                                break;
-                            }
-                            if (column.TitleCase)
-                                map.ColumnValue = CultureInfo.CurrentCulture.TextInfo.ToTitleCase((columnBuilder.ToString() + column.PostFix ?? ""));
-                            else
-                                map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";
-                            map.AttributeName = column.AttributeName;
-                            map.ItemName = column.ItemName;
-                            basicData.Items.Add(map);
-
-                            //Set Password
-                            if (driver.PasswordType == PaswordTypeOption.Fixed)
-                                basicData.Password = driver.PasswordFixedValue;
-                            else if (driver.PasswordType == PaswordTypeOption.Pattern)
-                                basicData.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
-                            else
-                            {
-
-                                basicData.Password = generator.Next();
-                            }
-                        }
-
-                        if (!mapperList.ContainsKey(reader[driver.PKName].ToString()) && ItemValid)
-                            mapperList.Add(reader[driver.PKName].ToString(), basicData);
-                    }
                     //Release the resourses;         
                     paginationData.Dispose();
                     commandDb.Dispose();
-                    reader.Close();
                     //Create User builder
                     var userBbuilder = new UserBuilder();
                     var lest = mapperList;
@@ -213,6 +143,87 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 await CloseTrnasactionForNextAsync(transaction);
             }
 
+        }
+
+        private async Task SetItemDataAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command,PasswordGenerator generator)
+        {
+            using (var reader = await command.ExecuteReaderAsync())
+            {
+                while (reader.Read())
+                {
+                    //Reset flag
+                    bool ItemValid = true;
+                    BasicData basicData = new BasicData();
+                    basicData.Items = new List<DbMapperAD>();
+
+                    foreach (var column in syncColumns)
+                    {
+                        DbMapperAD map = new DbMapperAD();
+                        StringBuilder columnBuilder = new StringBuilder();
+                        var cols = column.ColumnName.Split(',');
+                        int colIndex = 1;
+                        foreach (var ccol in cols)
+                        {
+
+                            if (column.DynamicType == true) //Mean value from db
+                            {
+                                var itemValue = reader[ccol] as string;
+                                //Check the length
+                                if (itemValue != null && column.MinLength.HasValue && itemValue.Length < column.MinLength)
+                                {
+                                    ItemValid = false;
+                                    UpdateLogsAsync(_context, transactionID, reader[driver.PKName].ToString(), ActionTypeOption.Policy,
+                                        $"The Value of {column.ItemName} less than ploicy= {column.MinLength}");
+                                    break;
+                                }
+                                columnBuilder.Append(column.Prefix);
+                                columnBuilder.Append(reader[ccol]);
+                                //Append the values of each col in seprate
+                                if (cols.Count() > 1)
+                                    map.AddItem(ccol, reader[ccol]);
+                                if (colIndex < cols.Count())
+                                    columnBuilder.Append(" ");
+                                colIndex++;
+                            }
+                            else //static Value
+                            {
+                                columnBuilder.Append(ccol);
+                            }
+                        }
+                        //check if valid or not
+                        if (!ItemValid)
+                        {
+
+                            //remove object of map
+                            basicData.Items.Remove(map);
+                            //exist the loop
+                            break;
+                        }
+                        if (column.TitleCase)
+                            map.ColumnValue = CultureInfo.CurrentCulture.TextInfo.ToTitleCase((columnBuilder.ToString() + column.PostFix ?? ""));
+                        else
+                            map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";
+                        map.AttributeName = column.AttributeName;
+                        map.ItemName = column.ItemName;
+                        basicData.Items.Add(map);
+
+                        //Set Password
+                        if (driver.PasswordType == PaswordTypeOption.Fixed)
+                            basicData.Password = driver.PasswordFixedValue;
+                        else if (driver.PasswordType == PaswordTypeOption.Pattern)
+                            basicData.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
+                        else
+                        {
+
+                            basicData.Password = generator.Next();
+                        }
+
+                    }
+                    if (!mapperList.ContainsKey(reader[driver.PKName].ToString()) && ItemValid)
+                        mapperList.Add(reader[driver.PKName].ToString(), basicData);
+                  
+                }
+            }
         }
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)
