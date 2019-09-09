@@ -490,17 +490,24 @@ namespace CL.ActiveEngine.Web.Controllers
 
         #endregion
         #region Individual
-        public IActionResult Individual()
+        public async Task<IActionResult> Individual()
         {
+            await SetSynceBagAsync();
             return View();
         }
         [HttpPost]
-        public IActionResult Individual(string pks)
+        public IActionResult Individual(IndividualSync individualSync)
         {
             //var reader = new StringReader(pks);
-            var line = pks.Trim().Split('\n');
+           // var line = pks.Trim().Split('\n');
              
             return View();
+        }
+        private async Task SetSynceBagAsync()
+        {
+            var dsList =await _context.SyncDrivers
+                .Select(s => new {JobID= s.SyncDriverID,JobName= s.SyncName }).ToListAsync();
+            ViewBag.JobList = new SelectList(dsList, "JobID", "JobName");
         }
         #endregion
     }

@@ -1,4 +1,5 @@
-﻿@{
+﻿@model IndividualSync
+@{
     ViewBag.Title = "Individual Sync";
 }
 <div class="row">
@@ -16,25 +17,23 @@
 
                 <form id="dsForm" class="form-horizontal form-label-left" method="post">
                     <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12">
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="SyncID">
                             Job Name <span class="required text-danger">*</span>
                         </label>
                         <div class="col-md-6 col-sm-6 col-xs-12">
-                            <select id="dataSource"  class="form-control col-md-7 col-xs-12">
-                                <option selected disabled>Select Job Name</option>
-                                <option value="1">SQL Server</option>
-                                <option value="2">Oracle</option>
-                                <option value="3">Web service</option>
+                            <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.JobList"  class="form-control col-md-7 col-xs-12">
+                                <option selected disabled>Select Job Name</option>                               
                             </select>
-                           
+                           <span asp-validation-for="SyncID" class="text-danger"></span>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" >
-                            Primary Key List <span class="required">*</span>
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="PrimaryKey" >
+                            Primary Key Value <span class="required text-danger">*</span>
                         </label>
                         <div class="col-md-6 col-sm-6 col-xs-12">
-                            <textarea type="text" placeholder="Enter one value per each line" name="pks" class="form-control col-md-7 col-xs-12" rows="3"></textarea>
+                            <input type="text" asp-for="PrimaryKey" placeholder="Enter Primary key value"  class="form-control col-md-7 col-xs-12" />
+                        <span asp-validation-for="PrimaryKey" class="text-danger"></span>
                         </div>
                     </div>
                     <div class="ln_solid"></div>
