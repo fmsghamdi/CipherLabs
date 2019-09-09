@@ -103,6 +103,14 @@
             });
 
         });
-        $("#ItemName").select2();
+        $("#ItemName").select2();    
+        //Create Sync Now
+            $(document).ajaxComplete(function () {
+                $("#syncNow").click(function(){
+                    var syncID = $(this).data("sync-id");
+                    var pk = $(this).data("item-id");
+                    $.post("/sync/syncnow", { SyncID: syncID, PK:pk });
+                });
+            });
     </script>
 }

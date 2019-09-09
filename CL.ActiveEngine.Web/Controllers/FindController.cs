@@ -103,6 +103,11 @@ namespace CL.ActiveEngine.Web.Controllers
                     command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
                     BasicData basicData = new BasicData();
+                    //Set ItemID (PK)
+                    basicData.ItemID = id;
+                    //Set tableName
+                    basicData.SyncID = sync;
+
                     while (reader.Read())
                     {
 
@@ -172,6 +177,7 @@ namespace CL.ActiveEngine.Web.Controllers
                                 var adUser = ps.FindOne();
                                 if (adUser != null)
                                 {
+                                    ViewBag.ExistAD = true;
                                     var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
                                     foreach (var item in basicData.Items)
                                     {
@@ -188,6 +194,11 @@ namespace CL.ActiveEngine.Web.Controllers
                                         else
                                             item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
                                     }
+                                }
+                                else
+                                {
+                                    //Set view bag to indicate the ad user is null or not
+                                    ViewBag.ExistAD = false;
                                 }
                             }
                         }
@@ -239,5 +250,6 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
         }
+
     }
 }
