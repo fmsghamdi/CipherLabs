@@ -519,12 +519,31 @@ namespace CL.ActiveEngine.Web.Controllers
                 eventBuilder = new EventBuilder();
                 eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
             }
-            var xx = GetItemAsync(driver,individualSync.Pk);
+            var itemList = await GetItemAsync(driver, individualSync.Pk);
             //Release the objects           
             //Create instance
-            //if (mapperList.Count > 0)
-            //    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, null, eventBuilder, driver.ConstraintOption.Value);
-            return View();
+            if (itemList.Count > 0)
+            {
+                //Declare new synctransaction
+                var transaction = new SyncTransaction
+                {
+                    SyncDriverID = driver.SyncDriverID,
+                    CurrentPage = 0,
+                    SyncMode = SyncMode.Individual,
+                    SyncStarted = DateTime.Now
+                };
+                //Add transaction to context
+                _context.SyncTransactions.Add(transaction);
+                //Create user
+                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, itemList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                //update transaction sync end
+                transaction.SyncFinished = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+            }
+            ViewBag.ExistAD = true;
+            var basicData = itemList.FirstOrDefault().Value;
+            return PartialView("_ItemSearch", basicData);
         }
         public async Task<Dictionary<string, BasicData>> GetItemAsync(SyncDriver syncDriver, string itemID)
         {

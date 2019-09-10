@@ -9,6 +9,7 @@ namespace CL.ActiveEngine.Core.Models
     public enum SyncMode
     {
         Full=1,
-        Partial
+        Partial,
+        Individual
     }
 }
