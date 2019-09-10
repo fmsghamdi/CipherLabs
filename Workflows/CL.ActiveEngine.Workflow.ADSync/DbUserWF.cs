@@ -84,8 +84,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 // Get Colummns list dynamic
                 string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).Distinct().ToList()); //Load only dynamic data
 
-                //Get Columns list fixed
-                var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
+                ////Get Columns list fixed
+                //var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
 
 
 
@@ -107,6 +107,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     eventBuilder = new EventBuilder();
                     eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
                 }
+                //Declare item Map
+                ItemMap itemMap = new ItemMap(_context);
                 for (int currentPage = lastPageSyncIndex; currentPage <= pages; currentPage++)
                 {
 
@@ -123,14 +125,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     //Clear mapper list for each sync driver
                     mapperList.Clear();
 
-                    await SetItemDataAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb,generator);
+                    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb,generator);
 
                     //Release the resourses;         
                     paginationData.Dispose();
                     commandDb.Dispose();
                     //Create User builder
                     var userBbuilder = new UserBuilder();
-                    var lest = mapperList;
+                  
                     //Create instance
                     if (mapperList.Count > 0)
                         userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
@@ -145,86 +147,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
         }
 
-        private async Task SetItemDataAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command,PasswordGenerator generator)
-        {
-            using (var reader = await command.ExecuteReaderAsync())
-            {
-                while (reader.Read())
-                {
-                    //Reset flag
-                    bool ItemValid = true;
-                    BasicData basicData = new BasicData();
-                    basicData.Items = new List<DbMapperAD>();
-
-                    foreach (var column in syncColumns)
-                    {
-                        DbMapperAD map = new DbMapperAD();
-                        StringBuilder columnBuilder = new StringBuilder();
-                        var cols = column.ColumnName.Split(',');
-                        int colIndex = 1;
-                        foreach (var ccol in cols)
-                        {
-
-                            if (column.DynamicType == true) //Mean value from db
-                            {
-                                var itemValue = reader[ccol] as string;
-                                //Check the length
-                                if (itemValue != null && column.MinLength.HasValue && itemValue.Length < column.MinLength)
-                                {
-                                    ItemValid = false;
-                                    UpdateLogsAsync(_context, transactionID, reader[driver.PKName].ToString(), ActionTypeOption.Policy,
-                                        $"The Value of {column.ItemName} less than ploicy= {column.MinLength}");
-                                    break;
-                                }
-                                columnBuilder.Append(column.Prefix);
-                                columnBuilder.Append(reader[ccol]);
-                                //Append the values of each col in seprate
-                                if (cols.Count() > 1)
-                                    map.AddItem(ccol, reader[ccol]);
-                                if (colIndex < cols.Count())
-                                    columnBuilder.Append(" ");
-                                colIndex++;
-                            }
-                            else //static Value
-                            {
-                                columnBuilder.Append(ccol);
-                            }
-                        }
-                        //check if valid or not
-                        if (!ItemValid)
-                        {
-
-                            //remove object of map
-                            basicData.Items.Remove(map);
-                            //exist the loop
-                            break;
-                        }
-                        if (column.TitleCase)
-                            map.ColumnValue = CultureInfo.CurrentCulture.TextInfo.ToTitleCase((columnBuilder.ToString() + column.PostFix ?? ""));
-                        else
-                            map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";
-                        map.AttributeName = column.AttributeName;
-                        map.ItemName = column.ItemName;
-                        basicData.Items.Add(map);
-
-                        //Set Password
-                        if (driver.PasswordType == PaswordTypeOption.Fixed)
-                            basicData.Password = driver.PasswordFixedValue;
-                        else if (driver.PasswordType == PaswordTypeOption.Pattern)
-                            basicData.Password = string.Concat(driver.PasswordSuffix, reader[driver.PasswordSuffixValue]);
-                        else
-                        {
-
-                            basicData.Password = generator.Next();
-                        }
-
-                    }
-                    if (!mapperList.ContainsKey(reader[driver.PKName].ToString()) && ItemValid)
-                        mapperList.Add(reader[driver.PKName].ToString(), basicData);
-                  
-                }
-            }
-        }
+     
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)
         {
@@ -384,19 +307,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
             return int.Parse(totalRows.ToString());
         }
-        private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, string message, Dictionary<string, object> userData = null)
-        {
-            context.SyncLogs.Add(new SyncLog
-            {
-                CreateAt = DateTime.Now,
-                Message = message ?? "Item Successfully Synced ",
-                ActionType = actionType,
-                ItemID = key,
-                SyncTransactionID = transactionID,
-                Data = userData != null ? JsonConvert.SerializeObject(userData) : null
-            });
-
-        }
+      
     }
 
 

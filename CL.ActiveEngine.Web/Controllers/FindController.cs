@@ -49,7 +49,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 using (var command = connection.CreateCommand())
                 {
                     //3- Define View
-                    var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemView;
+                    var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByLikeView;
                     command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord);
                     //Get Parameter provider                                      
                     //command.Parameters.Add(parm);
@@ -93,7 +93,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 using (var command = connection.CreateCommand())
                 {
-                    var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemDetailView;
+                    var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
                     command.CommandText = string.Format(findDetailView, columnlist, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
                     //Get Parameter provider 
                     var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;

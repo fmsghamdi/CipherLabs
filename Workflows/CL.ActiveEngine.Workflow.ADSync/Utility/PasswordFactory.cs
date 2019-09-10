@@ -1,4 +1,5 @@
-﻿using System;
+﻿using PasswordGenerator;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,11 +13,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Utility
     public class PasswordFactory
     {
 
-        public static PasswordGenerator CreatePasswordGenerator()
+        public static IPassword CreatePasswordGenerator()
         {
-            PasswordGenerator _passwordGenerator;
-            _passwordGenerator = new PasswordGenerator(8).IncludeNumeric().IncludeLowercase();
-            return _passwordGenerator;
+           
+            var passowrd = new Password(8).IncludeNumeric().IncludeLowercase();
+            return passowrd;
 
         }
     }

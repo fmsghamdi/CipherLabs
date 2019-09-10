@@ -5,6 +5,10 @@ using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Web.Models;
+using CL.ActiveEngine.Workflow.ADSync;
+using CL.ActiveEngine.Workflow.ADSync.Utility;
+using CL.Entity.SyncAD;
+using CL.Events.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -491,9 +495,67 @@ namespace CL.ActiveEngine.Web.Controllers
 
         #region IndividualSync
         [HttpPost]
-        public IActionResult SyncNow()
+        public async Task<IActionResult> SyncNow(IndividualSync individualSync)
         {
+            //Load sync driver
+            var driver = _context.SyncDrivers.Include(s => s.SyncDataSource)
+                .Where(s => s.SyncDriverID == individualSync.SyncID)
+                .FirstOrDefault();
+            //Declare ItemMap
+
+
+
+
+            //Start sync user
+            var userBbuilder = new UserBuilder();
+            //Load Events
+            var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+            //init event builder
+            EventBuilder eventBuilder = null;
+            //Item Validation flag
+            await GetItemAsync(driver, individualSync.Pk);
+            if (eventData != null)
+            {
+                eventBuilder = new EventBuilder();
+                eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
+            }
+            var xx = GetItemAsync(driver,individualSync.Pk);
+            //Release the objects           
+            //Create instance
+            //if (mapperList.Count > 0)
+            //    userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, null, eventBuilder, driver.ConstraintOption.Value);
             return View();
+        }
+        public async Task<Dictionary<string, BasicData>> GetItemAsync(SyncDriver syncDriver, string itemID)
+        {
+
+            //Declare MapperList
+            Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
+            //Get driver columns
+            var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == syncDriver.SyncDriverID).ToList();
+            var columnList = string.Join(",", syncColumns.Select(s => s.ColumnName));
+            using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
+            {
+                //2- Define Command
+                var command = connection.CreateCommand();
+
+                //3- Define View
+                var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
+                command.CommandText = string.Format(findView, columnList, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
+
+                //Get Parameter provider 
+                var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
+                var parm = command.CreateParameter();
+                parm.ParameterName = dbParameter;
+                parm.Value = itemID;
+                command.Parameters.Add(parm);
+                ItemMap itemMap = new ItemMap(_context);
+                //Get password generator
+                var generator = PasswordFactory.CreatePasswordGenerator();
+                await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator);
+                return mapperList;
+
+            }
         }
         #endregion
     }

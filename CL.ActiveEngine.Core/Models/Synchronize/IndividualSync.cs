@@ -15,6 +15,6 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
         /// <summary>
         /// Primary Key ID
         /// </summary>
-        public int Pk { get; set; }
+        public string Pk { get; set; }
     }
 }
