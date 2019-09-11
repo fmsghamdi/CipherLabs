@@ -1,30 +1,44 @@
 ﻿@model CL.Entity.SyncAD.BasicData
 
-<div class="row">
-    @if (ViewBag.ExistAD)
-    {
+    <div class="row">
+        @if (!ViewBag.ItemValid)
+        {
         <div class="col-md-6">
             <div class="alert alert-success" role="alert">
-                Item details in Active Direcotry
+                <strong>  Item details in Active Directory </strong>
             </div>
-        </div>
-    }
-    else
-    {
-        <div class="col-md-6">
-            <div class="alert alert-error" role="alert">
-                <strong>  User not exist in Active Directory ! </strong>
-            </div>                
-                <input id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" type="button" class="btn btn-primary btn-block" value="Sync Now" />
+           
+                <strong class="text-danger">  Unable to sync data beacuse of policy error ! </strong>
             
         </div>
-    }
-    <div class="col-md-6">
-        <div class="alert alert-success" role="alert">
-            Item details in DataSource
+        }
+        else
+        {
+            @if (ViewBag.ExistAD)
+            {
+                <div class="col-md-6">
+                    <div class="alert alert-success" role="alert">
+                        Item details in Active Direcotry
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-6">
+                    <div class="alert alert-error" role="alert">
+                        <strong>  User not exist in Active Directory ! </strong>
+                    </div>
+                    <input id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" type="button" class="btn btn-primary btn-block" value="Sync Now" />
+
+                </div>
+            }
+        }
+        <div class="col-md-6">
+            <div class="alert alert-success" role="alert">
+                Item details in DataSource
+            </div>
         </div>
     </div>
-</div>
 @foreach (var item in Model.Items)
 {
     <div class="row">
@@ -39,15 +53,28 @@
                 </div>
             }
         </div>
-        <div class="col-md-6">
-
-            <div class="form-group">
-                <label>
-                    @item.ColumnName
-                </label>
-                <input type="text" readonly class="form-control" value="@item.ColumnValue" />
+        @if (item.MinLengthe.HasValue && item.MinLengthe > item.ColumnValue.Length)
+        {
+            <div class="col-md-6 has-error">
+                <div class="form-group">
+                    <label>
+                        @item.ColumnName
+                    </label>
+                    <input type="text" readonly class="form-control" value="@item.ColumnValue" />
+                    <span class="text-danger">The @item.ColumnName length less than @item.MinLengthe </span>
+                </div>
             </div>
-
-        </div>
+        }
+        else
+        {
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>
+                        @item.ColumnName
+                    </label>
+                    <input type="text" readonly class="form-control" value="@item.ColumnValue" />
+                </div>
+            </div>
+        }
     </div>
 }

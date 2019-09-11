@@ -541,6 +541,7 @@ namespace CL.ActiveEngine.Web.Controllers
 
                 await _context.SaveChangesAsync();
             }
+            ViewBag.ItemValid = true;
             ViewBag.ExistAD = true;
             var basicData = itemList.FirstOrDefault().Value;
             return PartialView("_ItemSearch", basicData);

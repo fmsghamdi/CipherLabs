@@ -11,6 +11,10 @@
     <Compile Remove="Data\ActiveContext.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Remove="Views\Shared\_ItemPolicyError.cshtml" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="EPPlus" Version="4.5.3.2" />

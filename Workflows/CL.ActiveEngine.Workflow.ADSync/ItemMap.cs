@@ -84,6 +84,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             map.ColumnValue = columnBuilder.ToString() + column.PostFix ?? "";
                         map.AttributeName = column.AttributeName;
                         map.ItemName = column.ItemName;
+                        map.ColumnName = column.ColumnName;
                         basicData.Items.Add(map);
 
                         //Set Password

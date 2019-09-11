@@ -28,7 +28,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             await SetDriverBagAsync();
-         
+
             return View();
         }
         [HttpPost]
@@ -73,7 +73,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
             ViewBag.FindResult = query;
-            var columnList = await GetDataSourceColumns(query.SyncName);          
+            var columnList = await GetDataSourceColumns(query.SyncName);
             ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
             await SetDriverBagAsync();
             return View(data);
@@ -109,9 +109,11 @@ namespace CL.ActiveEngine.Web.Controllers
                     basicData.ItemID = id;
                     //Set tableName
                     basicData.SyncID = sync;
-
+                    bool itemValid=true;
                     while (reader.Read())
                     {
+                        //Set default value for item valid
+                        itemValid = true;
 
                         basicData.Items = new List<DbMapperAD>();
 
@@ -135,6 +137,10 @@ namespace CL.ActiveEngine.Web.Controllers
                             int colIndex = 1;
                             foreach (var ccol in cols)
                             {
+                                //Check if item is valid or Noe
+                                if (column.MinLength.HasValue)
+                                    if (ccol.Length < column.MinLength)
+                                        itemValid = false;
 
                                 if (column.DynamicType == true) //Mean value from db
                                 {
@@ -154,11 +160,14 @@ namespace CL.ActiveEngine.Web.Controllers
                             map.ColumnValue = columnBuilder.ToString();
                             map.AttributeName = column.AttributeName;
                             map.ItemName = column.ItemName;
+                            map.MinLengthe = column.MinLength;
                             basicData.Items.Add(map);
                         }
                     }
                     //Close the reader
                     reader.Close();
+                    //Set View Bag
+                    ViewBag.ItemValid = itemValid;
                     //Get employee ID
                     var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
                         .Select(i => i.ColumnValue).FirstOrDefault();
