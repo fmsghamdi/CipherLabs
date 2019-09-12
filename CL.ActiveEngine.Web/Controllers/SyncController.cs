@@ -587,7 +587,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 ItemMap itemMap = new ItemMap(_context);
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
-                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator);
+                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator,false);
                 return (mapperList, entryDate, editeDate);
 
             }
