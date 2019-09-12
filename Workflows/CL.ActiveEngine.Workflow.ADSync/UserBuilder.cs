@@ -35,7 +35,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     EventTrigger trigger = default(EventTrigger);
@@ -78,9 +78,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     trigger.OnAdding();
                                     if (!trigger.EventValidate().IsEventValide)
                                     {
-                                      
-                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Policy
-                                                , message: trigger.EventValidate().EventMessage);
+
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Policy
+                                            , message: trigger.EventValidate().EventMessage);
                                         //Exit iteration
                                         continue;
                                     }
@@ -103,9 +103,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                             isAttributeValid = false;
                                             //Log the exception
-                                         
-                                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
-                                                   , message: validationResult.errorMessage);
+
+                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                               , message: validationResult.errorMessage);
                                             //Exit the loop
                                             break;
                                         }
@@ -143,15 +143,30 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (!string.IsNullOrWhiteSpace(item.ColumnValue))
                                         if (item.AttributeName.ToLower() != "cn")
                                         {
-                                            userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
+                                            userEntry.Properties[item.AttributeName].Value = item.ColumnValue;                                         
                                             userData.Add(item.AttributeName, item.ColumnValue);
                                         }
                                 }
 
                                 //Save the extra value
                                 user.Save();
-                                //Dispose object                         
+                                //load items of entry and edit
+
+                                basicData.Items.Add(new DbMapperAD
+                                {
+                                    AttributeName = "whenCreated",
+                                    AttributeValue = userEntry.Properties["whenCreated"]?.Value,
+                                });
+
+                                basicData.Items.Add(new DbMapperAD
+                                {
+                                    AttributeName = "whenChanged",
+                                    AttributeValue = userEntry.Properties["whenChanged"]?.Value
+                                });
+
+                                //Release the resources
                                 user.Dispose();
+
                                 //Added element
                                 if (isBuilderNotNull)
                                 {
@@ -161,21 +176,21 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     trigger.OnAdded();
                                     if (!trigger.EventValidate().IsEventValide)
                                     {
-                                      
-                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
-                                                , message: trigger.EventValidate().EventMessage);
+
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
+                                            , message: trigger.EventValidate().EventMessage);
                                     }
                                 }
-                              
-                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData);
+
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData);
 
                             }
                             catch (Exception ex)
                             {
 
 
-                             
-                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
+
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
                                 //Remove User
                                 if (user != null)
                                     user.Delete();
@@ -208,10 +223,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     {
 
                                         isAttributeValid = false;
-                                     
-                                            //Log the exception
-                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
-                                               , message: validationResult.errorMessage);
+
+                                        //Log the exception
+                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                           , message: validationResult.errorMessage);
                                         //Exit the loop
                                         break;
                                     }
@@ -290,8 +305,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
                                         trigger.OnUpdated();
                                     }
-                                  
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
+
+                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
                                 //Dispose user
                                 user.Dispose();
@@ -300,8 +315,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
                                 user.Dispose();
 
-                              
-                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex, userData: userData);
+
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex, userData: userData);
 
                             }
                         }
@@ -310,8 +325,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
             catch (Exception ex)
             {
-              
-                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
+
+                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
         }
         private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null, string message = null, Dictionary<string, object> userData = null)

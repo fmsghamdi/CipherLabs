@@ -21,7 +21,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         {
             _context = context;
         }
-        public async Task StartItemMapAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command, IPassword generator)
+        public async Task<(object entryDate, object updateDate)> StartItemMapAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command, IPassword generator)
         {
             using (var reader = await command.ExecuteReaderAsync())
             {
@@ -100,9 +100,23 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                     }
                     if (!mapperList.ContainsKey(reader[driver.PKName].ToString()) && ItemValid)
+                    {
+                        //Adding entry Date and Edit date of row
+                        //var map = new DbMapperAD();
+                        //map.ColumnName = driver.OrderByName;
+                        //map.ColumnValue = reader[driver.OrderByName];
+                        //basicData.Items.Add(map);
+                        ////Adding edit date
+                        //map = new DbMapperAD();
+                        //map.ColumnName = driver.UpdateChekerName;
+                        //map.ColumnValue = reader[driver.UpdateChekerName];
+                        //basicData.Items.Add(map);
                         mapperList.Add(reader[driver.PKName].ToString(), basicData);
+                        return (reader[driver.OrderByName], reader[driver.UpdateChekerName]);
+                    }
 
                 }
+                return (null, null);
             }
         }
 

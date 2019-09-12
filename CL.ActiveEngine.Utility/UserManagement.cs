@@ -1,4 +1,4 @@
-﻿#define Azure
+﻿#define UQU
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 

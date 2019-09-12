@@ -522,7 +522,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var itemList = await GetItemAsync(driver, individualSync.Pk);
             //Release the objects           
             //Create instance
-            if (itemList.Count > 0)
+            if (itemList.items.Count > 0)
             {
                 //Declare new synctransaction
                 var transaction = new SyncTransaction
@@ -535,7 +535,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
                 //Create user
-                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, itemList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, itemList.items, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
                 //update transaction sync end
                 transaction.SyncFinished = DateTime.Now;
 
@@ -543,10 +543,25 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             ViewBag.ItemValid = true;
             ViewBag.ExistAD = true;
-            var basicData = itemList.FirstOrDefault().Value;
+            var basicData = itemList.items.FirstOrDefault().Value;
+            //Set basic data as column vale
+            basicData.Items.ForEach(item =>
+            {
+                if (item.AttributeName != "whenCreated" && item.AttributeName != "whenChanged")
+                    item.AttributeValue = item.ColumnValue;
+            });
+            //Set created date and update date
+            var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
+            entryDate.ColumnName = driver.OrderByName;
+            entryDate.ColumnValue = itemList.entryDate;
+
+            var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
+            updateDate.ColumnName = driver.UpdateChekerName;
+            updateDate.ColumnValue = itemList.editDate;
+
             return PartialView("_ItemSearch", basicData);
         }
-        public async Task<Dictionary<string, BasicData>> GetItemAsync(SyncDriver syncDriver, string itemID)
+        public async Task<(Dictionary<string, BasicData> items, object entryDate, object editDate)> GetItemAsync(SyncDriver syncDriver, string itemID)
         {
 
             //Declare MapperList
@@ -572,8 +587,8 @@ namespace CL.ActiveEngine.Web.Controllers
                 ItemMap itemMap = new ItemMap(_context);
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
-                await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator);
-                return mapperList;
+                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator);
+                return (mapperList, entryDate, editeDate);
 
             }
         }
