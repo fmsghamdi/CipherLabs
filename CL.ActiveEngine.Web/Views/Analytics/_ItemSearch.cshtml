@@ -1,36 +1,43 @@
 ﻿@model CL.ActiveEngine.Core.Models.Analytics.FindBuilder
-@{ 
+@{
     var pageNo = Context.Request.Query["page"];
 }
 <form asp-action="search" method="get">
-    <div class="col-md-3">
-        <select class="form-control" asp-for="Type">
-            <option value="0">Select Action Type</option>
-            <option value="1">All</option>
-            <option value="2">Create</option>
-            <option value="3">Update</option>
-            <option value="4">Errors</option>
-            <option value="5">Policy</option>
-            <option value="6">Constraint</option>
-        </select>
-    </div>
-    <div class="col-md-3">
-        <select class="form-control" asp-for="PageSize">
-            <option value="0">Select Page Size</option>
-            <option>100</option>
-            <option value="50">50</option>
-            <option value="25">25</option>
-        </select>
-    </div>
-    <div class="col-md-3">
-        <select class="form-control" asp-for="OrderBy">
-            <option>Select Order</option>
-            <option value="1">Descending Order</option>
-            <option value="2">Ascending Order</option>
-        </select>
-    </div>
-    <div class="col-md-3">
-        <button class="btn btn-primary">Search</button>
-        <a asp-action="index" class="btn btn-default">Clear</a>
+    <div class="row">
+        <div class="col-md-2 col-sm-12">
+            <select class="form-control" asp-for="Type">
+                <option value="0">Select Action Type</option>
+                <option value="1">All</option>
+                <option value="2">Create</option>
+                <option value="3">Update</option>
+                <option value="4">Errors</option>
+                <option value="5">Policy</option>
+                <option value="6">Constraint</option>
+            </select>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <select class="form-control" asp-items="ViewBag.SyncList" asp-for="SyncDriverID">
+                <option value="0">Select Sync Name</option>
+            </select>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <select class="form-control" asp-for="PageSize">
+                <option value="0">Select Page Size</option>
+                <option>100</option>
+                <option value="50">50</option>
+                <option value="25">25</option>
+            </select>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <select class="form-control" asp-for="OrderBy">
+                <option>Select Order</option>
+                <option value="1">Descending Order</option>
+                <option value="2">Ascending Order</option>
+            </select>
+        </div>
+        <div class="col-md-2 col-sm-12">
+            <button class="btn btn-primary">Search</button>
+            <a asp-action="index" class="btn btn-default">Clear</a>
+        </div>
     </div>
 </form>

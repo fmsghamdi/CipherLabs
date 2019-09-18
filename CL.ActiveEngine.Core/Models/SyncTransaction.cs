@@ -15,6 +15,7 @@ namespace CL.ActiveEngine.Core.Models
         public int CurrentPage { get; set; }
         #region PK
         public int SyncDriverID { get; set; }
+        public SyncDriver SyncDriver { get; set; }
         #endregion
     }
 }

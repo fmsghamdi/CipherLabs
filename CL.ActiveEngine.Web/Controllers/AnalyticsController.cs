@@ -11,6 +11,7 @@ using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Analytics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using OfficeOpenXml;
@@ -31,7 +32,23 @@ namespace CL.ActiveEngine.Web.Controllers
             await SetDashboardBag();
             int skipSize = ((page ?? 1) - 1) * 100;
             //Load 100 default
-            var logReport = await _context.SyncLogs.OrderByDescending(s => s.CreateAt)
+            var logReport = await _context.SyncLogs
+                .Include(s => s.SyncTransaction)
+                .ThenInclude(s => s.SyncDriver)
+                .OrderByDescending(s => s.CreateAt)
+                .Select(s => new TransactionGrid
+                {
+                    SyncName = s.SyncTransaction.SyncDriver.SyncName,
+                    ActionType = s.ActionType,
+                    CreateAt = s.CreateAt,
+                    Exception = s.Exception,
+                    ItemID = s.ItemID,
+                    Data = s.Data,
+                    Message = s.Message,
+                    SyncDriverID = s.SyncTransaction.SyncDriverID,
+                    SyncLogID = s.SyncLogID,
+                    SyncTransactionID = s.SyncTransactionID
+                })
                 .Skip(skipSize)
                 .Take(100)
                 .ToListAsync();
@@ -56,7 +73,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 workSheet.Cells[1, 2].Value = "Action Type";
                 workSheet.Cells[1, 3].Value = "Item Status";
                 workSheet.Cells[1, 4].Value = "Message";
-              
+
                 foreach (var log in logs)
                 {
 
@@ -181,6 +198,8 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
             //Total Policy violation
             ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
+            var syncList = await _context.SyncDrivers.Select(s => new { s.SyncDriverID, s.SyncName }).ToListAsync();
+            ViewBag.SyncList = new SelectList(syncList, "SyncDriverID", "SyncName");
             //Set Find builder
             ViewBag.FindBuilder = builder;
         }
@@ -219,7 +238,20 @@ namespace CL.ActiveEngine.Web.Controllers
                 totalCount = await _context.SyncLogs.Where(actionType).CountAsync();
                 logReport = logReport.Where(actionType).Skip(skipSize).Take(pageSize);
             }
-            var logReportList = await logReport.ToListAsync();
+            var logReportList = await logReport
+                .Select(s => new TransactionGrid
+                {
+                    SyncName = s.SyncTransaction.SyncDriver.SyncName,
+                    ActionType = s.ActionType,
+                    CreateAt = s.CreateAt,
+                    Exception = s.Exception,
+                    ItemID = s.ItemID,
+                    Data = s.Data,
+                    Message = s.Message,
+                    SyncDriverID = s.SyncTransaction.SyncDriverID,
+                    SyncLogID = s.SyncLogID,
+                    SyncTransactionID = s.SyncTransactionID
+                }).ToListAsync();
 
             SetUpPagination(totalCount, find.Page ?? 1);
             await SetDashboardBag(find);

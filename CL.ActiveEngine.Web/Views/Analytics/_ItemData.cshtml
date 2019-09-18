@@ -1,4 +1,4 @@
-﻿@model IEnumerable<SyncLog>
+﻿@model IEnumerable<TransactionGrid>
 @{
     int rowSeq = 1;
     int number = int.Parse(ViewBag.Pages.ToString());
@@ -76,11 +76,12 @@
                     <thead>
                         <tr>
                             <th>Row</th>
-                            <th>Item ID</th>
+                            <th>Name</th>
+                            <th>Item ID</th>                            
                             <th>Create At</th>
                             <th>Item Status</th>
                             <th>Action Type</th>
-                            <th width="40%">Message</th>
+                            <th width="35%">Message</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -90,6 +91,7 @@
 
                             <tr>
                                 <td>@rowSeq</td>
+                               <td>@log.SyncName</td>
                                 <td>@log.ItemID</td>
                                 <td>@log.CreateAt</td>
                                 @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)

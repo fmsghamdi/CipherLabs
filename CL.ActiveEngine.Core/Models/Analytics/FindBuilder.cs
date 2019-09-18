@@ -16,5 +16,6 @@ namespace CL.ActiveEngine.Core.Models.Analytics
         public int PageSize { get; set; } //Page size
         public int OrderBy { get; set; }// Order By Descinding or asending 
         public int? Page { get; set; }
+        public int SyncDriverID { get; set; }
     }
 }
