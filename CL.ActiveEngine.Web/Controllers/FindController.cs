@@ -84,8 +84,8 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncDriver = _context.SyncDrivers.Include(s => s.SyncDataSource)
                .Where(s => s.SyncDriverID == sync)
                 .Select(s => new { s.OrderByName, s.UpdateChekerName, s.SyncDataSource, s.PKName, s.TableName })
-
                 .FirstOrDefault();
+
             //get ad name
             var syncColumns = _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == sync)
                 .ToList();
@@ -221,6 +221,10 @@ namespace CL.ActiveEngine.Web.Controllers
                             }
                         }
                     }
+                    //Load All Logs Bags
+                    ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == id)
+                        .OrderByDescending(s => s.CreateAt)
+                        .Take(20).ToListAsync();
                     return PartialView("_ItemSearch", basicData);
                 }
             }
