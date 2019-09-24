@@ -128,6 +128,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         map.ColumnName = syncDriver.UpdateChekerName;
                         map.ColumnValue = reader[syncDriver.UpdateChekerName];
                         basicData.Items.Add(map);
+
                         foreach (var column in syncColumns)
                         {
                             map = new DbMapperAD();
@@ -139,8 +140,14 @@ namespace CL.ActiveEngine.Web.Controllers
                             {
                                 //Check if item is valid or Noe
                                 if (column.MinLength.HasValue)
-                                    if (ccol.Length < column.MinLength)
+                                {
+                                    var itemValue = reader[ccol] as string;
+                                    if (itemValue.Length < column.MinLength)
+                                    {
                                         itemValid = false;
+                                        map.IsValid = itemValid;
+                                    }
+                                }
 
                                 if (column.DynamicType == true) //Mean value from db
                                 {

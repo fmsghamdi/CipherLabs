@@ -26,5 +26,6 @@ namespace CL.Entity.SyncAD
         public dynamic AttributeName { get; set; }
         public object AttributeValue { get; set; }
         public int? MinLengthe { get; set; }
+        public bool IsValid { get; set; } = true;
     }
 }

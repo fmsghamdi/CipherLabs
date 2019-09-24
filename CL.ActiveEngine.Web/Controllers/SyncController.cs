@@ -514,13 +514,13 @@ namespace CL.ActiveEngine.Web.Controllers
             //init event builder
             EventBuilder eventBuilder = null;
             //Item Validation flag
-            await GetItemAsync(driver, individualSync.Pk);
+            await GetItemAsync(driver, individualSync.PrimaryKey);
             if (eventData != null)
             {
                 eventBuilder = new EventBuilder();
                 eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
             }
-            var itemList = await GetItemAsync(driver, individualSync.Pk);
+            var itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
             //Release the objects           
             //Create instance
             if (itemList.items.Count > 0)
