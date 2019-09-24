@@ -5,6 +5,10 @@ using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Web.Models;
+using CL.ActiveEngine.Workflow.ADSync;
+using CL.ActiveEngine.Workflow.ADSync.Utility;
+using CL.Entity.SyncAD;
+using CL.Events.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -489,25 +493,105 @@ namespace CL.ActiveEngine.Web.Controllers
         }
 
         #endregion
-        #region Individual
-        public async Task<IActionResult> Individual()
-        {
-            await SetSynceBagAsync();
-            return View();
-        }
+
+        #region IndividualSync
         [HttpPost]
-        public IActionResult Individual(IndividualSync individualSync)
+        public async Task<IActionResult> SyncNow(IndividualSync individualSync)
         {
-            //var reader = new StringReader(pks);
-           // var line = pks.Trim().Split('\n');
-             
-            return View();
+            //Load sync driver
+            var driver = _context.SyncDrivers.Include(s => s.SyncDataSource)
+                .Where(s => s.SyncDriverID == individualSync.SyncID)
+                .FirstOrDefault();
+            //Declare ItemMap
+
+
+
+
+            //Start sync user
+            var userBbuilder = new UserBuilder();
+            //Load Events
+            var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+            //init event builder
+            EventBuilder eventBuilder = null;
+            //Item Validation flag
+            await GetItemAsync(driver, individualSync.Pk);
+            if (eventData != null)
+            {
+                eventBuilder = new EventBuilder();
+                eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
+            }
+            var itemList = await GetItemAsync(driver, individualSync.Pk);
+            //Release the objects           
+            //Create instance
+            if (itemList.items.Count > 0)
+            {
+                //Declare new synctransaction
+                var transaction = new SyncTransaction
+                {
+                    SyncDriverID = driver.SyncDriverID,
+                    CurrentPage = 0,
+                    SyncMode = SyncMode.Individual,
+                    SyncStarted = DateTime.Now
+                };
+                //Add transaction to context
+                _context.SyncTransactions.Add(transaction);
+                //Create user
+                userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, itemList.items, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                //update transaction sync end
+                transaction.SyncFinished = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+            }
+            ViewBag.ItemValid = true;
+            ViewBag.ExistAD = true;
+            var basicData = itemList.items.FirstOrDefault().Value;
+            //Set basic data as column vale
+            basicData.Items.ForEach(item =>
+            {
+                if (item.AttributeName != "whenCreated" && item.AttributeName != "whenChanged")
+                    item.AttributeValue = item.ColumnValue;
+            });
+            //Set created date and update date
+            var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
+            entryDate.ColumnName = driver.OrderByName;
+            entryDate.ColumnValue = itemList.entryDate;
+
+            var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
+            updateDate.ColumnName = driver.UpdateChekerName;
+            updateDate.ColumnValue = itemList.editDate;
+
+            return PartialView("_ItemSearch", basicData);
         }
-        private async Task SetSynceBagAsync()
+        public async Task<(Dictionary<string, BasicData> items, object entryDate, object editDate)> GetItemAsync(SyncDriver syncDriver, string itemID)
         {
-            var dsList =await _context.SyncDrivers
-                .Select(s => new {JobID= s.SyncDriverID,JobName= s.SyncName }).ToListAsync();
-            ViewBag.JobList = new SelectList(dsList, "JobID", "JobName");
+
+            //Declare MapperList
+            Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
+            //Get driver columns
+            var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == syncDriver.SyncDriverID).ToList();
+            var columnList = string.Join(",", syncColumns.Select(s => s.ColumnName));
+            using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
+            {
+                //2- Define Command
+                var command = connection.CreateCommand();
+
+                //3- Define View
+                var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
+                command.CommandText = string.Format(findView, columnList, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
+
+                //Get Parameter provider 
+                var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
+                var parm = command.CreateParameter();
+                parm.ParameterName = dbParameter;
+                parm.Value = itemID;
+                command.Parameters.Add(parm);
+                ItemMap itemMap = new ItemMap(_context);
+                //Get password generator
+                var generator = PasswordFactory.CreatePasswordGenerator();
+                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator,false);
+                return (mapperList, entryDate, editeDate);
+
+            }
         }
         #endregion
     }

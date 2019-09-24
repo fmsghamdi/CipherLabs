@@ -1,0 +1,46 @@
+﻿@model CL.Entity.SyncAD.BasicData
+@{
+    var errors = ViewBag.Error as List<CL.ActiveEngine.Workflow.ADSync.OutputError>;
+}
+<div class="row">
+
+    <div class="col-md-6">
+        <div class="alert alert-error" role="alert">
+            <strong>  Unable to Sync user because of policy violation ! </strong>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="alert alert-success" role="alert">
+            Item details in DataSource
+        </div>
+    </div>
+</div>
+@foreach (var item in Model.Items)
+{
+    <div class="row">
+        <div class="col-md-6">
+        </div>
+        <div class="col-md-6">
+            @if (errors.Where(e => e.AttributeName == item.AttributeName).Any())
+            {
+                <div class="form-group has-error">
+                    <label>
+                        @item.ColumnName
+                    </label>
+                    <input type="text" readonly class="form-control" value="@item.ColumnValue" />
+                    <span class="text-danger">The Min Length is 3</span>
+                </div>
+            }
+            else
+            {
+                <div class="form-group">
+                    <label>
+                        @item.ColumnName
+                    </label>
+                    <input type="text" readonly class="form-control" value="@item.ColumnValue" />
+                </div>
+            }
+        </div>
+    </div>
+}

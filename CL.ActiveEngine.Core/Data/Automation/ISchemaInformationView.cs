@@ -34,9 +34,9 @@
         /// <summary>
         /// View used to retrive item information
         /// </summary>
-        string FindItemView { get; }
+        string FindItemByLikeView { get; }
         /// <summary>
         /// </summary>
-        string FindItemDetailView { get; }
+        string FindItemByPkView { get; }
     }
 }

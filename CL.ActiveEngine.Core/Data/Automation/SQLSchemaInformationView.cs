@@ -51,8 +51,8 @@
 
         public string SchemaColumnNoDateView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where DATA_TYPE <>'datetime' and TABLE_NAME=@tableName";
 
-        public string FindItemView => "select top 20 {0},{1},{2} from {3} where {4} like '%{5}%'";
+        public string FindItemByLikeView => "select top 20 {0},{1},{2} from {3} where {4} like '%{5}%'";
 
-        public string FindItemDetailView => "select {0},{1},{2} from {3} where {4}=@pk";
+        public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=@pk";
     }
 }

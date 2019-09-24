@@ -11,6 +11,10 @@
     <Compile Remove="Data\ActiveContext.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Remove="Views\Shared\_ItemPolicyError.cshtml" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="EPPlus" Version="4.5.3.2" />
@@ -27,12 +31,16 @@
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="2.2.0" />
     <PackageReference Include="Microsoft.VisualStudio.Web.BrowserLink" Version="2.2.0" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="2.2.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="12.0.2" />
     <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="2.19.3" />
+    <PackageReference Include="PasswordGenerator" Version="2.0.0" />
+    <PackageReference Include="System.ValueTuple" Version="4.5.0" />
   </ItemGroup>
 
 
   <ItemGroup>
     <ProjectReference Include="..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj" />
+    <ProjectReference Include="..\Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj" />
   </ItemGroup>
 
 

@@ -28,7 +28,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             await SetDriverBagAsync();
-         
+
             return View();
         }
         [HttpPost]
@@ -49,8 +49,10 @@ namespace CL.ActiveEngine.Web.Controllers
                 using (var command = connection.CreateCommand())
                 {
                     //3- Define View
-                    var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemView;
+                    var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByLikeView;
                     command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord);
+                    //command.CommandText = "select top 20 STUDENT_ID,ENTRY_DATE,UPDATE_DATE from Students where STUDENT_ID =43288159";
+
                     //Get Parameter provider                                      
                     //command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
@@ -71,7 +73,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
             ViewBag.FindResult = query;
-            var columnList = await GetDataSourceColumns(query.SyncName);          
+            var columnList = await GetDataSourceColumns(query.SyncName);
             ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
             await SetDriverBagAsync();
             return View(data);
@@ -93,7 +95,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 using (var command = connection.CreateCommand())
                 {
-                    var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemDetailView;
+                    var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
                     command.CommandText = string.Format(findDetailView, columnlist, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
                     //Get Parameter provider 
                     var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
@@ -103,8 +105,15 @@ namespace CL.ActiveEngine.Web.Controllers
                     command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
                     BasicData basicData = new BasicData();
+                    //Set ItemID (PK)
+                    basicData.ItemID = id;
+                    //Set tableName
+                    basicData.SyncID = sync;
+                    bool itemValid=true;
                     while (reader.Read())
                     {
+                        //Set default value for item valid
+                        itemValid = true;
 
                         basicData.Items = new List<DbMapperAD>();
 
@@ -128,6 +137,10 @@ namespace CL.ActiveEngine.Web.Controllers
                             int colIndex = 1;
                             foreach (var ccol in cols)
                             {
+                                //Check if item is valid or Noe
+                                if (column.MinLength.HasValue)
+                                    if (ccol.Length < column.MinLength)
+                                        itemValid = false;
 
                                 if (column.DynamicType == true) //Mean value from db
                                 {
@@ -147,11 +160,14 @@ namespace CL.ActiveEngine.Web.Controllers
                             map.ColumnValue = columnBuilder.ToString();
                             map.AttributeName = column.AttributeName;
                             map.ItemName = column.ItemName;
+                            map.MinLengthe = column.MinLength;
                             basicData.Items.Add(map);
                         }
                     }
                     //Close the reader
                     reader.Close();
+                    //Set View Bag
+                    ViewBag.ItemValid = itemValid;
                     //Get employee ID
                     var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
                         .Select(i => i.ColumnValue).FirstOrDefault();
@@ -172,6 +188,7 @@ namespace CL.ActiveEngine.Web.Controllers
                                 var adUser = ps.FindOne();
                                 if (adUser != null)
                                 {
+                                    ViewBag.ExistAD = true;
                                     var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
                                     foreach (var item in basicData.Items)
                                     {
@@ -188,6 +205,11 @@ namespace CL.ActiveEngine.Web.Controllers
                                         else
                                             item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
                                     }
+                                }
+                                else
+                                {
+                                    //Set view bag to indicate the ad user is null or not
+                                    ViewBag.ExistAD = false;
                                 }
                             }
                         }
@@ -239,5 +261,6 @@ namespace CL.ActiveEngine.Web.Controllers
                 }
             }
         }
+
     }
 }
