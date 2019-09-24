@@ -45,7 +45,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             //Add last run
             parmaDb = _command.CreateParameter();
             parmaDb.ParameterName = parmNameList.LastRun;
-            parmaDb.Value = setting.LastRun;
+            parmaDb.Value = setting.LastRun.Value.AddDays(-60);//Reset time to two month back
             AddParameter(parmaDb);
             return _command;
         }

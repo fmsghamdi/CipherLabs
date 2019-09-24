@@ -42,7 +42,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             var parmaDb = oracleCommand.CreateParameter();
             parmaDb.ParameterName = parmNameList.LastRun;
             parmaDb.DbType = System.Data.DbType.DateTime;
-            parmaDb.Value = setting.LastRun;
+            parmaDb.Value = setting.LastRun.Value.AddDays(-60); //Reset the Value to two month Back
             AddParameter(parmaDb);
             
             //:take and :skip does not inculude in the list of parmlist

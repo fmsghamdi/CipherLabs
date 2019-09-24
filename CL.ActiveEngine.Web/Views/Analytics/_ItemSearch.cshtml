@@ -2,9 +2,9 @@
 @{
     var pageNo = Context.Request.Query["page"];
 }
-<form asp-action="search" method="get">
-    <div class="row">
-        <div class="col-md-2 col-sm-12">
+<form asp-action="search" method="get" class="form-horizontal">
+    <div class="row form-group">
+        <div class="col-md-3 col-sm-12">
             <select class="form-control" asp-for="Type">
                 <option value="0">Select Action Type</option>
                 <option value="1">All</option>
@@ -15,12 +15,12 @@
                 <option value="6">Constraint</option>
             </select>
         </div>
-        <div class="col-md-2 col-sm-12">
+        <div class="col-md-3 col-sm-12">
             <select class="form-control" asp-items="ViewBag.SyncList" asp-for="SyncDriverID">
                 <option value="0">Select Sync Name</option>
             </select>
         </div>
-        <div class="col-md-2 col-sm-12">
+        <div class="col-md-3 col-sm-12">
             <select class="form-control" asp-for="PageSize">
                 <option value="0">Select Page Size</option>
                 <option>100</option>
@@ -28,11 +28,21 @@
                 <option value="25">25</option>
             </select>
         </div>
-        <div class="col-md-2 col-sm-12">
+        <div class="col-md-3 col-sm-12">
             <select class="form-control" asp-for="OrderBy">
                 <option>Select Order</option>
                 <option value="1">Descending Order</option>
                 <option value="2">Ascending Order</option>
+            </select>
+        </div>
+    </div>
+    <div class="row form-group">
+        <div class="col-md-3 col-sm-12">
+            <select class="form-control" asp-for="Date">
+                <option value="0">Select Date</option>
+                <option value="1">Last Day</option>
+                <option value="2">Last Week</option>
+                <option value="3">Last Month</option>
             </select>
         </div>
         <div class="col-md-2 col-sm-12">

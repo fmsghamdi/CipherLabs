@@ -17,5 +17,6 @@ namespace CL.ActiveEngine.Core.Models.Analytics
         public int OrderBy { get; set; }// Order By Descinding or asending 
         public int? Page { get; set; }
         public int SyncDriverID { get; set; }
+        public int Date { get; set; }
     }
 }

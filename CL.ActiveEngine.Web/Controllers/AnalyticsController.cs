@@ -57,41 +57,46 @@ namespace CL.ActiveEngine.Web.Controllers
         }
 
         #region Excel
-        public IActionResult Export()
+        public async Task<IActionResult> Export()
         {
             //Load all SyncLogs
-            var logs = _context.SyncLogs.ToList();
+            var logs =await _context.SyncLogs
+                .Include(s => s.SyncTransaction)
+                .ThenInclude(s => s.SyncDriver)
+                .ToListAsync();
             var file = new MemoryStream();
             int index = 2;
             using (ExcelPackage package = new ExcelPackage(file))
             {
                 ExcelWorksheet workSheet = package.Workbook.Worksheets.Add("Synk");
-                workSheet.Cells["A1:D1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                workSheet.Cells["A1:D1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Azure);
+                workSheet.Cells["A1:E1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                workSheet.Cells["A1:E1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Azure);
                 workSheet.Cells.AutoFitColumns();
                 workSheet.Cells[1, 1].Value = "Item ID";
-                workSheet.Cells[1, 2].Value = "Action Type";
-                workSheet.Cells[1, 3].Value = "Item Status";
-                workSheet.Cells[1, 4].Value = "Message";
+                workSheet.Cells[1, 2].Value = "Sync Name";
+                workSheet.Cells[1, 3].Value = "Action Type";
+                workSheet.Cells[1, 4].Value = "Item Status";
+                workSheet.Cells[1, 5].Value = "Message";
 
                 foreach (var log in logs)
                 {
 
 
                     workSheet.Cells[index, 1].Value = log.ItemID;
-                    workSheet.Cells[index, 2].Value = log.ActionType;
+                    workSheet.Cells[index, 2].Value = log.SyncTransaction.SyncDriver.SyncName;
+                    workSheet.Cells[index, 3].Value = log.ActionType;
 
                     if (log.ActionType == ActionTypeOption.Create)
-                        workSheet.Cells[index, 3].Value = "Item Created";
+                        workSheet.Cells[index, 4].Value = "Item Created";
                     else if (log.ActionType == ActionTypeOption.Update)
-                        workSheet.Cells[index, 3].Value = "Item Updated";
+                        workSheet.Cells[index, 4].Value = "Item Updated";
                     else
-                        workSheet.Cells[index, 3].Value = "Unable to sync item";
+                        workSheet.Cells[index, 4].Value = "Unable to sync item";
 
                     if (log.ActionType == ActionTypeOption.Error)
-                        workSheet.Cells[index, 4].Value = log.Exception;
+                        workSheet.Cells[index, 5].Value = log.Exception;
                     else
-                        workSheet.Cells[index, 4].Value = log.Message;
+                        workSheet.Cells[index, 5].Value = log.Message;
                     index++;
                 }
 
@@ -226,18 +231,40 @@ namespace CL.ActiveEngine.Web.Controllers
             else //Default descnding
                 logReport = _context.SyncLogs.OrderByDescending(s => s.CreateAt);
             //Check type
-            if (find.Type == ActionTypeOption.NoAction)
-            {
-                totalCount = await _context.SyncLogs.CountAsync();
-                logReport = logReport.Skip(skipSize).Take(pageSize);
-            }
-            else
+            if (find.Type > ActionTypeOption.NoAction)
             {
                 Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == find.Type;
                 //Count the total
-                totalCount = await _context.SyncLogs.Where(actionType).CountAsync();
-                logReport = logReport.Where(actionType).Skip(skipSize).Take(pageSize);
+                //totalCount = await _context.SyncLogs.Where(actionType).CountAsync();
+                logReport = logReport.Where(actionType);
             }
+            //Check driver
+            if (find.SyncDriverID > 0)
+            {
+                Expression<Func<SyncLog, bool>> actionType = a => a.SyncTransaction.SyncDriverID == find.SyncDriverID;
+                //totalCount = await _context.SyncLogs.Where(actionType).CountAsync();
+                logReport = logReport.Where(actionType);
+            }
+            //Check date 
+            if (find.Date > 0)
+            {
+                Expression<Func<SyncLog, bool>> actionType;
+
+                if (find.Date == 1) // Last day
+                    actionType = a => a.CreateAt >= DateTime.Now.AddDays(-1).Date && a.CreateAt < DateTime.Now;
+                else if (find.Date == 2)
+                    actionType = a => a.CreateAt >= DateTime.Now.AddDays(-7).Date;
+                else
+                    actionType = a => a.CreateAt >= DateTime.Now.AddDays(-30).Date;
+
+                logReport = logReport.Where(actionType);
+
+            }
+            //Apply Count first
+            totalCount = await logReport.CountAsync();
+
+            //Apply pagination take/skip
+            logReport = logReport.Skip(skipSize).Take(pageSize);
             var logReportList = await logReport
                 .Select(s => new TransactionGrid
                 {
@@ -291,7 +318,7 @@ namespace CL.ActiveEngine.Web.Controllers
             if (currentPage == allPages) //mean reach to the end
                 ViewBag.Pages = allPages + 1; //just for indicator
             else
-                ViewBag.Pages = (startIndex) + 10;// Increase by page size and increase 1 for value
+                ViewBag.Pages = (startIndex) + (allPages > 10 ? 10 : allPages);// Increase by page size and increase 1 for value
         }
         #endregion
     }

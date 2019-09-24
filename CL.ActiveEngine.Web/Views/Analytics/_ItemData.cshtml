@@ -6,8 +6,10 @@
     int lastPage = int.Parse(ViewBag.LastPage.ToString());
     //Routing value
     var type = Context.Request.Query["Type"];
+    var driverID = Context.Request.Query["SyncDriverID"];
     var pageSize = Context.Request.Query["PageSize"];
     var orderBy = Context.Request.Query["OrderBy"];
+    var date = Context.Request.Query["Date"];
     var findBuilder = ViewBag.FindBuilder as CL.ActiveEngine.Core.Models.Analytics.FindBuilder;
 }
 <div class="row top_tiles">
@@ -135,7 +137,7 @@
                         else
                         {
                             <li class="page-item">
-                                <a class="page-link" asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="1">First</a>
+                                <a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-syncdriverid="@driverID" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="1">First</a>
                             </li>
                         }
                         @for (int i = ViewBag.StartIndex; i < number; i++)
@@ -149,13 +151,13 @@
                             }
                             else
                             {
-                                <li class="page-item"><a class="page-link" asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
+                                <li class="page-item"><a class="page-link" asp-route-type="@type" asp-route-date="@date"   asp-route-syncdriverid="@driverID" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
                             }
                         }
                         @if (currentPage != lastPage)
                         {
                             <li class="page-item">
-                                <a class="page-link" asp-route-type="@type" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
+                                <a class="page-link" asp-route-type="@type" asp-route-date="@date"  asp-route-pagesize="@pageSize"  asp-route-syncdriverid="@driverID" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
                             </li>
                         }
                         else
