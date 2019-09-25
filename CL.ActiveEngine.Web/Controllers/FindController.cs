@@ -37,7 +37,7 @@ namespace CL.ActiveEngine.Web.Controllers
             if (query.SyncName == 0 || string.IsNullOrEmpty(query.ItemName) || string.IsNullOrEmpty(query.KeyWord))
                 return View();
             //Get Table Name
-            var syncDriver = _context.SyncDrivers.Include(s => s.SyncDataSource)
+            var syncDriver = _context.SyncDrivers//.Include(s => s.SyncDataSource)
                 .Where(s => s.SyncDriverID == query.SyncName)
                 .Select(s => new { s.OrderByName, s.UpdateChekerName, s.PKName, s.TableName, s.SyncDataSource })
                 .FirstOrDefault();
@@ -81,7 +81,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Details(string id, int sync)
         {
             //Load PK from driver
-            var syncDriver = _context.SyncDrivers.Include(s => s.SyncDataSource)
+            var syncDriver = _context.SyncDrivers//.Include(s => s.SyncDataSource)
                .Where(s => s.SyncDriverID == sync)
                 .Select(s => new { s.OrderByName, s.UpdateChekerName, s.SyncDataSource, s.PKName, s.TableName })
                 .FirstOrDefault();
@@ -141,8 +141,9 @@ namespace CL.ActiveEngine.Web.Controllers
                                 //Check if item is valid or Noe
                                 if (column.MinLength.HasValue)
                                 {
-                                    var itemValue = reader[ccol] as string;
-                                    if (itemValue.Length < column.MinLength)
+                                    var itemValue = reader[ccol] as string; //Get the value
+                                    //Then check if value null or not
+                                    if (!string.IsNullOrEmpty(itemValue) && itemValue.Length < column.MinLength)
                                     {
                                         itemValid = false;
                                         map.IsValid = itemValid;
