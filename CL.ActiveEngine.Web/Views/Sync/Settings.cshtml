@@ -1,187 +1,198 @@
 ﻿@model SyncSettingViewModel
-    <div class="row">
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            <div class="x_panel">
-                <div class="x_title">
-                    <h2>Sync Settings</h2>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="x_content">
-                    <!--  Wizard -->
-                    <div id="syncWizard" class="form_wizard wizard_horizontal">
-                        <ul class="wizard_steps">
-                            <li>
-                                <a class="done">
-                                    <span class="step_no">1</span>
-                                    <span class="step_descr">
-                                        Step 1<br />
-                                        <small>Create Job</small>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="done">
-                                    <span class="step_no">2</span>
-                                    <span class="step_descr">
-                                        Step 2<br />
-                                        <small>Mapping Columns</small>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <a  class="selected">
-                                    <span class="step_no">3</span>
-                                    <span class="step_descr">
-                                        Step 3<br />
-                                        <small>Job Settings</small>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <a  class="done">
-                                    <span class="step_no">4</span>
-                                    <span class="step_descr">
-                                        Step 4<br />
-                                        <small>Password Settings</small>
-                                    </span>
-                                </a>
-                            </li>
-                        </ul>
-                        <form id="settingForm" method="post" class="form-horizontal form-label-left" asp-route-id="@ViewBag.SyncID">
-                            <div id="step-1">
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Primary Key Column <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control col-md-7 col-xs-12"></select>
-                                        <span asp-validation-for="PKName" class="text-danger"></span>
-                                    </div>
+@{
+    ViewData["Title"] = "Job Settings";
+}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Sync Settings</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <!--  Wizard -->
+                <div id="syncWizard" class="form_wizard wizard_horizontal">
+                    <ul class="wizard_steps">
+                        <li>
+                            <a class="done">
+                                <span class="step_no">1</span>
+                                <span class="step_descr">
+                                    Step 1<br />
+                                    <small>Create Job</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="done">
+                                <span class="step_no">2</span>
+                                <span class="step_descr">
+                                    Step 2<br />
+                                    <small>Mapping Columns</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="selected">
+                                <span class="step_no">3</span>
+                                <span class="step_descr">
+                                    Step 3<br />
+                                    <small>Job Settings</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="done">
+                                <span class="step_no">4</span>
+                                <span class="step_descr">
+                                    Step 4<br />
+                                    <small>Password Settings</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                    <form id="settingForm" method="post" class="form-horizontal form-label-left" asp-route-id="@ViewBag.SyncID">
+                        <div id="step-1">
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Primary Key Column <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control col-md-7 col-xs-12"></select>
+                                    <span asp-validation-for="PKName" class="text-danger"></span>
                                 </div>
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Order By Column <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
-                                        <span asp-validation-for="OrderByName" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Chekcer Column <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
-                                        <span asp-validation-for="UpdateChecker" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Scheduling <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select asp-for="Scheduling" class="form-control col-md-7 col-xs-12">
-                                            <option selected disabled>Select Scheduling</option>
-                                            <option value="1">Daily</option>
-                                            <option value="2">Weekly</option>
-                                            <option value="3">Monthly</option>
-                                        </select>
-                                        <span asp-validation-for="Scheduling" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Select OU <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control col-md-7 col-xs-12">
-                                            <option selected disabled>Select OU</option>
-                                        </select>
-                                        <span asp-validation-for="OUName" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Run At <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-6 col-sm-6 col-xs-12">
-                                        <select asp-for="RunAt" class="form-control col-md-7 col-xs-12">
-                                            <option disabled selected>Select Run At</option>
-                                            <option value="00:00">12:00 AM</option>
-                                            <option value="00:30">12:30 AM</option>
-                                            <option value="01:00">01:00 AM</option>
-                                            <option value="01:30">01:30 AM</option>
-                                            <option value="02:00">02:00 AM</option>
-                                            <option value="02:30">02:30 AM</option>
-                                            <option value="03:00">03:00 AM</option>
-                                            <option value="03:30">03:30 AM</option>
-                                            <option value="04:00">04:00 AM</option>
-                                            <option value="04:30">04:30 AM</option>
-                                            <option value="05:00">05:00 AM</option>
-                                            <option value="05:30">05:30 AM</option>
-                                            <option value="06:00">06:00 AM</option>
-                                            <option value="06:30">06:30 AM</option>
-                                            <option value="07:00">07:00 AM</option>
-                                            <option value="07:30">07:30 AM</option>
-                                            <option value="08:00">08:00 AM</option>
-                                            <option value="08:30">08:30 AM</option>
-                                            <option value="09:00">09:00 AM</option>
-                                            <option value="09:30">09:30 AM</option>
-                                            <option value="10:00">10:00 AM</option>
-                                            <option value="10:30">10:30 AM</option>
-                                            <option value="11:00">11:00 AM</option>
-                                            <option value="11:30">11:30 AM</option>
-                                            <option value="12:00">12:00 PM</option>
-                                            <option value="12:30">12:30 PM</option>
-                                            <option value="13:00">01:00 PM</option>
-                                            <option value="13:30">01:30 PM</option>
-                                            <option value="14:00">02:00 PM</option>
-                                            <option value="14:30">02:30 PM</option>
-                                            <option value="15:00">03:00 PM</option>
-                                            <option value="15:30">03:30 PM</option>
-                                            <option value="16:00">04:00 PM</option>
-                                            <option value="16:30">04:30 PM</option>
-                                            <option value="17:00">05:00 PM</option>
-                                            <option value="17:30">05:30 PM</option>
-                                            <option value="18:00">06:00 PM</option>
-                                            <option value="18:30">06:30 PM</option>
-                                            <option value="19:00">07:00 PM</option>
-                                            <option value="19:30">07:30 PM</option>
-                                            <option value="20:00">08:00 PM</option>
-                                            <option value="20:30">08:30 PM</option>
-                                            <option value="21:00">09:00 PM</option>
-                                            <option value="21:30">09:30 PM</option>
-                                            <option value="22:00">10:00 PM</option>
-                                            <option value="22:30">10:30 PM</option>
-                                            <option value="23:00">11:00 PM</option>
-                                            <option value="23:30">11:30 PM</option>
-                                        </select>
-                                        <span asp-validation-for="RunAt" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                        Constraint violation condition <span class="required">*</span>
-                                    </label>
-                                    <div class="col-md-3 col-sm-3 col-xs-12">
-                                        <select asp-for="ConstraintOption" id="constraintOption" class="form-control col-md-7 col-xs-12">
-                                            <option selected value="" disabled>Select Constraint Condition</option>
-                                            <option value="1">Prevent user creation</option>
-                                            <option value="2">Trim user attribute</option>
-                                        </select>
-                                        <span asp-validation-for="ConstraintOption" class="text-danger"></span>
-                                    </div>
-                                </div>                               
                             </div>
-                            <div class="text-right">
-                                <a asp-action="mapping" asp-route-id="@ViewContext.RouteData.Values["id"]" class="buttonPrevious btn btn-primary">Previous</a>
-                                <input type="submit" data-sync-id="@ViewBag.SyncID" id="saveSetting" class="btn btn-success" value="Save" />
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Order By Column <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
+                                    <span asp-validation-for="OrderByName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Chekcer Column <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
+                                    <span asp-validation-for="UpdateChecker" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Scheduling <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="Scheduling" class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Scheduling</option>
+                                        <option value="1">Daily</option>
+                                        <option value="2">Weekly</option>
+                                        <option value="3">Monthly</option>
+                                    </select>
+                                    <span asp-validation-for="Scheduling" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Select OU <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select OU</option>
+                                    </select>
+                                    <span asp-validation-for="OUName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Run At <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="RunAt" class="form-control col-md-7 col-xs-12">
+                                        <option disabled selected>Select Run At</option>
+                                        <option value="00:00">12:00 AM</option>
+                                        <option value="00:30">12:30 AM</option>
+                                        <option value="01:00">01:00 AM</option>
+                                        <option value="01:30">01:30 AM</option>
+                                        <option value="02:00">02:00 AM</option>
+                                        <option value="02:30">02:30 AM</option>
+                                        <option value="03:00">03:00 AM</option>
+                                        <option value="03:30">03:30 AM</option>
+                                        <option value="04:00">04:00 AM</option>
+                                        <option value="04:30">04:30 AM</option>
+                                        <option value="05:00">05:00 AM</option>
+                                        <option value="05:30">05:30 AM</option>
+                                        <option value="06:00">06:00 AM</option>
+                                        <option value="06:30">06:30 AM</option>
+                                        <option value="07:00">07:00 AM</option>
+                                        <option value="07:30">07:30 AM</option>
+                                        <option value="08:00">08:00 AM</option>
+                                        <option value="08:30">08:30 AM</option>
+                                        <option value="09:00">09:00 AM</option>
+                                        <option value="09:30">09:30 AM</option>
+                                        <option value="10:00">10:00 AM</option>
+                                        <option value="10:30">10:30 AM</option>
+                                        <option value="11:00">11:00 AM</option>
+                                        <option value="11:30">11:30 AM</option>
+                                        <option value="12:00">12:00 PM</option>
+                                        <option value="12:30">12:30 PM</option>
+                                        <option value="13:00">01:00 PM</option>
+                                        <option value="13:30">01:30 PM</option>
+                                        <option value="14:00">02:00 PM</option>
+                                        <option value="14:30">02:30 PM</option>
+                                        <option value="15:00">03:00 PM</option>
+                                        <option value="15:30">03:30 PM</option>
+                                        <option value="16:00">04:00 PM</option>
+                                        <option value="16:30">04:30 PM</option>
+                                        <option value="17:00">05:00 PM</option>
+                                        <option value="17:30">05:30 PM</option>
+                                        <option value="18:00">06:00 PM</option>
+                                        <option value="18:30">06:30 PM</option>
+                                        <option value="19:00">07:00 PM</option>
+                                        <option value="19:30">07:30 PM</option>
+                                        <option value="20:00">08:00 PM</option>
+                                        <option value="20:30">08:30 PM</option>
+                                        <option value="21:00">09:00 PM</option>
+                                        <option value="21:30">09:30 PM</option>
+                                        <option value="22:00">10:00 PM</option>
+                                        <option value="22:30">10:30 PM</option>
+                                        <option value="23:00">11:00 PM</option>
+                                        <option value="23:30">11:30 PM</option>
+                                    </select>
+                                    <span asp-validation-for="RunAt" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Constraint violation condition <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-3 col-sm-3 col-xs-12">
+                                    <select asp-for="ConstraintOption" id="constraintOption" class="form-control col-md-7 col-xs-12">
+                                        <option selected value="" disabled>Select Constraint Condition</option>
+                                        <option value="1">Prevent user creation</option>
+                                        <option value="2">Trim user attribute</option>
+                                    </select>
+                                    <span asp-validation-for="ConstraintOption" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <a asp-action="mapping" asp-route-id="@ViewContext.RouteData.Values["id"]" class="buttonPrevious btn btn-primary">Previous</a>
+                            <input type="submit" data-sync-id="@ViewBag.SyncID" id="saveSetting" class="btn btn-success" value="Save" />
 
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
+</div>
+@section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
+    <script>
+        $("#OUName").select2();
+        $("#PKName").select2();
+    </script>
+}

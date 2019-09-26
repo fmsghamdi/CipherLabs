@@ -307,7 +307,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
             }
             reader.Close();
-            ViewBag.PkList = new SelectList(pkList, "ColumnName", "ColumnName");
+            ViewBag.PkList = new SelectList(pkList.OrderBy(pk=>pk.ColumnName).ToList(), "ColumnName", "ColumnName");
             //Set Pirmary Key Bag
             var ouList = GetActiveDirectoryOu();
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
@@ -514,7 +514,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //init event builder
             EventBuilder eventBuilder = null;
             //Item Validation flag
-            await GetItemAsync(driver, individualSync.PrimaryKey);
+           // await GetItemAsync(driver, individualSync.PrimaryKey);
             if (eventData != null)
             {
                 eventBuilder = new EventBuilder();

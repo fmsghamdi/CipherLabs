@@ -50,7 +50,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     //3- Define View
                     var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByLikeView;
-                    command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord);
+                    command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord.Trim());
                     //command.CommandText = "select top 20 STUDENT_ID,ENTRY_DATE,UPDATE_DATE from Students where STUDENT_ID =43288159";
 
                     //Get Parameter provider                                      
