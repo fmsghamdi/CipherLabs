@@ -559,7 +559,8 @@ namespace CL.ActiveEngine.Web.Controllers
             var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
             updateDate.ColumnName = driver.UpdateChekerName;
             updateDate.ColumnValue = itemList.editDate;
-
+            //Add logs
+            ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == individualSync.PrimaryKey).OrderByDescending(s => s.CreateAt).Take(20).ToListAsync();
             return PartialView("_ItemSearch", basicData);
         }
         public async Task<(Dictionary<string, BasicData> items, object entryDate, object editDate)> GetItemAsync(SyncDriver syncDriver, string itemID)

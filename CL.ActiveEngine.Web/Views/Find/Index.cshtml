@@ -110,7 +110,7 @@
             $("#syncNow").off('click').on('click', function () {
                 var syncID = $(this).data("sync-id");
                 var pk = $(this).data("item-id");
-                $.post("/sync/syncnow", { SyncID: syncID, PK: pk }).done(function (data) {
+                $.post("/sync/syncnow", { SyncID: syncID, PrimaryKey: pk }).done(function (data) {
                     $("#form").html(data);
                     $("#exampleModal").modal("show");
                 });
