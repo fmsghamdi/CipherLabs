@@ -132,17 +132,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     commandDb.Dispose();
                     //Create User builder
                     var userBbuilder = new UserBuilder();
-                  
+                    var xxx = mapperList.Count();
                     //Create instance
-                    if (mapperList.Count > 0)
-                        userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
-                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                   // if (mapperList.Count > 0)
+                   //     userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                 //   await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
 
                 connection.Dispose();
                 //Now Close the transaction
-                await CloseTrnasactionForNextAsync(transaction);
+             //   await CloseTrnasactionForNextAsync(transaction);
             }
 
         }
@@ -292,14 +292,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 var schema = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType);
                 if (driver.SyncDataSource.DbType == DbType.SQLServer)
                 {
-                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.LastRun, driver.UpdateChekerName);
+                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.LastRun.Value.AddDays(-60), driver.UpdateChekerName);
                 }
                 else
                 {
                     command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName);
                     var parms = command.CreateParameter();
                     parms.ParameterName = ":date_time";
-                    parms.Value = driver.LastRun;
+                    parms.Value = driver.LastRun.Value.AddDays(-60);
                     command.Parameters.Add(parms);
 
                 }
