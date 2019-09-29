@@ -125,29 +125,28 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     //Clear mapper list for each sync driver
                     mapperList.Clear();
 
-                    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb,generator);
+                    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb, generator);
 
                     //Release the resourses;         
                     paginationData.Dispose();
                     commandDb.Dispose();
                     //Create User builder
                     var userBbuilder = new UserBuilder();
-                    var xxx = mapperList.Count();
                     //Create instance
-                   // if (mapperList.Count > 0)
-                   //     userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
-                 //   await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                    if (mapperList.Count > 0)
+                        userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
+                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
 
                 connection.Dispose();
                 //Now Close the transaction
-             //   await CloseTrnasactionForNextAsync(transaction);
+                await CloseTrnasactionForNextAsync(transaction);
             }
 
         }
 
-     
+
 
         private async Task CloseTrnasactionForNextAsync(SyncTransaction currentSync)
         {
@@ -307,7 +306,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
             return int.Parse(totalRows.ToString());
         }
-      
+
     }
 
 
