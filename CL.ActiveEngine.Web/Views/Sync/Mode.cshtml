@@ -1,6 +1,11 @@
 ﻿@model SyncModeSetting
-@{ 
+@{
     ViewData["Title"] = "Run Mode";
+    string hidePartial = "hide";
+    if (Model != null && Model.ModeType == 2) //Partial sync
+    {
+        hidePartial = "";
+    }
 }
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
@@ -15,7 +20,7 @@
                         <label class="control-label col-md-3 col-sm-3 col-xs-12">Sync Name</label>
                         <div class="col-md-4 col-sm-9 col-xs-12">
                             <input type="hidden" asp-for="SyncID" />
-                            <input type="text" class="form-control" disabled="disabled" placeholder="@Model.SyncName">
+                            <input type="text" asp-for="SyncName" readonly class="form-control"  placeholder="@Model.SyncName">
                         </div>
                     </div>
                     <div class="form-group">
@@ -29,12 +34,21 @@
                             <span asp-validation-for="ModeType" class="text-danger"></span>
                         </div>
                     </div>
-                    <div id="picker" class="form-group hide">
+                    <div id="picker" class="form-group @hidePartial">
                         <label class="control-label col-md-3 col-sm-3 col-xs-12">
-                            Start From
+                            From
                         </label>
                         <div class="col-md-4 col-sm-9 col-xs-12">
-                            <input name="StartFrom" id="startFrom" class="date-picker form-control col-md-7 col-xs-12" type="text">
+                            <input asp-for="StartFrom" id="startFrom" class="date-picker form-control col-md-7 col-xs-12" type="text">
+                        </div>
+                    </div>
+                    <div id="pickerTo" class="form-group @hidePartial">
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12">
+                            To
+                        </label>
+                        <div class="col-md-4 col-sm-9 col-xs-12">
+                            <input asp-for="EndTo" id="endTo" class="date-picker form-control col-md-7 col-xs-12" type="text">
+                            <span asp-validation-for="EndTo" class="text-danger"></span>
                         </div>
                     </div>
                     <div class="form-group">
@@ -42,7 +56,7 @@
                             Run Now
                         </label>
                         <div class="col-md-6 col-sm-6 col-xs-12">
-                            <input name="RunNow" type="checkbox" >
+                            <input asp-for="RunNow" type="checkbox">
                         </div>
                     </div>
                     <div class="ln_solid"></div>
@@ -59,6 +73,8 @@
 </div>
 @section Scripts{
     <script>
+        //Empty Value init
+       
         $('#startFrom').daterangepicker({
             autoUpdateInput: false,
             singleDatePicker: true,
@@ -67,13 +83,23 @@
             $('#startFrom').val(chosen_date.format('YYYY-MM-DD'));
         });
 
+        $('#endTo').daterangepicker({
+            autoUpdateInput: false,
+            singleDatePicker: true,
+            singleClasses: "picker_1"
+        }, function (chosen_date) {
+            $('#endTo').val(chosen_date.format('YYYY-MM-DD'));
+        });
+
         $("#mode").change(function () {
             var modeType = $(this).val();
             if (modeType == 1) {
                 $("#picker").addClass("hide");
+                $("#pickerTo").addClass("hide");
             }
             else {
                 $("#picker").removeClass("hide");
+                $("#pickerTo").removeClass("hide");
             }
         });
     </script>

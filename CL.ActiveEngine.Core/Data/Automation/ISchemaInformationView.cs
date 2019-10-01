@@ -38,5 +38,9 @@
         /// <summary>
         /// </summary>
         string FindItemByPkView { get; }
+        /// <summary>
+        /// Allow Start from Sync
+        /// </summary>
+        string BetweenPaginationView { get; }
     }
 }

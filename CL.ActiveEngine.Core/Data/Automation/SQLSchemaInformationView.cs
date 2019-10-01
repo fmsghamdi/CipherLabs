@@ -54,5 +54,7 @@
         public string FindItemByLikeView => "select top 20 {0},{1},{2} from {3} where {4} like '%{5}%'";
 
         public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=@pk";
+
+        public string BetweenPaginationView => "select {0},{1},{2} from {3}  where {4} between @fromRun  and @toRun or {5} between @fromRun  and @toRun order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
     }
 }

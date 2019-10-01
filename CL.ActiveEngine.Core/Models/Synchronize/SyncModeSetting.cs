@@ -14,6 +14,7 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
         [Required(ErrorMessage ="Set Sync Mode")]
         public int? ModeType { get; set; }
         public DateTime? StartFrom { get; set; }
+        public DateTime? EndTo { get; set; }
         public string RunNow { get; set; }
 
     }

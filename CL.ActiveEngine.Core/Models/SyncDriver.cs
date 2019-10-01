@@ -32,6 +32,8 @@ namespace CL.ActiveEngine.Core.Models
         #region OptionalData
 
         public DateTime? LastRun { get; set; }
+        [NotMapped]
+        public DateTime? ToRun { get; set; }
         public string PKName { get; set; }
         public string OrderByName { get; set; }
         public string UpdateChekerName { get; set; }

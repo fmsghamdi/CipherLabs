@@ -390,7 +390,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var modeSetting = new SyncModeSetting();
             modeSetting.SyncID = driver.SyncDriverID;
             modeSetting.SyncName = driver.SyncName;
-            modeSetting.StartFrom = DateTime.Now;
+          
             return View(modeSetting);
         }
         [HttpPost]
@@ -420,6 +420,15 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Check if start from has time 
                 if (modeSetting.StartFrom.HasValue)
                 {
+                    if(modeSetting.EndTo.HasValue)//
+                    {
+                        //Compare the date
+                        if (DateTime.Compare(modeSetting.EndTo.Value, modeSetting.StartFrom.Value) < 0)// Mean value of end larger then start
+                        {
+                            ModelState.AddModelError("EndTo", "The To date must be larger than From date ");
+                            return View(modeSetting);
+                        }
+                    }
                     var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == modeSetting.SyncID).FirstOrDefault();
                     driver.LastRun = modeSetting.StartFrom;
                     _context.Entry(driver).State = EntityState.Modified;

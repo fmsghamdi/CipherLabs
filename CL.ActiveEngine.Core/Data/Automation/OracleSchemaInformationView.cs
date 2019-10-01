@@ -49,5 +49,13 @@ namespace CL.ActiveEngine.Core.Data.Automation
         public string FindItemByLikeView => "select {0},{1},{2} from {3} where {4} like '%{5}%' and rownum<=20";
 
         public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=:pk";
+
+        public string BetweenPaginationView => @"SELECT {0},{1}, {2}
+                                            FROM (SELECT t.*,
+                                            ROW_NUMBER () OVER (ORDER BY t.{3} ASC)
+                                            line_number
+                                            FROM {4} t where  (t.{5} between @toRun and @fromRun) or (t.{6} between @toRun and @fromRun))                                                            
+                                            WHERE line_number BETWEEN :skip AND :take
+                                            ORDER BY line_number";
     }
 }
