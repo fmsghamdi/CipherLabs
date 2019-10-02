@@ -42,5 +42,6 @@
         /// Allow Start from Sync
         /// </summary>
         string BetweenPaginationView { get; }
+        string BetweenPaginationCountView { get; }
     }
 }

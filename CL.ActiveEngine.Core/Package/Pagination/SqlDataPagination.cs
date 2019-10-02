@@ -27,8 +27,17 @@ namespace CL.ActiveEngine.Core.Package.Pagination
         {
             //Pass zero of if password sunffex null
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
-            _command.CommandText= string.Format(schemaDb.UpdatePaginationView, setting.PkName
-                            ,setting.ColumnsName,setting.PasswordSuffixName??"0",setting.TableName,setting.OrderByName, setting.UpdateByName);
+            if(setting.ToRun.HasValue)// Between view instead of normal partial
+            {
+                _command.CommandText = string.Format(schemaDb.BetweenPaginationView, setting.PkName
+                           , setting.ColumnsName, setting.PasswordSuffixName ?? "0", setting.TableName, setting.OrderByName, setting.UpdateByName);
+            }
+            else
+            {
+                _command.CommandText = string.Format(schemaDb.UpdatePaginationView, setting.PkName
+                           , setting.ColumnsName, setting.PasswordSuffixName ?? "0", setting.TableName, setting.OrderByName, setting.UpdateByName);
+            }
+           
             //Create the parmList
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
             //Create command db
@@ -42,11 +51,30 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             parmaDb.ParameterName = parmNameList.PageSize;
             parmaDb.Value = setting.pageSize;
             AddParameter(parmaDb);
-            //Add last run
-            parmaDb = _command.CreateParameter();
-            parmaDb.ParameterName = parmNameList.LastRun;
-            parmaDb.Value = setting.LastRun.Value.AddDays(-60);//Reset time to two month back
-            AddParameter(parmaDb);
+          
+            //check if ToRun exist
+            if(setting.ToRun.HasValue)
+            {
+                //Add last run
+                parmaDb = _command.CreateParameter();
+                parmaDb.ParameterName = parmNameList.FromDate;
+                parmaDb.Value = setting.LastRun.Value;
+                AddParameter(parmaDb);
+
+                //Add To run
+                parmaDb = _command.CreateParameter();
+                parmaDb.ParameterName = parmNameList.ToDate;
+                parmaDb.Value = setting.ToRun.Value;
+                AddParameter(parmaDb);
+            }
+            else
+            {
+                //Add last run
+                parmaDb = _command.CreateParameter();
+                parmaDb.ParameterName = parmNameList.LastRun;
+                parmaDb.Value = setting.LastRun.Value.AddDays(-60);//Reset time to two month back
+                AddParameter(parmaDb);
+            }
             return _command;
         }
 

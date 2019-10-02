@@ -289,19 +289,34 @@ namespace CL.ActiveEngine.Workflow.ADSync
             using (var command = connection.CreateCommand())
             {
                 var schema = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType);
-                if (driver.SyncDataSource.DbType == DbType.SQLServer)
-                {
-                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.LastRun.Value.AddDays(-60), driver.UpdateChekerName);
-                }
-                else
-                {
-                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName);
-                    var parms = command.CreateParameter();
-                    parms.ParameterName = ":date_time";
-                    parms.Value = driver.LastRun.Value.AddDays(-60);
-                    command.Parameters.Add(parms);
+                var parmsList = DbFactory.CreateDbParameter(driver.SyncDataSource.DbType);
+               
+                    if (driver.ToRun.HasValue) //Switch to range from-to Sync Partial
+                    {
+                        command.CommandText = string.Format(schema.BetweenPaginationCountView, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
 
-                }
+                        //Add Command Parms (From)
+                        var parms = command.CreateParameter();
+                        parms.ParameterName = parmsList.FromDate;
+                        parms.Value = driver.LastRun.Value;
+                        command.Parameters.Add(parms);
+                        //Add Command Parms (To)
+                        parms = command.CreateParameter();
+                        parms.ParameterName = parmsList.ToDate;
+                        parms.Value = driver.ToRun.Value;
+                        command.Parameters.Add(parms);
+                    }
+                    else
+                    {
+                        
+                            command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
+                            var parms = command.CreateParameter();
+                            parms.ParameterName = parmsList.LastRun;
+                            parms.Value = driver.LastRun.Value.AddDays(-60);
+                            command.Parameters.Add(parms);
+                        
+                    }
+               
                 totalRows = await command.ExecuteScalarAsync();
             }
             return int.Parse(totalRows.ToString());

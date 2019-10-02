@@ -19,5 +19,9 @@
         public string PageSize => "@pageSize";
 
         public string LastRun => "@lastRun";
+
+        public string FromDate => "@fromDate";
+
+        public string ToDate => "@toDate";
     }
 }

@@ -14,6 +14,8 @@
         string OrderBy { get; }
         string CurrentPage { get; }
         string PageSize { get; }
+        string FromDate { get; }
+        string ToDate { get; }
       
     }
 }

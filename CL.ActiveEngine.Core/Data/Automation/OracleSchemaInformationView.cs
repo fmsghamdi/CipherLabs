@@ -32,7 +32,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             WHERE line_number BETWEEN :skip AND :take
                                             ORDER BY line_number";
 
-        public string TotalUpdatePageCount => "select count(1) FROM {0} where entry_date > :date_time or update_date > :date_time";
+        public string TotalUpdatePageCount => "select count(1) FROM {0} where {1} > :lastRun or {2} > :lastRun";
 
         public string UpdatePaginationView => @"SELECT {0},{1}, {2}
                                             FROM (SELECT t.*,
@@ -57,5 +57,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             FROM {4} t where  (t.{5} between @toRun and @fromRun) or (t.{6} between @toRun and @fromRun))                                                            
                                             WHERE line_number BETWEEN :skip AND :take
                                             ORDER BY line_number";
+
+        public string BetweenPaginationCountView => "select count(1) FROM {0} where ({1} between :fromDate and :toDate) or ({2} between :fromDate and :toDate)";
     }
 }

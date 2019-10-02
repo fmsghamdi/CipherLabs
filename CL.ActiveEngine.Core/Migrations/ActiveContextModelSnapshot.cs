@@ -92,6 +92,8 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("TableName");
 
+                    b.Property<DateTime?>("ToRun");
+
                     b.Property<string>("UpdateChekerName");
 
                     b.HasKey("SyncDriverID");
@@ -194,13 +196,15 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<DateTime?>("SyncFinished");
 
-                    b.Property<bool>("SyncInstant");
+                    b.Property<bool?>("SyncInstant");
 
                     b.Property<int>("SyncMode");
 
                     b.Property<DateTime?>("SyncStarted");
 
                     b.HasKey("SyncTransactionID");
+
+                    b.HasIndex("SyncDriverID");
 
                     b.ToTable("SyncTransaction");
                 });
@@ -263,6 +267,14 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncTransaction", "SyncTransaction")
                         .WithMany()
                         .HasForeignKey("SyncTransactionID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncTransaction", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                        .WithMany()
+                        .HasForeignKey("SyncDriverID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618

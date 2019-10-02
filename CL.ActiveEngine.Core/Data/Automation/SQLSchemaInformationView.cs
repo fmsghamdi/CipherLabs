@@ -43,7 +43,7 @@
 
         public string PaginationView => "select {0},{1},{2} from {3} order by {4} offset @currentPage * @pageSize rows fetch next @pageSize rows only";
 
-        public string TotalUpdatePageCount => "select count(1) from {0} where {1} > '{2}' or ({3} is not null and {3}> '{2}' )";
+        public string TotalUpdatePageCount => "select count(1) from {0} where {1} > @lastRun or ({2} is not null and {2}> @lastRun )";
 
         public string UpdatePaginationView => "select {0},{1},{2} from {3}  where {4} > @lastRun  or ({5} > @lastRun ) order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
 
@@ -55,6 +55,11 @@
 
         public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=@pk";
 
-        public string BetweenPaginationView => "select {0},{1},{2} from {3}  where {4} between @fromRun  and @toRun or {5} between @fromRun  and @toRun order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
+        public string BetweenPaginationView => "select {0},{1},{2} from {3}  where ({4} between @fromDate and @toDate) or ({5} between @fromDate  and @toDate) order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
+
+        /// <summary>
+        /// Count the From To To bewteen date pagination
+        /// </summary>
+        public string BetweenPaginationCountView => "select count(1) FROM {0} where ({1} between @fromDate and @toDate) or ({2} between @fromDate and @toDate)";
     }
 }

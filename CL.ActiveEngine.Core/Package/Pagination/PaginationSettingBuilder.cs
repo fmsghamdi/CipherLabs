@@ -22,6 +22,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             setting.DriverType = driver.SyncDataSource.DbType;
             setting.OrderByName = driver.OrderByName;
             setting.LastRun = driver.LastRun;
+            setting.ToRun = driver.ToRun;
             setting.UpdateByName = driver.UpdateChekerName;
             setting.PasswordSuffixName = driver.PasswordSuffixValue;
             setting.PkName = driver.PKName; 

@@ -13,6 +13,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
         public string OrderByName { get; set; }
         public string UpdateByName { get; set; }
         public DateTime? LastRun { get; set; }
+        public DateTime? ToRun { get; set; }
         public int CurrentPage { get; set; }
         public int pageSize { get; set; }
         public SyncMode SyncMode { get; set; }

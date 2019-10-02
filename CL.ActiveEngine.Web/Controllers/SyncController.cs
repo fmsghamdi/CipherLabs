@@ -307,7 +307,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
             }
             reader.Close();
-            ViewBag.PkList = new SelectList(pkList.OrderBy(pk=>pk.ColumnName).ToList(), "ColumnName", "ColumnName");
+            ViewBag.PkList = new SelectList(pkList.OrderBy(pk => pk.ColumnName).ToList(), "ColumnName", "ColumnName");
             //Set Pirmary Key Bag
             var ouList = GetActiveDirectoryOu();
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
@@ -390,7 +390,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var modeSetting = new SyncModeSetting();
             modeSetting.SyncID = driver.SyncDriverID;
             modeSetting.SyncName = driver.SyncName;
-          
+
             return View(modeSetting);
         }
         [HttpPost]
@@ -417,10 +417,12 @@ namespace CL.ActiveEngine.Web.Controllers
                 transaction.SyncInstant = modeSetting.RunNow == "on" ? true : false;
                 transaction.SyncDriverID = modeSetting.SyncID;
                 _context.SyncTransactions.Add(transaction);
+                //Declare new end Date
+                DateTime? endDate = null;
                 //Check if start from has time 
                 if (modeSetting.StartFrom.HasValue)
                 {
-                    if(modeSetting.EndTo.HasValue)//
+                    if (modeSetting.EndTo.HasValue)//
                     {
                         //Compare the date
                         if (DateTime.Compare(modeSetting.EndTo.Value, modeSetting.StartFrom.Value) < 0)// Mean value of end larger then start
@@ -428,9 +430,11 @@ namespace CL.ActiveEngine.Web.Controllers
                             ModelState.AddModelError("EndTo", "The To date must be larger than From date ");
                             return View(modeSetting);
                         }
+                        endDate = modeSetting.EndTo;
                     }
                     var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == modeSetting.SyncID).FirstOrDefault();
                     driver.LastRun = modeSetting.StartFrom;
+                    driver.ToRun = endDate;
                     _context.Entry(driver).State = EntityState.Modified;
                 }
             }
@@ -523,7 +527,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //init event builder
             EventBuilder eventBuilder = null;
             //Item Validation flag
-           // await GetItemAsync(driver, individualSync.PrimaryKey);
+            // await GetItemAsync(driver, individualSync.PrimaryKey);
             if (eventData != null)
             {
                 eventBuilder = new EventBuilder();
@@ -598,7 +602,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 ItemMap itemMap = new ItemMap(_context);
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
-                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator,false);
+                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator, false);
                 return (mapperList, entryDate, editeDate);
 
             }
