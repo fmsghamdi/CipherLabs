@@ -170,6 +170,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
             driver.LastRun = DateTime.Now;
             if (driver.SyncStatus < SyncStatus.Stopped)  //Dont update the driver if stopped or deleted
                 driver.SyncStatus = SyncStatus.Completed;
+            //Reset To run if exist
+            if (driver.LastRun.HasValue)
+                driver.ToRun = null;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
             await _context.SaveChangesAsync();
