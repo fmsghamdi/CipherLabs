@@ -43,5 +43,11 @@ namespace CL.ActiveEngine.Web.Controllers
             var driverList =await _context.SyncDrivers.Select(s => new { s.SyncDriverID, s.SyncName }).ToListAsync();
             ViewBag.DriverList = new SelectList(driverList, "SyncDriverID", "SyncName");
         }
+        #region AddPipeline
+        public IActionResult Add()
+        {
+            return View();
+        }
+        #endregion
     }
 }
