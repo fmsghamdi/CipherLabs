@@ -44,8 +44,9 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DriverList = new SelectList(driverList, "SyncDriverID", "SyncName");
         }
         #region AddPipeline
-        public IActionResult Add()
+        public async Task<IActionResult> Add()
         {
+            await SetBagDriverAsync();
             return View();
         }
         #endregion

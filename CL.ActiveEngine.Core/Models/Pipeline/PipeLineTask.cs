@@ -1,0 +1,37 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CL.ActiveEngine.Core.Models.Pipeline
+{
+    public class PipeLineTask
+    {
+        public int PipeLineTaskID { get; set; }
+        [Required(ErrorMessage ="Select Synchronization")]
+        [Display(Name ="Synchronization Name")]
+        public int SyncID { get; set; }
+
+        [Required(ErrorMessage = "Set Task name")]
+        [Display(Name = "Task Name")]
+        public string TaskName { get; set; }
+
+        [Required(ErrorMessage = "Select Task type")]
+        [Display(Name = "Task Type")]
+        public TaskTypeOptions TaksType { get; set; }
+
+        [Required(ErrorMessage = "Select Action Type")]
+        [Display(Name = "Call When")]
+        public CallOptions CallWhen { get; set; }
+
+        #region Optional
+        public string PayLoad { get; set; }
+        public ContentTypeOptions ContentType { get; set; }
+        public string Secret { get; set; }
+        public string Script { get; set; } 
+        #endregion
+
+    }
+}
