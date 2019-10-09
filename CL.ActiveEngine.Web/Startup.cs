@@ -32,6 +32,8 @@ namespace CL.ActiveEngine.Web
             //var part = new AssemblyPart(assembly);
             services.AddMvc()
                 .SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+            //Adding httpclient
+            services.AddHttpClient();
             //.ConfigureApplicationPartManager(p =>
             //{
             //    p.ApplicationParts.Add(part);

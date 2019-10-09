@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,9 +11,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     public class PipeLineTask
     {
         public int PipeLineTaskID { get; set; }
-        [Required(ErrorMessage ="Select Synchronization")]
-        [Display(Name ="Synchronization Name")]
-        public int SyncID { get; set; }
+
 
         [Required(ErrorMessage = "Set Task name")]
         [Display(Name = "Task Name")]
@@ -30,8 +29,14 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public string PayLoad { get; set; }
         public ContentTypeOptions ContentType { get; set; }
         public string Secret { get; set; }
-        public string Script { get; set; } 
+        public string Script { get; set; }
         #endregion
 
+        #region FK
+
+        [ForeignKey("PipelineDefinition")]
+        public int DefinitionID { get; set; }
+        public PipelineDefinition PipelineDefinition { get; set; }
+        #endregion
     }
 }

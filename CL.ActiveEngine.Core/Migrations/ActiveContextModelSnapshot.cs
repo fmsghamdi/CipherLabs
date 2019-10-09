@@ -60,13 +60,13 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("ContentType");
 
+                    b.Property<int>("DefinitionID");
+
                     b.Property<string>("PayLoad");
 
                     b.Property<string>("Script");
 
                     b.Property<string>("Secret");
-
-                    b.Property<int>("SyncID");
 
                     b.Property<int>("TaksType");
 
@@ -75,7 +75,25 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.HasKey("PipeLineTaskID");
 
+                    b.HasIndex("DefinitionID");
+
                     b.ToTable("PipeLineTask");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
+                {
+                    b.Property<int>("PipelineDefinitionID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("PipeLineDescription");
+
+                    b.Property<string>("SyncID")
+                        .IsRequired();
+
+                    b.HasKey("PipelineDefinitionID");
+
+                    b.ToTable("PipelineDefinition");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
@@ -272,6 +290,14 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipeLineTask", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
+                        .WithMany()
+                        .HasForeignKey("DefinitionID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 

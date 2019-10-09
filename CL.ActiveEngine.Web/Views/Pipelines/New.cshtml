@@ -1,0 +1,60 @@
+﻿@model PipelineDefinition
+@{
+    ViewBag.Title = "New Pipline";
+}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Create Pipeline</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <form class="form-horizontal form-label-left" asp-action="New" method="post">
+                    <div class="form-group">
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="SyncID">
+                            Synchronization Name <span class="required text-danger">*</span>
+                        </label>
+                        <div class="col-md-4 col-sm-4 col-xs-12">
+                            <select asp-for="SyncID" asp-items="ViewBag.DriverList" class="form-control col-md-7 col-xs-12">
+                                <option selected disabled>Select Synchronization</option>
+                            </select>
+                            <span asp-validation-for="SyncID" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="PipeLineDescription">
+                           Description 
+                        </label>
+                        <div class="col-md-4 col-sm-4 col-xs-12">
+                            <textarea type="text" asp-for="PipeLineDescription" class="form-control col-md-7 col-xs-12" ></textarea>
+                        </div>
+                    </div>
+                    <div class="ln_solid"></div>
+                    <div class="form-group">
+                        <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                            <a asp-action="index" asp-controller="pipelines" class="btn btn-primary">Cancel</a>
+                            <button type="submit" class="btn btn-success">Submit</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $("#TaskType").change(function () {
+            var taskType = $(this).val();
+            if (taskType == 1) {
+                $("#scriptBox").addClass("hide");
+                $("#payLoadBox").removeClass("hide");
+            }
+            else {
+                $("#payLoadBox").addClass("hide");
+                $("#scriptBox").removeClass("hide");
+            }
+        });
+    </script>
+}
