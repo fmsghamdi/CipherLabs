@@ -50,6 +50,34 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("ColumnAttributeMapping");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipeLineTask", b =>
+                {
+                    b.Property<int>("PipeLineTaskID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("CallWhen");
+
+                    b.Property<int>("ContentType");
+
+                    b.Property<string>("PayLoad");
+
+                    b.Property<string>("Script");
+
+                    b.Property<string>("Secret");
+
+                    b.Property<int>("SyncID");
+
+                    b.Property<int>("TaksType");
+
+                    b.Property<string>("TaskName")
+                        .IsRequired();
+
+                    b.HasKey("PipeLineTaskID");
+
+                    b.ToTable("PipeLineTask");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
                 {
                     b.Property<int>("SyncDriverID")

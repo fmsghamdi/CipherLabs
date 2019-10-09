@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Pipeline;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -47,6 +48,23 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Add()
         {
             await SetBagDriverAsync();
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Add(PipelineTaskViewModel pipeLineTaskViewModel)
+        {
+            //Mapping to pipeline taks
+            PipeLineTask pipeLineTask = new PipeLineTask();
+            pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
+            pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
+            pipeLineTask.PayLoad = pipeLineTask.PayLoad;
+            pipeLineTask.Script = pipeLineTaskViewModel.Script;
+            pipeLineTask.Secret = pipeLineTaskViewModel.Secret;
+            pipeLineTask.SyncID = pipeLineTaskViewModel.SyncID;
+            pipeLineTask.TaksType = pipeLineTaskViewModel.TaskType;
+            pipeLineTask.TaskName = pipeLineTaskViewModel.TaskName;
+            _context.PipeLineTasks.Add(pipeLineTask);
+            await _context.SaveChangesAsync();
             return View();
         }
         #endregion

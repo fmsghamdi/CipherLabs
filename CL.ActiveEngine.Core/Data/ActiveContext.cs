@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Analytics;
+using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -21,6 +22,9 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<SyncLog> SyncLogs { get; set; }
         public DbSet<SyncTimer> SyncTimers { get; set; }
         public DbSet<SyncDataSource> SyncDataSources { get; set; }
+        #region PipeLines
+        public DbSet<PipeLineTask> PipeLineTasks { get; set; }
+        #endregion
         #region Views
         public DbQuery<TransactionSummary> TransactionSummaries { get; set; }
         #endregion
@@ -32,6 +36,7 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<SyncTransaction>().ToTable("SyncTransaction");
             modelBuilder.Entity<SyncTimer>().ToTable("SyncTimer");
             modelBuilder.Entity<SyncDataSource>().ToTable("SyncDataSource");
+            modelBuilder.Entity<PipeLineTask>().ToTable(nameof(PipeLineTask));
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
         }
