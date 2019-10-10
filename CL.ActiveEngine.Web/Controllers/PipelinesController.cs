@@ -17,7 +17,7 @@ namespace CL.ActiveEngine.Web.Controllers
     {
         private readonly ActiveContext _context;
         private readonly IHttpClientFactory _httpClientFactory;
-        public PipelinesController(ActiveContext context,IHttpClientFactory httpClientFactory)
+        public PipelinesController(ActiveContext context, IHttpClientFactory httpClientFactory)
         {
             _context = context;
             _httpClientFactory = httpClientFactory;
@@ -25,7 +25,18 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             //Load All events
-            var pipeLineList = await _context.SyncEvents.ToListAsync();
+            var pipeLineList = await _context.PipelineDefinitions
+                //.Include(s => s.SyncDriver)
+                //.Include(s=>s.PipeLineTasks)
+                .Select(p => new PipelineSyncViewModel
+                {
+                    PipelineID=p.PipelineDefinitionID,
+                    PipelineDescription = p.PipeLineDescription,
+                    SyncID = p.SyncID,
+                    SyncName = p.SyncDriver.SyncName,
+                    NoOfTask=p.PipeLineTasks.Count()
+                }).ToListAsync();
+               
 
             return View(pipeLineList);
         }
@@ -36,7 +47,7 @@ namespace CL.ActiveEngine.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(SyncEvent syncEvent,IFormFile package)
+        public async Task<IActionResult> Create(SyncEvent syncEvent, IFormFile package)
         {
             await SetBagDriverAsync();
             return View();
@@ -44,13 +55,20 @@ namespace CL.ActiveEngine.Web.Controllers
 
         private async Task SetBagDriverAsync()
         {
-            var driverList =await _context.SyncDrivers.Select(s => new { s.SyncDriverID, s.SyncName }).ToListAsync();
+            var driverList = await _context.SyncDrivers.Select(s => new { s.SyncDriverID, s.SyncName }).ToListAsync();
             ViewBag.DriverList = new SelectList(driverList, "SyncDriverID", "SyncName");
         }
         #region AddPipeline
-        public async Task<IActionResult> New()
+        public async Task<IActionResult> New(int id)
         {
             await SetBagDriverAsync();
+            //Set Sync Name
+            //var pipeline = await _context.PipelineDefinitions
+            //    .Where(s => s.PipelineDefinitionID == id)
+            //    .Select(s => new { s.PipelineDefinitionID, s.SyncDriver.SyncName }).FirstOrDefaultAsync();
+            ////Set ViewBag
+            //ViewBag.SyncName = pipeline.SyncName;
+            //ViewBag.PipelineName = pipeline.PipelineDefinitionID;
             return View();
         }
         [HttpPost]
@@ -59,7 +77,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Check if model valid
             if (!ModelState.IsValid)
                 return View(pipeline);
-            
+
             _context.PipelineDefinitions.Add(pipeline);
             await _context.SaveChangesAsync();
             return View();
@@ -88,15 +106,15 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         public async Task<IActionResult> Test()
         {
-            var client=_httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient();
             var dict = new Dictionary<string, string>();
             dict.Add("value", "Welcome");
-                
+
             var req = new HttpRequestMessage(HttpMethod.Post, " http://localhost:5000/api/values") { Content = new FormUrlEncodedContent(dict) };
             var res = await client.SendAsync(req);
-            if(res.IsSuccessStatusCode)
+            if (res.IsSuccessStatusCode)
             {
-                var payLoad=await res.Content.ReadAsStringAsync();
+                var payLoad = await res.Content.ReadAsStringAsync();
             }
             return View();
         }

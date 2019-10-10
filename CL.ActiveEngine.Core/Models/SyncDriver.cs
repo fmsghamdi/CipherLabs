@@ -1,5 +1,7 @@
-﻿using CL.ActiveEngine.Core.Models.Synchronize;
+﻿using CL.ActiveEngine.Core.Models.Pipeline;
+using CL.ActiveEngine.Core.Models.Synchronize;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -44,6 +46,8 @@ namespace CL.ActiveEngine.Core.Models
         public string PasswordSuffix { get; set; }
         public string PasswordSuffixValue { get; set; }
         #endregion
-
+        #region Collections
+        public ICollection<PipelineDefinition> PipelineDefinitions { get; set; }
+        #endregion
     }
 }
