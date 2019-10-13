@@ -89,10 +89,11 @@ namespace CL.ActiveEngine.Web.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Add(PipelineTaskViewModel pipeLineTaskViewModel)
+        public async Task<IActionResult> Add(int id,PipelineTaskViewModel pipeLineTaskViewModel)
         {
             //Mapping to pipeline taks
             PipeLineTask pipeLineTask = new PipeLineTask();
+            pipeLineTask.DefinitionID = id;
             pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
             pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
             pipeLineTask.PayLoad = pipeLineTask.PayLoad;

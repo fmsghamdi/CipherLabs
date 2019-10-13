@@ -12,10 +12,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     /// </summary>
     public class PipelineTaskViewModel
     {
-
-        [Required(ErrorMessage = "Select Synchronization")]
-        [Display(Name = "Synchronization Name")]
-        public int SyncID { get; set; }
+       
 
         [Required(ErrorMessage = "Set Task name")]
         [Display(Name = "Task Name")]
