@@ -25,7 +25,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public string PipeLineDescription { get; set; }
 
         #region Collections
-        public ICollection<PipeLineTask> PipeLineTasks { get; set; }
+        public ICollection<PipelineTask> PipeLineTasks { get; set; }
         #endregion
 
     }

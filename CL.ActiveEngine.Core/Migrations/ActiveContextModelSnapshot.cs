@@ -50,9 +50,29 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("ColumnAttributeMapping");
                 });
 
-            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipeLineTask", b =>
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
-                    b.Property<int>("PipeLineTaskID")
+                    b.Property<int>("PipelineDefinitionID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("PipeLineDescription");
+
+                    b.Property<string>("PipelineName")
+                        .IsRequired();
+
+                    b.Property<int>("SyncID");
+
+                    b.HasKey("PipelineDefinitionID");
+
+                    b.HasIndex("SyncID");
+
+                    b.ToTable("PipelineDefinition");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", b =>
+                {
+                    b.Property<int>("PipelineTaskID")
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
@@ -73,31 +93,11 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<string>("TaskName")
                         .IsRequired();
 
-                    b.HasKey("PipeLineTaskID");
+                    b.HasKey("PipelineTaskID");
 
                     b.HasIndex("DefinitionID");
 
-                    b.ToTable("PipeLineTask");
-                });
-
-            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
-                {
-                    b.Property<int>("PipelineDefinitionID")
-                        .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("PipeLineDescription");
-
-                    b.Property<string>("PipelineName")
-                        .IsRequired();
-
-                    b.Property<int>("SyncID");
-
-                    b.HasKey("PipelineDefinitionID");
-
-                    b.HasIndex("SyncID");
-
-                    b.ToTable("PipelineDefinition");
+                    b.ToTable("PipelineTask");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
@@ -297,19 +297,19 @@ namespace CL.ActiveEngine.Core.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
-            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipeLineTask", b =>
-                {
-                    b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
-                        .WithMany("PipeLineTasks")
-                        .HasForeignKey("DefinitionID")
-                        .OnDelete(DeleteBehavior.Cascade);
-                });
-
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany("PipelineDefinitions")
                         .HasForeignKey("SyncID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
+                        .WithMany("PipeLineTasks")
+                        .HasForeignKey("DefinitionID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 

@@ -23,7 +23,7 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<SyncTimer> SyncTimers { get; set; }
         public DbSet<SyncDataSource> SyncDataSources { get; set; }
         #region PipeLines
-        public DbSet<PipeLineTask> PipeLineTasks { get; set; }
+        public DbSet<PipelineTask> PipeLineTasks { get; set; }
         public DbSet<PipelineDefinition> PipelineDefinitions { get; set; }
         #endregion
         #region Views
@@ -37,7 +37,7 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<SyncTransaction>().ToTable("SyncTransaction");
             modelBuilder.Entity<SyncTimer>().ToTable("SyncTimer");
             modelBuilder.Entity<SyncDataSource>().ToTable("SyncDataSource");
-            modelBuilder.Entity<PipeLineTask>().ToTable(nameof(PipeLineTask));
+            modelBuilder.Entity<PipelineTask>().ToTable(nameof(PipelineTask));
             modelBuilder.Entity<PipelineDefinition>().ToTable(nameof(PipelineDefinition));
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");

@@ -30,14 +30,14 @@ namespace CL.ActiveEngine.Web.Controllers
                 //.Include(s=>s.PipeLineTasks)
                 .Select(p => new PipelineSyncViewModel
                 {
-                    PipelineID=p.PipelineDefinitionID,
-                    PipelineName=p.PipelineName,
+                    PipelineID = p.PipelineDefinitionID,
+                    PipelineName = p.PipelineName,
                     PipelineDescription = p.PipeLineDescription,
                     SyncID = p.SyncID,
                     SyncName = p.SyncDriver.SyncName,
-                    NoOfTask=p.PipeLineTasks.Count()
+                    NoOfTask = p.PipeLineTasks.Count()
                 }).ToListAsync();
-               
+
 
             return View(pipeLineList);
         }
@@ -89,10 +89,10 @@ namespace CL.ActiveEngine.Web.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Add(int id,PipelineTaskViewModel pipeLineTaskViewModel)
+        public async Task<IActionResult> Add(int id, PipelineTaskViewModel pipeLineTaskViewModel)
         {
             //Mapping to pipeline taks
-            PipeLineTask pipeLineTask = new PipeLineTask();
+            PipelineTask pipeLineTask = new PipelineTask();
             pipeLineTask.DefinitionID = id;
             pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
             pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
@@ -105,6 +105,12 @@ namespace CL.ActiveEngine.Web.Controllers
             _context.PipeLineTasks.Add(pipeLineTask);
             await _context.SaveChangesAsync();
             return View();
+        }
+        public async Task<IActionResult> Tasks(int id)
+        {
+            //Load all pipeline definition tasks
+            var tasks = await _context.PipeLineTasks.Where(t => t.DefinitionID == id).ToListAsync();
+            return View(tasks);
         }
         public async Task<IActionResult> Test()
         {

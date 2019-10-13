@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Core.Models.Pipeline
 {
-    public class PipeLineTask
+    public class PipelineTask
     {
-        public int PipeLineTaskID { get; set; }
+        public int PipelineTaskID { get; set; }
 
 
         [Required(ErrorMessage = "Set Task name")]
