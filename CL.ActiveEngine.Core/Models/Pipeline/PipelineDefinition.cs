@@ -11,6 +11,10 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     public class PipelineDefinition
     {
         public int PipelineDefinitionID { get; set; }
+        
+        [Required(ErrorMessage ="Set pipeline name")]
+        [Display(Name ="Pipeline Name")]
+        public string PipelineName { get; set; }
         [Required(ErrorMessage = "Select Synchronization Name")]
         [Display(Name = "SynchronizationName")]
         [ForeignKey("SyncDriver")]

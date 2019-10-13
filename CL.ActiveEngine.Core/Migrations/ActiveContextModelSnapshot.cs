@@ -88,6 +88,9 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("PipeLineDescription");
 
+                    b.Property<string>("PipelineName")
+                        .IsRequired();
+
                     b.Property<int>("SyncID");
 
                     b.HasKey("PipelineDefinitionID");
@@ -297,7 +300,7 @@ namespace CL.ActiveEngine.Core.Migrations
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipeLineTask", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
-                        .WithMany()
+                        .WithMany("PipeLineTasks")
                         .HasForeignKey("DefinitionID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
@@ -305,7 +308,7 @@ namespace CL.ActiveEngine.Core.Migrations
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
-                        .WithMany()
+                        .WithMany("PipelineDefinitions")
                         .HasForeignKey("SyncID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });

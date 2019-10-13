@@ -13,6 +13,15 @@
                 <form class="form-horizontal form-label-left" asp-action="New" method="post">
                     <div class="form-group">
                         <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="SyncID">
+                            Definition Name <span class="required text-danger">*</span>
+                        </label>
+                        <div class="col-md-4 col-sm-4 col-xs-12">
+                            <input type="text" asp-for="PipelineName" class="form-control col-md-7 col-xs-12"/>
+                            <span asp-validation-for="PipelineName" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="SyncID">
                             Synchronization Name <span class="required text-danger">*</span>
                         </label>
                         <div class="col-md-4 col-sm-4 col-xs-12">
@@ -25,10 +34,10 @@
 
                     <div class="form-group">
                         <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="PipeLineDescription">
-                           Description 
+                            Description
                         </label>
                         <div class="col-md-4 col-sm-4 col-xs-12">
-                            <textarea type="text" asp-for="PipeLineDescription" class="form-control col-md-7 col-xs-12" ></textarea>
+                            <textarea  asp-for="PipeLineDescription" class="form-control col-md-7 col-xs-12"></textarea>
                         </div>
                     </div>
                     <div class="ln_solid"></div>

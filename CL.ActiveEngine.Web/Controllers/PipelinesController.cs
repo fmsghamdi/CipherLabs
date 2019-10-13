@@ -31,6 +31,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 .Select(p => new PipelineSyncViewModel
                 {
                     PipelineID=p.PipelineDefinitionID,
+                    PipelineName=p.PipelineName,
                     PipelineDescription = p.PipeLineDescription,
                     SyncID = p.SyncID,
                     SyncName = p.SyncDriver.SyncName,
