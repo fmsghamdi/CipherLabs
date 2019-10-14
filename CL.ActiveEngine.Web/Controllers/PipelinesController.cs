@@ -72,24 +72,25 @@ namespace CL.ActiveEngine.Web.Controllers
             //ViewBag.PipelineName = pipeline.PipelineDefinitionID;
             return View();
         }
-        [HttpPost]
-        public async Task<IActionResult> New(PipelineDefinition pipeline)
-        {
-            //Check if model valid
-            if (!ModelState.IsValid)
-                return View(pipeline);
-
-            _context.PipelineDefinitions.Add(pipeline);
-            await _context.SaveChangesAsync();
-            return View();
-        }
+        
         public async Task<IActionResult> Add()
         {
             await SetBagDriverAsync();
             return View();
         }
+       
+        public async Task<IActionResult> Tasks(int id)
+        {
+            //Load all pipeline definition tasks
+            var tasks = await _context.PipeLineTasks.Where(t => t.DefinitionID == id).ToListAsync();
+            return View(tasks);
+        }
+        public IActionResult NewTask(int id)
+        {
+            return View("_TaskForm");
+        }  
         [HttpPost]
-        public async Task<IActionResult> Add(int id, PipelineTaskViewModel pipeLineTaskViewModel)
+        public async Task<IActionResult> NewTask(int id, PipelineTaskViewModel pipeLineTaskViewModel)
         {
             //Mapping to pipeline taks
             PipelineTask pipeLineTask = new PipelineTask();
@@ -104,13 +105,7 @@ namespace CL.ActiveEngine.Web.Controllers
             pipeLineTask.TaskName = pipeLineTaskViewModel.TaskName;
             _context.PipeLineTasks.Add(pipeLineTask);
             await _context.SaveChangesAsync();
-            return View();
-        }
-        public async Task<IActionResult> Tasks(int id)
-        {
-            //Load all pipeline definition tasks
-            var tasks = await _context.PipeLineTasks.Where(t => t.DefinitionID == id).ToListAsync();
-            return View(tasks);
+            return RedirectToAction("Tasks", new { id });
         }
         public async Task<IActionResult> Test()
         {
