@@ -72,23 +72,25 @@ namespace CL.ActiveEngine.Web.Controllers
             //ViewBag.PipelineName = pipeline.PipelineDefinitionID;
             return View();
         }
-        
+
         public async Task<IActionResult> Add()
         {
             await SetBagDriverAsync();
             return View();
         }
-       
+
         public async Task<IActionResult> Tasks(int id)
         {
             //Load all pipeline definition tasks
-            var tasks = await _context.PipeLineTasks.Where(t => t.DefinitionID == id).ToListAsync();
+            var tasks = await _context.PipeLineTasks
+                .Include(p => p.PipelineDefinition)
+                .Where(t => t.DefinitionID == id).ToListAsync();
             return View(tasks);
         }
         public IActionResult NewTask(int id)
         {
-            return View("_TaskForm");
-        }  
+            return View("_CreateTask");
+        }
         [HttpPost]
         public async Task<IActionResult> NewTask(int id, PipelineTaskViewModel pipeLineTaskViewModel)
         {
@@ -97,13 +99,57 @@ namespace CL.ActiveEngine.Web.Controllers
             pipeLineTask.DefinitionID = id;
             pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
             pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
-            pipeLineTask.PayLoad = pipeLineTask.PayLoad;
+            pipeLineTask.PayLoad = pipeLineTaskViewModel.PayLoad;
             pipeLineTask.Script = pipeLineTaskViewModel.Script;
             pipeLineTask.Secret = pipeLineTaskViewModel.Secret;
             //pipeLineTask.SyncID = pipeLineTaskViewModel.SyncID;
             pipeLineTask.TaksType = pipeLineTaskViewModel.TaskType;
             pipeLineTask.TaskName = pipeLineTaskViewModel.TaskName;
             _context.PipeLineTasks.Add(pipeLineTask);
+            await _context.SaveChangesAsync();
+            return RedirectToAction("Tasks", new { id });
+        }
+        public async Task<IActionResult> DeleteTask(int id)
+        {
+            //Load task
+            var task = await _context.PipeLineTasks.Where(t => t.PipelineTaskID == id).FirstOrDefaultAsync();
+            int definitionID = task.DefinitionID;
+            _context.Entry(task).State = EntityState.Deleted;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("Tasks", new { id = definitionID });
+        }
+        public async Task<IActionResult> EditTask(int id, int tid)
+        {
+            var task = await _context.PipeLineTasks
+                .Where(t => t.PipelineTaskID == tid)
+                .Select(t => new PipelineTaskViewModel
+                {
+                    CallWhen = t.CallWhen,
+                    ContentType = t.ContentType,
+                    PayLoad = t.PayLoad,
+                    Script = t.Script,
+                    Secret = t.Secret,
+                    TaskType = t.TaksType,
+                    TaskName = t.TaskName
+                }).FirstOrDefaultAsync();
+            return View("_EditTask",task);
+        }
+        [HttpPost]
+        public async Task<IActionResult> EditTask(int id,int tid,PipelineTaskViewModel pipeLineTaskViewModel)
+        {
+            //Load task
+
+            PipelineTask pipeLineTask = await _context.PipeLineTasks
+                .Where(t => t.PipelineTaskID == tid).FirstOrDefaultAsync();        
+            pipeLineTask.DefinitionID = id;
+            pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
+            pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
+            pipeLineTask.PayLoad = pipeLineTaskViewModel.PayLoad;
+            pipeLineTask.Script = pipeLineTaskViewModel.Script;
+            pipeLineTask.Secret = pipeLineTaskViewModel.Secret;
+            pipeLineTask.TaksType = pipeLineTaskViewModel.TaskType;
+            pipeLineTask.TaskName = pipeLineTaskViewModel.TaskName;
+            _context.Entry(pipeLineTask).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return RedirectToAction("Tasks", new { id });
         }
