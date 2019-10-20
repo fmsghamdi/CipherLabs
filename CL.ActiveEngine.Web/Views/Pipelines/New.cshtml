@@ -4,9 +4,16 @@
 }
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="index">Pipelines</a></li>
+                <li class="breadcrumb-item active" aria-current="page">New Pipeline</li>
+            </ol>
+        </nav>
         <div class="x_panel">
             <div class="x_title">
-                <h2>Create Pipeline</h2>
+                <h2>New Pipeline</h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content">
@@ -16,7 +23,7 @@
                             Definition Name <span class="required text-danger">*</span>
                         </label>
                         <div class="col-md-4 col-sm-4 col-xs-12">
-                            <input type="text" asp-for="PipelineName" class="form-control col-md-7 col-xs-12"/>
+                            <input type="text" asp-for="PipelineName" class="form-control col-md-7 col-xs-12" />
                             <span asp-validation-for="PipelineName" class="text-danger"></span>
                         </div>
                     </div>
@@ -37,7 +44,7 @@
                             Description
                         </label>
                         <div class="col-md-4 col-sm-4 col-xs-12">
-                            <textarea  asp-for="PipeLineDescription" class="form-control col-md-7 col-xs-12"></textarea>
+                            <textarea asp-for="PipeLineDescription" class="form-control col-md-7 col-xs-12"></textarea>
                         </div>
                     </div>
                     <div class="ln_solid"></div>

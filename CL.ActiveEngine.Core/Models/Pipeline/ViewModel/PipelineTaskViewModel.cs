@@ -12,8 +12,8 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     /// </summary>
     public class PipelineTaskViewModel
     {
-       
-
+       public int PipelineID { get; set; }
+        public string PipelineName { get; set; }
         [Required(ErrorMessage = "Set Task name")]
         [Display(Name = "Task Name")]
         public string TaskName { get; set; }

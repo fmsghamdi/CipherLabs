@@ -87,9 +87,16 @@ namespace CL.ActiveEngine.Web.Controllers
                 .Where(t => t.DefinitionID == id).ToListAsync();
             return View(tasks);
         }
-        public IActionResult NewTask(int id)
+        public async Task<IActionResult> NewTask(int id)
         {
-            return View("_CreateTask");
+            //Load Pipeline ID and name
+            var pipeline =await _context.PipelineDefinitions.Where(p => p.PipelineDefinitionID == id)
+                .Select(p => new PipelineTaskViewModel
+                {
+                    PipelineID = p.PipelineDefinitionID,
+                    PipelineName = p.PipelineName
+                }).FirstOrDefaultAsync();
+            return View("_CreateTask",pipeline);
         }
         [HttpPost]
         public async Task<IActionResult> NewTask(int id, PipelineTaskViewModel pipeLineTaskViewModel)
@@ -121,9 +128,12 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> EditTask(int id, int tid)
         {
             var task = await _context.PipeLineTasks
+                .Include(p => p.PipelineDefinition)
                 .Where(t => t.PipelineTaskID == tid)
                 .Select(t => new PipelineTaskViewModel
                 {
+                    PipelineID = t.PipelineDefinition.PipelineDefinitionID,
+                    PipelineName = t.PipelineDefinition.PipelineName,
                     CallWhen = t.CallWhen,
                     ContentType = t.ContentType,
                     PayLoad = t.PayLoad,
@@ -132,15 +142,15 @@ namespace CL.ActiveEngine.Web.Controllers
                     TaskType = t.TaksType,
                     TaskName = t.TaskName
                 }).FirstOrDefaultAsync();
-            return View("_EditTask",task);
+            return View("_EditTask", task);
         }
         [HttpPost]
-        public async Task<IActionResult> EditTask(int id,int tid,PipelineTaskViewModel pipeLineTaskViewModel)
+        public async Task<IActionResult> EditTask(int id, int tid, PipelineTaskViewModel pipeLineTaskViewModel)
         {
             //Load task
 
             PipelineTask pipeLineTask = await _context.PipeLineTasks
-                .Where(t => t.PipelineTaskID == tid).FirstOrDefaultAsync();        
+                .Where(t => t.PipelineTaskID == tid).FirstOrDefaultAsync();
             pipeLineTask.DefinitionID = id;
             pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
             pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
