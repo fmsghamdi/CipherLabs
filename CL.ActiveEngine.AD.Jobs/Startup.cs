@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.AD.Jobs.HostedServices;
 using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Workflow.ADSync.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -24,6 +25,8 @@ namespace CL.ActiveEngine.AD.Jobs
             services.AddHostedService<UserHostedService>();
             //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
+            //Adding HttpClient
+            services.AddHttpClient<ITaskService, TaskReaderService>();
             //Add Context to read the data
             //services.AddActiveEngineContext    
             //services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));

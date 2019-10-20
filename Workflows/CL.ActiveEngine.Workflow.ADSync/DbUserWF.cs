@@ -4,6 +4,7 @@ using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Package.Pagination;
+using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
@@ -25,9 +26,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
     public class DbUserWF
     {
         private readonly ActiveContext _context;
-        public DbUserWF(ActiveContext context)
+        private readonly ITaskService _taskService;
+        public DbUserWF(ActiveContext context,ITaskService taskService)
         {
             _context = context;
+            _taskService = taskService;
         }
         public async Task StartProcessingAsync()
         {
@@ -134,14 +137,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     //Create instance
                     if (mapperList.Count > 0)
-                        userBbuilder.CreateUserAsync(driver.OUName, driver.LastRun, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value);
-                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, eventBuilder, driver.ConstraintOption.Value,_taskService);
+                //    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
 
                 connection.Dispose();
                 //Now Close the transaction
-                await CloseTrnasactionForNextAsync(transaction);
+              //  await CloseTrnasactionForNextAsync(transaction);
             }
 
         }

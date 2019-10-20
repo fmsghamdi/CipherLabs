@@ -124,6 +124,8 @@
     <Compile Include="InputValidation.cs" />
     <Compile Include="ItemMap.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\ITaskService.cs" />
+    <Compile Include="Services\TaskReaderService.cs" />
     <Compile Include="UserBuilder.cs" />
     <Compile Include="Utility\PasswordFactory.cs" />
   </ItemGroup>

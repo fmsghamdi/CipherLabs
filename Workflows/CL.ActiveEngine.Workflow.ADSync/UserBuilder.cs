@@ -3,6 +3,7 @@ using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Utility;
+using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
 using Newtonsoft.Json;
@@ -12,6 +13,7 @@ using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Workflow.ADSync
 {
@@ -23,10 +25,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
         bool isBuilderNotNull = false;
         Dictionary<string, object> userData;
         UserValidator userValidator;
-        public void CreateUserAsync(string OUName, DateTime? LastRun, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder, ConstraintOption constraint)
+        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder, ConstraintOption constraint,ITaskService taskService)
         {
 
-
+            await taskService.GetPreTasksAsync(syncTransaction.SyncDriverID);
+            throw new Exception();
             if (eventBuilder != null)
                 isBuilderNotNull = true;
             if (userValidator is null)

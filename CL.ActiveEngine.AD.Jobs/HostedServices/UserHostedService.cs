@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Workflow.ADSync;
+using CL.ActiveEngine.Workflow.ADSync.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -31,7 +32,9 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
             using (var scope = Services.CreateScope())
             {                  
                 var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
-                DbUserWF workflow = new DbUserWF(context);
+                //Get service from service collection
+                var taskService = scope.ServiceProvider.GetRequiredService<ITaskService>();
+                DbUserWF workflow = new DbUserWF(context,taskService);
                 await workflow.StartProcessingAsync();
                 //Start timer      
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
