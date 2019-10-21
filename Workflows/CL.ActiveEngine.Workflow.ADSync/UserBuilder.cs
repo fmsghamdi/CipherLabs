@@ -25,11 +25,19 @@ namespace CL.ActiveEngine.Workflow.ADSync
         bool isBuilderNotNull = false;
         Dictionary<string, object> userData;
         UserValidator userValidator;
-        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder, ConstraintOption constraint,ITaskService taskService)
+        TaskManager taskManager;
+
+        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder, ConstraintOption constraint, ITaskService taskService)
         {
 
-            await taskService.GetPreTasksAsync(syncTransaction.SyncDriverID);
-            throw new Exception();
+            //Load tasks from task manager
+            taskManager = new TaskManager(context);
+            var taskReader = taskManager.GetTaskReader();
+
+            var taskList = await taskReader.GetPreTasksAsync(syncTransaction.SyncDriverID);
+            //Load task writer service
+
+
             if (eventBuilder != null)
                 isBuilderNotNull = true;
             if (userValidator is null)
@@ -76,7 +84,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Fire Event Here before adding
                                 if (isBuilderNotNull)
                                 {
-
+                                    //run task
+                                    await taskService.GetPreTasksAsync(taskList, basicData.Items);
                                     //Run OnAdding
                                     trigger.OnAdding();
                                     if (!trigger.EventValidate().IsEventValide)
@@ -146,7 +155,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (!string.IsNullOrWhiteSpace(item.ColumnValue))
                                         if (item.AttributeName.ToLower() != "cn")
                                         {
-                                            userEntry.Properties[item.AttributeName].Value = item.ColumnValue;                                         
+                                            userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
                                             userData.Add(item.AttributeName, item.ColumnValue);
                                         }
                                 }

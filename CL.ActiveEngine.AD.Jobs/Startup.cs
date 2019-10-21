@@ -26,7 +26,7 @@ namespace CL.ActiveEngine.AD.Jobs
             //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
             //Adding HttpClient
-            services.AddHttpClient<ITaskService, TaskReaderService>();
+            services.AddHttpClient<ITaskService, TaskWriterService>();
             //Add Context to read the data
             //services.AddActiveEngineContext    
             //services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));

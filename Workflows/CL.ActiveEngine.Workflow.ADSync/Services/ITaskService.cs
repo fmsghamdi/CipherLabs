@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models.Pipeline;
+using CL.Entity.SyncAD;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 {
     public interface ITaskService
     {
-        Task<IEnumerable<PipelineTaskViewModel>> GetPreTasksAsync(int syncID);
-        Task<IEnumerable<PipelineTaskViewModel>> GetPostTasksAsync(int syncID);
+        Task<IEnumerable<TaskCallbackResult>> GetPreTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, IEnumerable<DbMapperAD> Items);
+        Task<IEnumerable<TaskCallbackResult>> GetPostTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, IEnumerable<DbMapperAD> Items);
     }
 }
