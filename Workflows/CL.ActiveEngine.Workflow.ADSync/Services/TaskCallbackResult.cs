@@ -10,12 +10,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
     public class TaskCallbackResult
     {
-        private readonly List<TaskInfromation> _taskInformation;
         public TaskCallbackResult()
         {
-            TaskInfromation = _taskInformation;
+            TaskInfromation = new List<TaskInfromation>();
         }
-       public List<TaskInfromation> TaskInfromation { get; set; }
+        public List<TaskInfromation> TaskInfromation { get; set; }
         public BasicData Item { get; set; }
     }
     public class TaskInfromation

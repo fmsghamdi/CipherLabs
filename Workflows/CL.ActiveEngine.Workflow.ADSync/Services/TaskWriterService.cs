@@ -15,22 +15,21 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 {
     public class TaskWriterService : ITaskService
     {
-        private readonly ActiveContext _context;
+
         private readonly HttpClient _httpClient;
         private readonly TaskCallbackResult _taskResult;
-        public TaskWriterService(ActiveContext context, HttpClient httpClient)
+        public TaskWriterService(HttpClient httpClient)
         {
-            _context = context;
             _httpClient = httpClient;
             _taskResult = new TaskCallbackResult();
         }
 
-        public Task<IEnumerable<TaskCallbackResult>> GetPostTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item)
+        public Task<TaskCallbackResult> GetPostTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<IEnumerable<TaskCallbackResult>> GetPreTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        public async Task<TaskCallbackResult> GetPreTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
         {
             //Loop throught tasks
             foreach (var task in tasks)
@@ -50,7 +49,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                 StatusCode = (int)response.StatusCode,
                                 Message = "Succeeded"
                             });
-                            _taskResult.Item =  JsonConvert.DeserializeObject<BasicData>(await response.Content.ReadAsStringAsync());
+                            _taskResult.Item = JsonConvert.DeserializeObject<BasicData>(await response.Content.ReadAsStringAsync());
 
 
                         }

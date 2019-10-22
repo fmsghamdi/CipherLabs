@@ -10,7 +10,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 {
     public interface ITaskService
     {
-        Task<IEnumerable<TaskCallbackResult>> GetPreTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
-        Task<IEnumerable<TaskCallbackResult>> GetPostTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
+        Task<TaskCallbackResult> GetPreTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
+        Task<TaskCallbackResult> GetPostTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
     }
 }
