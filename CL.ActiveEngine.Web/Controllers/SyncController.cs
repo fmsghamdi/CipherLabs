@@ -549,7 +549,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
                 //Create user
-                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, transaction, eventBuilder, driver.ConstraintOption.Value,null);
+                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, transaction, driver.ConstraintOption.Value,null);
                 //update transaction sync end
                 transaction.SyncFinished = DateTime.Now;
 

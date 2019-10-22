@@ -22,12 +22,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
         UserPrincipal user;
         string samAccountName = string.Empty;
         string employeeID = string.Empty;
-        bool isBuilderNotNull = false;
+        //bool isBuilderNotNull = false;
         Dictionary<string, object> userData;
         UserValidator userValidator;
         TaskManager taskManager;
 
-        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, EventBuilder eventBuilder, ConstraintOption constraint, ITaskService taskService)
+        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, ConstraintOption constraint, ITaskService taskService)
         {
 
             //Load tasks from task manager
@@ -38,30 +38,31 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Load task writer service
 
 
-            if (eventBuilder != null)
-                isBuilderNotNull = true;
+            //if (eventBuilder != null)
+            //    isBuilderNotNull = true;
             if (userValidator is null)
                 userValidator = new UserValidator();
             try
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
-                    EventTrigger trigger = default(EventTrigger);
+                    //EventTrigger trigger = default(EventTrigger);
                     var isAttributeValid = true;
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
 
                         var basicData = mapKey.Value;
-                        if (isBuilderNotNull) //Check if have null  value
-                        {
-                            trigger = eventBuilder
-                                           .SetDbMapperAd(basicData.Items)
-                                           .SetPassword(basicData.Password)
-                                           .Build();
-                        }
+                        basicData.ItemID = mapKey.Key;
+                        //if (isBuilderNotNull) //Check if have null  value
+                        //{
+                        //    trigger = eventBuilder
+                        //                   .SetDbMapperAd(basicData.Items)
+                        //                   .SetPassword(basicData.Password)
+                        //                   .Build();
+                        //}
                         var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
                         if (employee != null)
                         {
@@ -81,22 +82,24 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             userData = new Dictionary<string, object>();
                             try
                             {
+                                //run task
+                                await taskService.GetPreTasksAsync(taskList, basicData);
+                                throw new Exception();
                                 //Fire Event Here before adding
-                                if (isBuilderNotNull)
-                                {
-                                    //run task
-                                    await taskService.GetPreTasksAsync(taskList, basicData.Items);
-                                    //Run OnAdding
-                                    trigger.OnAdding();
-                                    if (!trigger.EventValidate().IsEventValide)
-                                    {
+                                //if (isBuilderNotNull)
+                                //{
+                                  
+                                //    //Run OnAdding
+                                //    trigger.OnAdding();
+                                //    if (!trigger.EventValidate().IsEventValide)
+                                //    {
 
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Policy
-                                            , message: trigger.EventValidate().EventMessage);
-                                        //Exit iteration
-                                        continue;
-                                    }
-                                }
+                                //        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Policy
+                                //            , message: trigger.EventValidate().EventMessage);
+                                //        //Exit iteration
+                                //        continue;
+                                //    }
+                                //}
                                 //Run the attribute length validation
                                 foreach (var item in basicData.Items)
                                 {
@@ -179,20 +182,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Release the resources
                                 user.Dispose();
 
-                                //Added element
-                                if (isBuilderNotNull)
-                                {
-                                    trigger = eventBuilder
-                                        .SetDbMapperAd(basicData.Items)
-                                        .Build();
-                                    trigger.OnAdded();
-                                    if (!trigger.EventValidate().IsEventValide)
-                                    {
+                                ////Added element
+                                //if (isBuilderNotNull)
+                                //{
+                                //    trigger = eventBuilder
+                                //        .SetDbMapperAd(basicData.Items)
+                                //        .Build();
+                                //    trigger.OnAdded();
+                                //    if (!trigger.EventValidate().IsEventValide)
+                                //    {
 
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
-                                            , message: trigger.EventValidate().EventMessage);
-                                    }
-                                }
+                                //        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error
+                                //            , message: trigger.EventValidate().EventMessage);
+                                //    }
+                                //}
 
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData);
 
@@ -212,10 +215,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         else //Update only the new values
                         {
                             //Fisrt run on updating
-                            if (isBuilderNotNull)
-                            {
-                                trigger.OnUpdating();
-                            }
+                            //if (isBuilderNotNull)
+                            //{
+                            //    trigger.OnUpdating();
+                            //}
                             //Second Validate the attribute constraint
 
                             //Run the attribute length validation
@@ -312,11 +315,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                     //Enable User Account
                                     user.Save();
-                                    if (isBuilderNotNull)
-                                    {
-                                        trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
-                                        trigger.OnUpdated();
-                                    }
+                                    //if (isBuilderNotNull)
+                                    //{
+                                    //    trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
+                                    //    trigger.OnUpdated();
+                                    //}
 
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }

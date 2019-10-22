@@ -6,10 +6,12 @@ using System.Threading.Tasks;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Pipeline;
+using CL.Entity.SyncAD;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -165,6 +167,11 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         public async Task<IActionResult> Test()
         {
+            BasicData data = new BasicData();
+            data.ItemID = "1222";
+            data.Items = new List<DbMapperAD>();
+            data.Items.Add(new DbMapperAD { AttributeName = 1, ColumnName = "1" });
+            var xx=JsonConvert.SerializeObject(data);
             var client = _httpClientFactory.CreateClient();
             var dict = new Dictionary<string, string>();
             dict.Add("value", "Welcome");
