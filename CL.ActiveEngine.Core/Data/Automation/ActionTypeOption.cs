@@ -15,6 +15,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
         Error,
         Policy,
         Constraint,
-        Stopped
+        Stopped,
+        Pipeline
     }
 }

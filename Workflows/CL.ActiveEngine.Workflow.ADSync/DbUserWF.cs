@@ -1,4 +1,5 @@
-﻿using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
@@ -27,10 +28,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
     {
         private readonly ActiveContext _context;
         private readonly ITaskService _taskService;
-        public DbUserWF(ActiveContext context,ITaskService taskService)
+        private readonly IBackgroundTaskQueue _taskQueue;
+        public DbUserWF(ActiveContext context,ITaskService taskService,IBackgroundTaskQueue taskQueue)
         {
             _context = context;
             _taskService = taskService;
+            _taskQueue = taskQueue;
         }
         public async Task StartProcessingAsync()
         {
@@ -137,14 +140,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     //Create instance
                     if (mapperList.Count > 0)
-                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value,_taskService);
-                //    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value,_taskService,_taskQueue);
+                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
 
                 connection.Dispose();
                 //Now Close the transaction
-              //  await CloseTrnasactionForNextAsync(transaction);
+                await CloseTrnasactionForNextAsync(transaction);
             }
 
         }

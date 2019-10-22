@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.AD.Jobs.HostedServices;
+using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using Microsoft.AspNetCore.Builder;
@@ -21,8 +22,14 @@ namespace CL.ActiveEngine.AD.Jobs
         // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public void ConfigureServices(IServiceCollection services)
         {
-            //Adding Studnet Hosted services
+            //Adding User Hosted services
             services.AddHostedService<UserHostedService>();
+
+            //Adding Queue Hosted service
+            services.AddHostedService<QueuedHostedService>();
+            //Adding Singelton Queue
+
+            services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
             //Adding HttpClient

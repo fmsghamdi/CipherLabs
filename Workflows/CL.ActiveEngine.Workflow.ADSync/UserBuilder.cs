@@ -1,4 +1,5 @@
 ﻿
+using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models;
@@ -27,7 +28,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         UserValidator userValidator;
         TaskManager taskManager;
 
-        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, ConstraintOption constraint, ITaskService taskService)
+        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, ConstraintOption constraint, ITaskService taskService, IBackgroundTaskQueue _taskQueue)
         {
 
             //Load tasks from task manager
@@ -83,12 +84,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             try
                             {
                                 //run task
-                                await taskService.GetPreTasksAsync(taskList, basicData);
-                                throw new Exception();
+                             var taskResult=   await taskService.GetPreTasksAsync(taskList, basicData);
+                                if(taskResult.TaskInfromation.Where(t=>t.hasError).Count()>0)
+                                {
+                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
+                                            ,message: "Error occured at pipline level");
+                                    //Exit iteration
+                                    continue;
+                                }                              
                                 //Fire Event Here before adding
                                 //if (isBuilderNotNull)
                                 //{
-                                  
+
                                 //    //Run OnAdding
                                 //    trigger.OnAdding();
                                 //    if (!trigger.EventValidate().IsEventValide)
