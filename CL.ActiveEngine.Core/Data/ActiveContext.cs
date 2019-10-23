@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Core.Data
 {
-    public class ActiveContext: DbContext
+    public class ActiveContext : DbContext
     {
         public ActiveContext(DbContextOptions<ActiveContext> options) : base(options)
         {
@@ -26,6 +26,7 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<PipelineTask> PipeLineTasks { get; set; }
         public DbSet<PipelineDefinition> PipelineDefinitions { get; set; }
         public DbSet<PipelineTaskOutput> PipelineTaskOutputs { get; set; }
+        public DbSet<PipelineTaskQueue> PipelineTaskQueues { get; set; }
         #endregion
         #region Views
         public DbQuery<TransactionSummary> TransactionSummaries { get; set; }
@@ -41,6 +42,7 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<PipelineTask>().ToTable(nameof(PipelineTask));
             modelBuilder.Entity<PipelineDefinition>().ToTable(nameof(PipelineDefinition));
             modelBuilder.Entity<PipelineTaskOutput>().ToTable(nameof(PipelineTaskOutput));
+            modelBuilder.Entity<PipelineTaskQueue>().ToTable(nameof(PipelineTaskQueue));
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
         }
