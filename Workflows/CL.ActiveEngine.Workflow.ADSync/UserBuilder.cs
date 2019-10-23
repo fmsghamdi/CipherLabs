@@ -3,6 +3,7 @@ using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Utility;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.Entity.SyncAD;
@@ -84,14 +85,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             try
                             {
                                 //run task
-                             var taskResult=   await taskService.GetPreTasksAsync(taskList, basicData);
-                                if(taskResult.TaskInfromation.Where(t=>t.hasError).Count()>0)
+                                var taskResult = await taskService.GetPreTasksAsync(taskList, basicData);
+                                if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
-                                            ,message: "Error occured at pipline level");
+                                            , message: "Error occured at pipline level");
                                     //Exit iteration
                                     continue;
-                                }                              
+                                }
+                                //Now Log the task output
+                                LogTask(context, syncTransaction, basicData, taskResult);
                                 //Fire Event Here before adding
                                 //if (isBuilderNotNull)
                                 //{
@@ -188,6 +191,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 //Release the resources
                                 user.Dispose();
+
+                                //Now Execute Task
 
                                 ////Added element
                                 //if (isBuilderNotNull)
@@ -351,6 +356,22 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
         }
+
+        private static void LogTask(ActiveContext context, SyncTransaction syncTransaction, BasicData basicData, TaskCallbackResult taskResult)
+        {
+            foreach (var task in taskResult.TaskInfromation)
+            {
+                context.PipelineTaskOutputs.Add(new PipelineTaskOutput
+                {
+                    Duration = "xx",
+                    ItemID = basicData.ItemID,
+                    PipelineTaskID = task.TaskID,
+                    SyncID = syncTransaction.SyncDriverID,
+                    TaskStatus = 1
+                });
+            }
+        }
+
         private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, DateTime? cratedAt = null, Exception exception = null, string message = null, Dictionary<string, object> userData = null)
         {
 

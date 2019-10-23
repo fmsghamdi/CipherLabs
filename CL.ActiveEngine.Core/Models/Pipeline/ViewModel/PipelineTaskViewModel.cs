@@ -12,8 +12,9 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     /// </summary>
     public class PipelineTaskViewModel
     {
-       public int PipelineID { get; set; }
+        public int PipelineID { get; set; }
         public string PipelineName { get; set; }
+        public int TaskID { get; set; }
         [Required(ErrorMessage = "Set Task name")]
         [Display(Name = "Task Name")]
         public string TaskName { get; set; }
@@ -29,7 +30,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Required(ErrorMessage = "Set Payload Url")]
         [Display(Name = "Payload URL")]
         public string PayLoad { get; set; }
-   
+
 
         [Required(ErrorMessage = "Select Content Type")]
         [Display(Name = "Content Type")]
@@ -41,8 +42,8 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Required(ErrorMessage = "Set Powershell Script")]
         [Display(Name = "PowerShell Script")]
         public string Script { get; set; }
-        
-        
+
+
 
     }
 }

@@ -47,7 +47,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             _taskResult.TaskInfromation.Add(new TaskInfromation
                             {
                                 StatusCode = (int)response.StatusCode,
-                                Message = "Succeeded"
+                                Message = "Succeeded",
+                                TaskID=task.TaskID
                             });
                             _taskResult.Item = JsonConvert.DeserializeObject<BasicData>(await response.Content.ReadAsStringAsync());
 

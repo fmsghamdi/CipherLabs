@@ -100,6 +100,35 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("PipelineTask");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTaskOutput", b =>
+                {
+                    b.Property<int>("TaskOutputID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreateAt");
+
+                    b.Property<string>("Duration");
+
+                    b.Property<string>("ItemID");
+
+                    b.Property<int>("NoOfRetry");
+
+                    b.Property<int>("PipelineTaskID");
+
+                    b.Property<bool?>("Resolved");
+
+                    b.Property<int>("SyncID");
+
+                    b.Property<int>("TaskStatus");
+
+                    b.HasKey("TaskOutputID");
+
+                    b.HasIndex("PipelineTaskID");
+
+                    b.ToTable("PipelineTaskOutput");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
                 {
                     b.Property<int>("SyncDriverID")
@@ -310,6 +339,14 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
                         .WithMany("PipeLineTasks")
                         .HasForeignKey("DefinitionID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTaskOutput", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", "PipelineTask")
+                        .WithMany()
+                        .HasForeignKey("PipelineTaskID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 

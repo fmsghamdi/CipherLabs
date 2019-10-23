@@ -71,13 +71,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 }
                 else
                 {
+                    (transaction, totalRows) = await InitNewSync(driver, connection);
+
                     //Check  to add new transaction based on datetime
-                    if (DateTime.Now >= driver.RunAt) //Start sync
-                    {
-                        (transaction, totalRows) = await InitNewSync(driver, connection);
-                    }
-                    else
-                        continue;
+                    //if (DateTime.Now >= driver.RunAt) //Start sync
+                    //{
+                    //    (transaction, totalRows) = await InitNewSync(driver, connection);
+                    //}
+                    //else
+                    //    continue;
                 }
 
 

@@ -28,6 +28,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     CallWhen = t.CallWhen,
                     PayLoad = t.PayLoad,
                     Script = t.Script,
+                    TaskID=t.PipelineTaskID,
                     TaskName = t.TaskName,
                     TaskType = t.TaksType
                 }).ToListAsync();

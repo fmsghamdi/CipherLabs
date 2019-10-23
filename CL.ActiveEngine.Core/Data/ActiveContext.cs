@@ -25,6 +25,7 @@ namespace CL.ActiveEngine.Core.Data
         #region PipeLines
         public DbSet<PipelineTask> PipeLineTasks { get; set; }
         public DbSet<PipelineDefinition> PipelineDefinitions { get; set; }
+        public DbSet<PipelineTaskOutput> PipelineTaskOutputs { get; set; }
         #endregion
         #region Views
         public DbQuery<TransactionSummary> TransactionSummaries { get; set; }
@@ -39,6 +40,7 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<SyncDataSource>().ToTable("SyncDataSource");
             modelBuilder.Entity<PipelineTask>().ToTable(nameof(PipelineTask));
             modelBuilder.Entity<PipelineDefinition>().ToTable(nameof(PipelineDefinition));
+            modelBuilder.Entity<PipelineTaskOutput>().ToTable(nameof(PipelineTaskOutput));
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
         }
