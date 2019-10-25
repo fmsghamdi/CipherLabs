@@ -38,7 +38,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
                 //Get the Queue service
                 var queueService = scope.ServiceProvider.GetRequiredService<IBackgroundTaskQueue>();
                 var factory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
-                DbUserWF workflow = new DbUserWF(context,taskService,queueService);
+                DbUserWF workflow = new DbUserWF(context,taskService,queueService,Services);
                 await workflow.StartProcessingAsync();
                 //Start timer      
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));

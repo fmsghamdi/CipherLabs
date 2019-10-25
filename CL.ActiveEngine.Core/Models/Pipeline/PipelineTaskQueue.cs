@@ -12,11 +12,13 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Key]
         public int TaskQueueID { get; set; }
         public string ItemID { get; set; }
+        public int SyncID { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public int QueueStatus { get; set; } = 0;
 
-
-        #region ForeignKey
-        public int PipelineTaskID { get; set; }
-        public PipelineTask PipelineTask { get; set; } 
-        #endregion
+        //#region ForeignKey
+        //public int PipelineTaskID { get; set; }
+        //public PipelineTask PipelineTask { get; set; } 
+        //#endregion
     }
 }

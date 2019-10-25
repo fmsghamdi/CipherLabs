@@ -17,22 +17,26 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         {
             _context = context;
         }
-        public async Task<IEnumerable<PipelineTaskViewModel>> GetPreTasksAsync(int syncID)
+        public async Task<IEnumerable<PipelineTaskViewModel>> GetPipelingTask(int syncID)
         {
-            var tasks = await _context.PipeLineTasks
+            return await GetTaskList(syncID);
+        }
 
-                .Where(t => t.PipelineDefinition.SyncID == syncID && (t.CallWhen == CallOptions.OnInserting || t.CallWhen == CallOptions.OnUpdating))
+        private async Task<IEnumerable<PipelineTaskViewModel>> GetTaskList(int syncID)
+        {
+            return await _context.PipeLineTasks
+
+                .Where(t => t.PipelineDefinition.SyncID == syncID)
                 .Select(t => new PipelineTaskViewModel
                 {
                     ContentType = t.ContentType,
                     CallWhen = t.CallWhen,
                     PayLoad = t.PayLoad,
                     Script = t.Script,
-                    TaskID=t.PipelineTaskID,
+                    TaskID = t.PipelineTaskID,
                     TaskName = t.TaskName,
                     TaskType = t.TaksType
                 }).ToListAsync();
-            return tasks;
         }
     }
 }

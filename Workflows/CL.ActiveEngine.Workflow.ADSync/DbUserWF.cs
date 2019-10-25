@@ -29,11 +29,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
         private readonly ActiveContext _context;
         private readonly ITaskService _taskService;
         private readonly IBackgroundTaskQueue _taskQueue;
-        public DbUserWF(ActiveContext context,ITaskService taskService,IBackgroundTaskQueue taskQueue)
+        private readonly IServiceProvider _service;
+        public DbUserWF(ActiveContext context,ITaskService taskService,IBackgroundTaskQueue taskQueue,IServiceProvider services)
         {
             _context = context;
             _taskService = taskService;
             _taskQueue = taskQueue;
+            _service = services;
         }
         public async Task StartProcessingAsync()
         {
@@ -142,7 +144,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     //Create instance
                     if (mapperList.Count > 0)
-                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value,_taskService,_taskQueue);
+                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value,_taskService,_taskQueue,_service);
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses

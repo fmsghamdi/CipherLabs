@@ -24,14 +24,39 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             _taskResult = new TaskCallbackResult();
         }
 
-        public Task<TaskCallbackResult> GetPostTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item)
+        #region NewTask
+        public async Task<TaskCallbackResult> GetInsertedTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
         {
-            throw new NotImplementedException();
+            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnInserted);
+            return await InvokeWebHook(tasks, item);
         }
 
-        public async Task<TaskCallbackResult> GetPreTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        public async Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
         {
             //Loop throught tasks
+            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnInserting);
+            return await InvokeWebHook(tasks, item);
+        }
+        #endregion
+
+
+
+        #region UpdateTask
+        public async Task<TaskCallbackResult> GetUpdatedTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        {
+            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdated);
+            return await InvokeWebHook(tasks, item);
+        }
+
+        public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        {
+            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdating);
+            return await InvokeWebHook(tasks, item);
+        } 
+        #endregion
+        #region WebHookCaller
+        private async Task<TaskCallbackResult> InvokeWebHook(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        {
             foreach (var task in tasks)
             {
 
@@ -48,7 +73,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             {
                                 StatusCode = (int)response.StatusCode,
                                 Message = "Succeeded",
-                                TaskID=task.TaskID
+                                TaskID = task.TaskID
                             });
                             _taskResult.Item = JsonConvert.DeserializeObject<BasicData>(await response.Content.ReadAsStringAsync());
 
@@ -73,7 +98,6 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             }
             return _taskResult;
         }
-
-
+        #endregion
     }
 }

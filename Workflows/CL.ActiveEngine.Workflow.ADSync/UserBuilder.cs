@@ -8,6 +8,7 @@ using CL.ActiveEngine.Utility;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -29,14 +30,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
         UserValidator userValidator;
         TaskManager taskManager;
 
-        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, ConstraintOption constraint, ITaskService taskService, IBackgroundTaskQueue _taskQueue)
+        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, ConstraintOption constraint, ITaskService taskService, IBackgroundTaskQueue taskQueue, IServiceProvider services)
         {
 
             //Load tasks from task manager
             taskManager = new TaskManager(context);
             var taskReader = taskManager.GetTaskReader();
 
-            var taskList = await taskReader.GetPreTasksAsync(syncTransaction.SyncDriverID);
+            var taskList = await taskReader.GetPipelingTask(syncTransaction.SyncDriverID);
             //Load task writer service
 
 
@@ -85,7 +86,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             try
                             {
                                 //run task
-                                var taskResult = await taskService.GetPreTasksAsync(taskList, basicData);
+                                var taskResult = await taskService.GetInsertingTasksAsync(taskList, basicData);
                                 if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
@@ -93,8 +94,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //Exit iteration
                                     continue;
                                 }
-                                //Now Log the task output
+                                //Now Log the pre task output
                                 LogTask(context, syncTransaction, basicData, taskResult);
+
                                 //Fire Event Here before adding
                                 //if (isBuilderNotNull)
                                 //{
@@ -191,7 +193,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 //Release the resources
                                 user.Dispose();
-
+                                //Added background service after check if there is an exist service
+                                if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
+                                    //Log Async Job for pipeline if exist
+                                    QueueItem(syncTransaction, taskQueue, services, basicData);
                                 //Now Execute Task
 
                                 ////Added element
@@ -232,7 +237,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //    trigger.OnUpdating();
                             //}
                             //Second Validate the attribute constraint
-
+                            //Log Task fro update
+                            var taskResult = await taskService.GetUpdatingTasksAsync(taskList, basicData);
+                            if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
+                            {
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
+                                        , message: "Error occured at pipline level");
+                                //Exit iteration
+                                continue;
+                            }
+                            LogTask(context, syncTransaction, basicData, taskResult);
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -332,7 +346,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //    trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
                                     //    trigger.OnUpdated();
                                     //}
-
+                                    if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
+                                        //Queue the task
+                                        QueueItem(syncTransaction, taskQueue, services, basicData);
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
                                 //Dispose user
@@ -355,6 +371,28 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
+        }
+
+        private static void QueueItem(SyncTransaction syncTransaction, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData)
+        {
+            taskQueue.QueueBackgroundWorkItem(async token =>
+            {
+
+
+                using (var scope = services.CreateScope())
+                {
+                    var scopedServices = scope.ServiceProvider;
+                    var db = scopedServices.GetRequiredService<ActiveContext>();
+                    db.PipelineTaskQueues.Add(new PipelineTaskQueue
+                    {
+                        
+                        ItemID = basicData.ItemID,
+                        SyncID = syncTransaction.SyncDriverID
+                    });
+                    await db.SaveChangesAsync();
+                }
+
+            });
         }
 
         private static void LogTask(ActiveContext context, SyncTransaction syncTransaction, BasicData basicData, TaskCallbackResult taskResult)

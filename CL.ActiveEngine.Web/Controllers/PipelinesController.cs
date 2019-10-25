@@ -74,7 +74,14 @@ namespace CL.ActiveEngine.Web.Controllers
             //ViewBag.PipelineName = pipeline.PipelineDefinitionID;
             return View();
         }
+        [HttpPost]
+        public async Task<IActionResult> New(PipelineDefinition pipeline)
+        {
+            _context.PipelineDefinitions.Add(pipeline);
+            await _context.SaveChangesAsync();
 
+            return RedirectToAction("index", "pipelines");
+        }
         public async Task<IActionResult> Add()
         {
             await SetBagDriverAsync();
@@ -84,21 +91,21 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Tasks(int id)
         {
             //Load all pipeline definition tasks
-            var tasks = await _context.PipeLineTasks
-                .Include(p => p.PipelineDefinition)
-                .Where(t => t.DefinitionID == id).ToListAsync();
+            var tasks = await _context.PipelineDefinitions
+                .Include(p => p.PipeLineTasks)
+                .Where(t => t.PipelineDefinitionID == id).FirstOrDefaultAsync();
             return View(tasks);
         }
         public async Task<IActionResult> NewTask(int id)
         {
             //Load Pipeline ID and name
-            var pipeline =await _context.PipelineDefinitions.Where(p => p.PipelineDefinitionID == id)
+            var pipeline = await _context.PipelineDefinitions.Where(p => p.PipelineDefinitionID == id)
                 .Select(p => new PipelineTaskViewModel
                 {
                     PipelineID = p.PipelineDefinitionID,
                     PipelineName = p.PipelineName
                 }).FirstOrDefaultAsync();
-            return View("_CreateTask",pipeline);
+            return View("_CreateTask", pipeline);
         }
         [HttpPost]
         public async Task<IActionResult> NewTask(int id, PipelineTaskViewModel pipeLineTaskViewModel)
@@ -171,7 +178,7 @@ namespace CL.ActiveEngine.Web.Controllers
             data.ItemID = "1222";
             data.Items = new List<DbMapperAD>();
             data.Items.Add(new DbMapperAD { AttributeName = 1, ColumnName = "1" });
-            var xx=JsonConvert.SerializeObject(data);
+            var xx = JsonConvert.SerializeObject(data);
             var client = _httpClientFactory.CreateClient();
             var dict = new Dictionary<string, string>();
             dict.Add("value", "Welcome");
