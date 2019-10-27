@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
@@ -18,10 +19,12 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
         private readonly HttpClient _httpClient;
         private readonly TaskCallbackResult _taskResult;
+        private readonly Stopwatch stopwatch;
         public TaskWriterService(HttpClient httpClient)
         {
             _httpClient = httpClient;
             _taskResult = new TaskCallbackResult();
+            stopwatch = new Stopwatch();
         }
 
         #region NewTask
@@ -64,8 +67,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 var jsoncItem = JsonConvert.SerializeObject(item);
                 using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
                 {
+                   stopwatch.Start();
                     using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
                     {
+                        stopwatch.Stop();
+                        var timeSpan = stopwatch.Elapsed;
                         //Cleare task information
                         if (response.IsSuccessStatusCode)
                         {
@@ -74,7 +80,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             {
                                 StatusCode = (int)response.StatusCode,
                                 Message = "Succeeded",
-                                TaskID = task.TaskID
+                                TaskID = task.TaskID,
+                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                             });
                             _taskResult.Item = JsonConvert.DeserializeObject<BasicData>(await response.Content.ReadAsStringAsync());
 

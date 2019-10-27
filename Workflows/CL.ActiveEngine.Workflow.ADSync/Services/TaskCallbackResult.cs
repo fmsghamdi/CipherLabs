@@ -23,5 +23,6 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         public int StatusCode { get; set; }
         public string Message { get; set; }
         public bool hasError { get; set; }
+        public string Duration { get; set; }
     }
 }

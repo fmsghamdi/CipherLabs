@@ -87,6 +87,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             try
                             {
                                 //run task
+                                var startDateTask = DateTime.Now;
                                 var taskResult = await taskService.GetInsertingTasksAsync(taskList, basicData);
                                 if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
@@ -97,7 +98,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //Exit iteration
                                     continue;
                                 }
-
+                                //Log task if successfuly
+                                LogTask(context, syncTransaction, basicData, taskResult);
 
                                 //Fire Event Here before adding
                                 //if (isBuilderNotNull)
@@ -249,7 +251,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Exit iteration
                                 continue;
                             }
-                           
+                            //Log task 
+                            LogTask(context, syncTransaction, basicData, taskResult);
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -405,7 +408,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 context.PipelineTaskOutputs.Add(new PipelineTaskOutput
                 {
-                    Duration = "xx",
+                    Duration = task.Duration,
                     ItemID = basicData.ItemID,
                     PipelineTaskID = task.TaskID,
                     SyncID = syncTransaction.SyncDriverID,
