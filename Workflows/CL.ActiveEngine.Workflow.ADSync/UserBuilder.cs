@@ -56,7 +56,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var isAttributeValid = true;
                     foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                     {
-
+                        //Clear task list result to prevent duplication
+                        taskService.ClearTask();
                         var basicData = mapKey.Value;
                         basicData.ItemID = mapKey.Key;
                         //if (isBuilderNotNull) //Check if have null  value
@@ -89,13 +90,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 var taskResult = await taskService.GetInsertingTasksAsync(taskList, basicData);
                                 if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
+                                    //Now Log the pre task output
+                                    LogTask(context, syncTransaction, basicData, taskResult);
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
                                             , message: "Error occured at pipline level");
                                     //Exit iteration
                                     continue;
                                 }
-                                //Now Log the pre task output
-                                LogTask(context, syncTransaction, basicData, taskResult);
+
 
                                 //Fire Event Here before adding
                                 //if (isBuilderNotNull)
@@ -241,12 +243,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             var taskResult = await taskService.GetUpdatingTasksAsync(taskList, basicData);
                             if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                             {
+                                LogTask(context, syncTransaction, basicData, taskResult);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
                                         , message: "Error occured at pipline level");
                                 //Exit iteration
                                 continue;
                             }
-                            LogTask(context, syncTransaction, basicData, taskResult);
+                           
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -385,7 +388,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var db = scopedServices.GetRequiredService<ActiveContext>();
                     db.PipelineTaskQueues.Add(new PipelineTaskQueue
                     {
-                        
+
                         ItemID = basicData.ItemID,
                         SyncID = syncTransaction.SyncDriverID
                     });
@@ -397,6 +400,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
         private static void LogTask(ActiveContext context, SyncTransaction syncTransaction, BasicData basicData, TaskCallbackResult taskResult)
         {
+
             foreach (var task in taskResult.TaskInfromation)
             {
                 context.PipelineTaskOutputs.Add(new PipelineTaskOutput

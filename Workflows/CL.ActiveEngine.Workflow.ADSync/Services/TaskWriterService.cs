@@ -66,6 +66,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 {
                     using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
                     {
+                        //Cleare task information
                         if (response.IsSuccessStatusCode)
                         {
 
@@ -99,5 +100,12 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             return _taskResult;
         }
         #endregion
+        
+
+        public void ClearTask()
+        {
+            _taskResult.TaskInfromation.Clear();
+            _taskResult.Item = null;
+        }
     }
 }
