@@ -20,7 +20,6 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public int NoOfRetry { get; set; } = 0;
         public bool? Resolved { get; set; }
         #region ForeignKey            
-        public SyncTransaction SyncTransaction { get; set; }
         [ForeignKey("PipelineTask")]
         public int PipelineTaskID { get; set; }
         public PipelineTask PipelineTask { get; set; }
