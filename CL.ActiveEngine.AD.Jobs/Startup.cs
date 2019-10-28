@@ -23,17 +23,18 @@ namespace CL.ActiveEngine.AD.Jobs
         public void ConfigureServices(IServiceCollection services)
         {
             //Adding User Hosted services
-            services.AddHostedService<UserHostedService>();
-
+            //services.AddHostedService<UserHostedService>();
+            //Adding Queue Receiver Hosted Service
+            services.AddHostedService<ReceiverHostedService>();
             //Adding Queue Hosted service
-            services.AddHostedService<QueuedHostedService>();
+            //services.AddHostedService<QueuedHostedService>();
             //Adding Singelton Queue
-
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
             //Adding HttpClient
             services.AddHttpClient<ITaskService, TaskWriterService>();
+            services.AddScoped<IQueueService, TaskQueueService>();
             //Add Context to read the data
             //services.AddActiveEngineContext    
             //services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));

@@ -17,14 +17,14 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
 {
     internal class UserHostedService : IHostedService, IDisposable
     {
-        private readonly IConfiguration _configuration;
+      
         private Timer _timer;
         private readonly ILogger _logger;
         public IServiceProvider Services { get; }
 
-        public UserHostedService(IServiceProvider services,IConfiguration configuration,ILogger<UserHostedService> logger)
+        public UserHostedService(IServiceProvider services,ILogger<UserHostedService> logger)
         {
-            _configuration = configuration;          
+                  
             Services = services;
             _logger = logger;
         }

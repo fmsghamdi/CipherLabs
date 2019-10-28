@@ -126,9 +126,11 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Queues\BackgroundTaskQueue.cs" />
     <Compile Include="Queues\IBackgroundTaskQueue.cs" />
+    <Compile Include="Services\IQueueService.cs" />
     <Compile Include="Services\ITaskService.cs" />
     <Compile Include="Services\TaskCallbackResult.cs" />
     <Compile Include="Services\TaskManager.cs" />
+    <Compile Include="Services\TaskQueueService.cs" />
     <Compile Include="Services\TaskReaderService.cs" />
     <Compile Include="Services\TaskWriterService.cs" />
     <Compile Include="UserBuilder.cs" />
