@@ -199,8 +199,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.Dispose();
                                 //Added background service after check if there is an exist service
                                 if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
-                                    //Log Async Job for pipeline if exist
-                                    QueueItem(syncTransaction, taskQueue, services, basicData);
+                                {   //Log Async Job for pipeline if exist only inserted
+                                    var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
+                                    QueueItem(insertedTasks, taskQueue, services, basicData);
+                                }
                                 //Now Execute Task
 
                                 ////Added element
@@ -353,8 +355,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //    trigger.OnUpdated();
                                     //}
                                     if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
-                                        //Queue the task
-                                        QueueItem(syncTransaction, taskQueue, services, basicData);
+                                    {  //Queue the task only update
+                                        var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
+                                        QueueItem(updateTasks, taskQueue, services, basicData);
+                                    }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
                                 //Dispose user
@@ -379,7 +383,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
         }
 
-        private static void QueueItem(SyncTransaction syncTransaction, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData)
+        private static void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData)
         {
             taskQueue.QueueBackgroundWorkItem(async token =>
             {
@@ -389,12 +393,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     var scopedServices = scope.ServiceProvider;
                     var db = scopedServices.GetRequiredService<ActiveContext>();
-                    db.PipelineTaskQueues.Add(new PipelineTaskQueue
+                    foreach (var task in tasks)
                     {
+                        db.PipelineTaskQueues.Add(new PipelineTaskQueue
+                        {
 
-                        ItemID = basicData.ItemID,
-                        SyncID = syncTransaction.SyncDriverID
-                    });
+                            ItemID = basicData.ItemID,
+                            PipelineTaskID = task.TaskID
+                        });
+                    }
                     await db.SaveChangesAsync();
                 }
 
@@ -410,8 +417,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     Duration = task.Duration,
                     ItemID = basicData.ItemID,
-                    PipelineTaskID = task.TaskID,
-                    SyncID = syncTransaction.SyncDriverID,
+                    PipelineTaskID = task.TaskID,                  
                     TaskStatus = 1
                 });
             }

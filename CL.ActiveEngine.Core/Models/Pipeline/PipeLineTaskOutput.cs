@@ -13,13 +13,14 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Key]
         public int TaskOutputID { get; set; }
         public string ItemID { get; set; }
-        public int SyncID { get; set; }
+    
         public DateTime CreateAt { get; set; } = DateTime.Now;
-        public int TaskStatus { get; set; }
+        public int TaskStatus { get; set; } //1 , success, 2 error 
         public string Duration { get; set; }
         public int NoOfRetry { get; set; } = 0;
         public bool? Resolved { get; set; }
-        #region ForeignKey
+        #region ForeignKey            
+        public SyncTransaction SyncTransaction { get; set; }
         [ForeignKey("PipelineTask")]
         public int PipelineTaskID { get; set; }
         public PipelineTask PipelineTask { get; set; }

@@ -118,8 +118,6 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<bool?>("Resolved");
 
-                    b.Property<int>("SyncID");
-
                     b.Property<int>("TaskStatus");
 
                     b.HasKey("TaskOutputID");
@@ -139,11 +137,13 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("ItemID");
 
+                    b.Property<int>("PipelineTaskID");
+
                     b.Property<int>("QueueStatus");
 
-                    b.Property<int>("SyncID");
-
                     b.HasKey("TaskQueueID");
+
+                    b.HasIndex("PipelineTaskID");
 
                     b.ToTable("PipelineTaskQueue");
                 });
@@ -362,6 +362,14 @@ namespace CL.ActiveEngine.Core.Migrations
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTaskOutput", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", "PipelineTask")
+                        .WithMany()
+                        .HasForeignKey("PipelineTaskID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTaskQueue", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", "PipelineTask")
                         .WithMany()

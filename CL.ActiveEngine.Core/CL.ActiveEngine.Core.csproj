@@ -11,6 +11,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Migrations\20191028183835_ImprovePipelineQueue.cs" />
+    <Compile Remove="Migrations\20191028183835_ImprovePipelineQueue.Designer.cs" />
+    <Compile Remove="Migrations\20191028185413_AddedTransactionToTask.cs" />
+    <Compile Remove="Migrations\20191028185413_AddedTransactionToTask.Designer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="appsettings.Development.json" />
     <None Remove="appsettings.json" />
   </ItemGroup>
