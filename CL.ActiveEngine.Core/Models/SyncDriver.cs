@@ -48,6 +48,7 @@ namespace CL.ActiveEngine.Core.Models
         #endregion
         #region Collections
         public ICollection<PipelineDefinition> PipelineDefinitions { get; set; }
+        public ICollection<ColumnAttributeMapping> ColumnAttributeMappings { get; set; }
         #endregion
     }
 }
