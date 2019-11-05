@@ -31,7 +31,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             int total = await _context.PipelineTaskQueues.Where(t => t.QueueStatus == 0).CountAsync();
             int totalPages = (int)Math.Ceiling(total / (double)pageSize);
             List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
-            List<ItemData> userData = new List<ItemData>();
+            List<ADItem> userData = new List<ADItem>();
             for (int i = 0; i < totalPages; i++)
             {
                 var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize).Take(pageSize)
@@ -61,7 +61,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 foreach (var item in queueItems)
                 {
                     //Clear Active Directory dictionary
-                    ItemData itemData = new ItemData();
+                    ADItem itemData = new ADItem();
                     user.EmployeeId = item.ItemID;
 
                     ps.QueryFilter = user;
@@ -79,30 +79,43 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         }
                         itemData.PrimaryKey = item.ItemID;
                         itemData.Properties = activeDirectoryDatas;
-                        userData.Add(itemData);
+
+                        //Now call inserted task
+                        if (item.CallWhen == CallOptions.OnInserted)
+                        {
+                            var result = await _taskService.GetInsertedTasksAsync(item, itemData);
+                            LogTask(itemData, result);
+                        }
+                        else
+                        {
+                            var result = await _taskService.GetUpdatedTasksAsync(item, itemData);
+                            LogTask(itemData, result);
+                        }
+
                     }
-                    //Convert to Json
-                    var jsonData = JsonConvert.SerializeObject(userData);
-                    //ps.QueryFilter = user;
 
-
-                    ////// Run the query. The query locates users 
-                    ////// that match the supplied user principal object. 
-                    /////
-                    //var adUser = sercher.FindOne();
-                    //var givenName = adUser.Properties["displayName"];
                 }
-                //if (adUser != null)
-                //{
-
-                //    var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
-
-                //}
+                //Now Save the logs
+                await _context.SaveChangesAsync();
 
 
 
             }
 
+        }
+        private void LogTask(ADItem basicData, TaskCallbackResult taskResult)
+        {
+
+            foreach (var task in taskResult.TaskInfromation)
+            {
+                _context.PipelineTaskOutputs.Add(new PipelineTaskOutput
+                {
+                    Duration = task.Duration,
+                    ItemID = basicData.PrimaryKey,
+                    PipelineTaskID = task.TaskID,
+                    TaskStatus = task.hasError ? 0 : 1
+                });
+            }
         }
     }
 

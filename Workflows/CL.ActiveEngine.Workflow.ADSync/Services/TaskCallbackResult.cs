@@ -16,6 +16,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         }
         public List<TaskInfromation> TaskInfromation { get; set; }
         public BasicData Item { get; set; }
+        public ADItem ADItem { get; set; }
     }
     public class TaskInfromation
     {

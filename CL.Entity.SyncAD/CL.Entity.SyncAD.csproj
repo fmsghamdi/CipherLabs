@@ -46,7 +46,7 @@
     <Compile Include="DbMapperAD.cs" />
     <Compile Include="Events\EventResult.cs" />
     <Compile Include="Events\ItemEventProperties.cs" />
-    <Compile Include="ItemData.cs" />
+    <Compile Include="ADItem.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

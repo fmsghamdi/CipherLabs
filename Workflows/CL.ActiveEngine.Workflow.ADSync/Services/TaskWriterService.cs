@@ -28,16 +28,15 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         }
 
         #region NewTask
-        public async Task<TaskCallbackResult> GetInsertedTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        public async Task<TaskCallbackResult> GetInsertedTasksAsync(PipelineTaskViewModel task, ADItem item)
         {
-            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnInserted);
-            return await InvokeWebHook(tasks, item);
+            
+            return await InvokePostWebHook(task, item);
         }
 
         public async Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
         {
-            //Loop throught tasks
-            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnInserting);
+           
             return await InvokeWebHook(tasks, item);
         }
         #endregion
@@ -45,10 +44,10 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
 
         #region UpdateTask
-        public async Task<TaskCallbackResult> GetUpdatedTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        public async Task<TaskCallbackResult> GetUpdatedTasksAsync(PipelineTaskViewModel task, ADItem item)
         {
-            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdated);
-            return await InvokeWebHook(tasks, item);
+             
+            return await InvokePostWebHook(task, item);
         }
 
         public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
@@ -106,8 +105,52 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             }
             return _taskResult;
         }
+
+        private async Task<TaskCallbackResult> InvokePostWebHook(PipelineTaskViewModel task, ADItem item)
+        {
+         
+                //Convert to jsonContent
+                var jsoncItem = JsonConvert.SerializeObject(item);
+                using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
+                {
+                    stopwatch.Start();
+                    using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
+                    {
+                        stopwatch.Stop();
+                        var timeSpan = stopwatch.Elapsed;
+                        //Cleare task information
+                        if (response.IsSuccessStatusCode)
+                        {
+
+                            _taskResult.TaskInfromation.Add(new TaskInfromation
+                            {
+                                StatusCode = (int)response.StatusCode,
+                                Message = "Succeeded",
+                                TaskID = task.TaskID,
+                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                            });
+                            _taskResult.ADItem = JsonConvert.DeserializeObject<ADItem>(await response.Content.ReadAsStringAsync());
+                        }
+                        else
+                        {
+                            //Exist task if there is error
+                            _taskResult.TaskInfromation.Add(new TaskInfromation
+                            {
+                                StatusCode = (int)response.StatusCode,
+                                Message = await response.Content.ReadAsStringAsync(),
+                                hasError = true
+                            });
+                            _taskResult.ADItem = item;                          
+
+                        }
+                    }   
+
+            }
+            return _taskResult;
+        }
+
         #endregion
-        
+
 
         public void ClearTask()
         {

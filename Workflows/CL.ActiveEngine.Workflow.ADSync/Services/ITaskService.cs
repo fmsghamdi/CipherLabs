@@ -11,9 +11,10 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
     public interface ITaskService
     {
         Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
-        Task<TaskCallbackResult> GetInsertedTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
         Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
-        Task<TaskCallbackResult> GetUpdatedTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, BasicData item);
+
+        Task<TaskCallbackResult> GetInsertedTasksAsync(PipelineTaskViewModel task, ADItem item);
+        Task<TaskCallbackResult> GetUpdatedTasksAsync(PipelineTaskViewModel task, ADItem item);
         void ClearTask();
     }
 }

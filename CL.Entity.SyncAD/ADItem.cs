@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace CL.Entity.SyncAD
 {
-    public class ItemData
+    public class ADItem
     {
         public string PrimaryKey { get; set; }
         public List<ActiveDirectoryData> Properties { get; set; }

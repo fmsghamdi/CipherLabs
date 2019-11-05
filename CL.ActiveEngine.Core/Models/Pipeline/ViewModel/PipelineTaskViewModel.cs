@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CL.Entity.SyncAD;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -12,6 +13,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     /// </summary>
     public class PipelineTaskViewModel
     {
+       
         public  IEnumerable<string> AttributeName{ get; set; }
         public string ItemID { get; set; }
         public int SyncID { get; set; }
