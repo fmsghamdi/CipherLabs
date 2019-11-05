@@ -8,7 +8,6 @@ namespace CL.Entity.SyncAD
 {
    public class ActiveDirectoryData
     {
-        public string ItemName { get; set; }
         public dynamic AttributeName { get; set; }
         public object AttributeValue { get; set; }
     }

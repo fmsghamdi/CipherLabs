@@ -1,8 +1,13 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models.Pipeline;
+using CL.Entity.SyncAD;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.DirectoryServices;
+using System.DirectoryServices.AccountManagement;
+using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
@@ -21,28 +26,84 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         }
         public async Task DeQueueItemAsync()
         {
-         
+
             int pageSize = 100;
             int total = await _context.PipelineTaskQueues.Where(t => t.QueueStatus == 0).CountAsync();
             int totalPages = (int)Math.Ceiling(total / (double)pageSize);
+            List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
+            List<ItemData> userData = new List<ItemData>();
             for (int i = 0; i < totalPages; i++)
             {
                 var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize).Take(pageSize)
-                    .Select(t => new PipelineTaskViewModel {
+                    .Select(t => new PipelineTaskViewModel
+                    {
+                        ItemID = t.ItemID,
                         CallWhen = t.PipelineTask.CallWhen,
                         ContentType = t.PipelineTask.ContentType,
                         PayLoad = t.PipelineTask.PayLoad,
                         TaskID = t.PipelineTask.PipelineTaskID,
                         SyncID = t.PipelineTask.PipelineDefinition.SyncID,
-                        AttributeName = t.PipelineTask.PipelineDefinition.SyncDriver.ColumnAttributeMappings.Select(c=>c.AttributeName)
+                        AttributeName = t.PipelineTask.PipelineDefinition.SyncDriver.ColumnAttributeMappings.Select(c => c.AttributeName)
                     })
                     .ToListAsync();
                 //Start calling and get result
                 //_taskService.GetInsertedTasksAsync()
                 //Now we need to loop 
-                //load Attribute Name                
+                //load Attribute Name 
+                PrincipalContext context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name);//, "activeeng", "AC.369"))
+
+                UserPrincipal user = new UserPrincipal(context);
+                // Create a PrincipalSearcher object to perform the search.
+                PrincipalSearcher ps = new PrincipalSearcher();
+
+                //// Tell the PrincipalSearcher what to search for.
+                //user.EmployeeId==
+                foreach (var item in queueItems)
+                {
+                    //Clear Active Directory dictionary
+                    ItemData itemData = new ItemData();
+                    user.EmployeeId = item.ItemID;
+
+                    ps.QueryFilter = user;
+                    var adUser = ps.FindOne();
+                    if (adUser != null)
+                    {
+                        var userEntry = adUser.GetUnderlyingObject() as DirectoryEntry;
+
+                        foreach (var col in item.AttributeName)
+                        {
+                            ActiveDirectoryData data = new ActiveDirectoryData();
+                            data.AttributeName = col;
+                            data.AttributeValue = userEntry.Properties[col]?.Value;
+                            activeDirectoryDatas.Add(data);
+                        }
+                        itemData.PrimaryKey = item.ItemID;
+                        itemData.Properties = activeDirectoryDatas;
+                        userData.Add(itemData);
+                    }
+                    //Convert to Json
+                    var jsonData = JsonConvert.SerializeObject(userData);
+                    //ps.QueryFilter = user;
+
+
+                    ////// Run the query. The query locates users 
+                    ////// that match the supplied user principal object. 
+                    /////
+                    //var adUser = sercher.FindOne();
+                    //var givenName = adUser.Properties["displayName"];
+                }
+                //if (adUser != null)
+                //{
+
+                //    var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
+
+                //}
+
+
+
             }
-            var items = await _context.PipelineTaskQueues.ToListAsync();
+
         }
     }
+
 }
