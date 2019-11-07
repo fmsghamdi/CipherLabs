@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CL.Entity.SyncAD.Hooks
+{
+    public class PreDataItem
+    {
+       // public string ItemName { get; set; }
+        public string ItemID { get; set; }
+        public List<Item> Items { get; set; }
+    }
+    public class Item
+    {
+        public string ItemName { get; set; }
+        public object AttributeName { get; set; }
+        public object ItemValue { get; set; }
+        public IEnumerable<Column> Columns { get; set; }
+    }
+    public class Column
+    {
+        public string ColumnName { get; set; }
+        public object ColumnValue { get; set; }
+    }
+}

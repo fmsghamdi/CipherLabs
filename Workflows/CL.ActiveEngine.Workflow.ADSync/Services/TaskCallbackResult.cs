@@ -1,4 +1,5 @@
 ﻿using CL.Entity.SyncAD;
+using CL.Entity.SyncAD.Hooks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +16,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             TaskInfromation = new List<TaskInfromation>();
         }
         public List<TaskInfromation> TaskInfromation { get; set; }
-        public BasicData Item { get; set; }
+        public PreDataItem Item { get; set; }
         public ADItem ADItem { get; set; }
     }
     public class TaskInfromation

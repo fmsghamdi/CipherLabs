@@ -2,6 +2,7 @@
 using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.Entity.SyncAD;
+using CL.Entity.SyncAD.Hooks;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
@@ -30,14 +31,24 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         #region NewTask
         public async Task<TaskCallbackResult> GetInsertedTasksAsync(PipelineTaskViewModel task, ADItem item)
         {
-            
+
             return await InvokePostWebHook(task, item);
         }
 
         public async Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
         {
-           
-            return await InvokeWebHook(tasks, item);
+            //Start mapping
+            PreDataItem dataItem = new PreDataItem();
+            dataItem.ItemID = item.ItemID;
+            dataItem.Items = item.Items.Select(t => new Item
+            {
+                AttributeName = t.AttributeName,
+                ItemName = t.ItemName,
+                ItemValue = t.ColumnValue,
+                Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
+            }).ToList();
+            
+            return await InvokeWebHook(tasks, dataItem);
         }
         #endregion
 
@@ -46,18 +57,28 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         #region UpdateTask
         public async Task<TaskCallbackResult> GetUpdatedTasksAsync(PipelineTaskViewModel task, ADItem item)
         {
-             
+
             return await InvokePostWebHook(task, item);
         }
 
         public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
         {
             tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdating);
-            return await InvokeWebHook(tasks, item);
-        } 
+            //Start mapping
+            PreDataItem dataItem = new PreDataItem();
+            dataItem.ItemID = item.ItemID;
+            dataItem.Items = item.Items.Select(t => new Item
+            {
+                AttributeName = t.AttributeName,
+                ItemName = t.ItemName,
+                ItemValue = t.ColumnValue,
+                Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
+            }).ToList();
+            return await InvokeWebHook(tasks, dataItem);
+        }
         #endregion
         #region WebHookCaller
-        private async Task<TaskCallbackResult> InvokeWebHook(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        private async Task<TaskCallbackResult> InvokeWebHook(IEnumerable<PipelineTaskViewModel> tasks, PreDataItem item)
         {
             foreach (var task in tasks)
             {
@@ -66,7 +87,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 var jsoncItem = JsonConvert.SerializeObject(item);
                 using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
                 {
-                   stopwatch.Start();
+                    stopwatch.Start();
                     using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
                     {
                         stopwatch.Stop();
@@ -82,7 +103,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                 TaskID = task.TaskID,
                                 Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                             });
-                            _taskResult.Item = JsonConvert.DeserializeObject<BasicData>(await response.Content.ReadAsStringAsync());
+                            _taskResult.Item = JsonConvert.DeserializeObject<PreDataItem>(await response.Content.ReadAsStringAsync());
 
 
                         }
@@ -108,42 +129,42 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
         private async Task<TaskCallbackResult> InvokePostWebHook(PipelineTaskViewModel task, ADItem item)
         {
-         
-                //Convert to jsonContent
-                var jsoncItem = JsonConvert.SerializeObject(item);
-                using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
+
+            //Convert to jsonContent
+            var jsoncItem = JsonConvert.SerializeObject(item);
+            using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
+            {
+                stopwatch.Start();
+                using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
                 {
-                    stopwatch.Start();
-                    using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
+                    stopwatch.Stop();
+                    var timeSpan = stopwatch.Elapsed;
+                    //Cleare task information
+                    if (response.IsSuccessStatusCode)
                     {
-                        stopwatch.Stop();
-                        var timeSpan = stopwatch.Elapsed;
-                        //Cleare task information
-                        if (response.IsSuccessStatusCode)
-                        {
 
-                            _taskResult.TaskInfromation.Add(new TaskInfromation
-                            {
-                                StatusCode = (int)response.StatusCode,
-                                Message = "Succeeded",
-                                TaskID = task.TaskID,
-                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
-                            });
-                            _taskResult.ADItem = JsonConvert.DeserializeObject<ADItem>(await response.Content.ReadAsStringAsync());
-                        }
-                        else
+                        _taskResult.TaskInfromation.Add(new TaskInfromation
                         {
-                            //Exist task if there is error
-                            _taskResult.TaskInfromation.Add(new TaskInfromation
-                            {
-                                StatusCode = (int)response.StatusCode,
-                                Message = await response.Content.ReadAsStringAsync(),
-                                hasError = true
-                            });
-                            _taskResult.ADItem = item;                          
+                            StatusCode = (int)response.StatusCode,
+                            Message = "Succeeded",
+                            TaskID = task.TaskID,
+                            Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                        });
+                        _taskResult.ADItem = JsonConvert.DeserializeObject<ADItem>(await response.Content.ReadAsStringAsync());
+                    }
+                    else
+                    {
+                        //Exist task if there is error
+                        _taskResult.TaskInfromation.Add(new TaskInfromation
+                        {
+                            StatusCode = (int)response.StatusCode,
+                            Message = await response.Content.ReadAsStringAsync(),
+                            hasError = true
+                        });
+                        _taskResult.ADItem = item;
 
-                        }
-                    }   
+                    }
+                }
 
             }
             return _taskResult;
