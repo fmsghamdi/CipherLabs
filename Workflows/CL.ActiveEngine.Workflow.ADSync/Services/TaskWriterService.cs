@@ -114,7 +114,9 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             {
                                 StatusCode = (int)response.StatusCode,
                                 Message = await response.Content.ReadAsStringAsync(),
-                                hasError = true
+                                hasError = true,
+                                TaskID = task.TaskID,
+                                Duration= string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                             });
                             _taskResult.Item = item;
                             break;

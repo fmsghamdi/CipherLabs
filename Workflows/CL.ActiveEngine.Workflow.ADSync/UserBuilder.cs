@@ -415,9 +415,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 context.PipelineTaskOutputs.Add(new PipelineTaskOutput
                 {
+                    CreateAt=DateTime.Now,
                     Duration = task.Duration,
                     ItemID = basicData.ItemID,
-                    PipelineTaskID = task.TaskID,                  
+                    PipelineTaskID = task.TaskID,    
+                    NoOfRetry=0,
                     TaskStatus = 1
                 });
             }

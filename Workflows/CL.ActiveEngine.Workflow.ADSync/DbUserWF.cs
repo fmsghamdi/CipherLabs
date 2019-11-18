@@ -30,7 +30,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         private readonly ITaskService _taskService;
         private readonly IBackgroundTaskQueue _taskQueue;
         private readonly IServiceProvider _service;
-        public DbUserWF(ActiveContext context,ITaskService taskService,IBackgroundTaskQueue taskQueue,IServiceProvider services)
+        public DbUserWF(ActiveContext context, ITaskService taskService, IBackgroundTaskQueue taskQueue, IServiceProvider services)
         {
             _context = context;
             _taskService = taskService;
@@ -144,7 +144,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     //Create instance
                     if (mapperList.Count > 0)
-                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value,_taskService,_taskQueue,_service);
+                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
+
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
@@ -303,33 +304,33 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 var schema = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType);
                 var parmsList = DbFactory.CreateDbParameter(driver.SyncDataSource.DbType);
-               
-                    if (driver.ToRun.HasValue) //Switch to range from-to Sync Partial
-                    {
-                        command.CommandText = string.Format(schema.BetweenPaginationCountView, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
 
-                        //Add Command Parms (From)
-                        var parms = command.CreateParameter();
-                        parms.ParameterName = parmsList.FromDate;
-                        parms.Value = driver.LastRun.Value;
-                        command.Parameters.Add(parms);
-                        //Add Command Parms (To)
-                        parms = command.CreateParameter();
-                        parms.ParameterName = parmsList.ToDate;
-                        parms.Value = driver.ToRun.Value;
-                        command.Parameters.Add(parms);
-                    }
-                    else
-                    {
-                        
-                            command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
-                            var parms = command.CreateParameter();
-                            parms.ParameterName = parmsList.LastRun;
-                            parms.Value = driver.LastRun.Value.AddDays(-60);
-                            command.Parameters.Add(parms);
-                        
-                    }
-               
+                if (driver.ToRun.HasValue) //Switch to range from-to Sync Partial
+                {
+                    command.CommandText = string.Format(schema.BetweenPaginationCountView, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
+
+                    //Add Command Parms (From)
+                    var parms = command.CreateParameter();
+                    parms.ParameterName = parmsList.FromDate;
+                    parms.Value = driver.LastRun.Value;
+                    command.Parameters.Add(parms);
+                    //Add Command Parms (To)
+                    parms = command.CreateParameter();
+                    parms.ParameterName = parmsList.ToDate;
+                    parms.Value = driver.ToRun.Value;
+                    command.Parameters.Add(parms);
+                }
+                else
+                {
+
+                    command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
+                    var parms = command.CreateParameter();
+                    parms.ParameterName = parmsList.LastRun;
+                    parms.Value = driver.LastRun.Value.AddDays(-60);
+                    command.Parameters.Add(parms);
+
+                }
+
                 totalRows = await command.ExecuteScalarAsync();
             }
             return int.Parse(totalRows.ToString());
