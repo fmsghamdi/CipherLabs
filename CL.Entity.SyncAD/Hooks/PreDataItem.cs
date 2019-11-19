@@ -15,8 +15,8 @@ namespace CL.Entity.SyncAD.Hooks
     public class Item
     {
         public string ItemName { get; set; }
-        public object AttributeName { get; set; }
-        public object ItemValue { get; set; }
+        public string AttributeName { get; set; }
+        public string ItemValue { get; set; }
         public IEnumerable<Column> Columns { get; set; }
     }
     public class Column

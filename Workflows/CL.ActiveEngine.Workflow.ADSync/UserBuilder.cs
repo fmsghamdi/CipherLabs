@@ -117,16 +117,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //    }
                                 //}
                                 //Run the attribute length validation
-                                foreach (var item in basicData.Items)
+                                foreach (var item in taskResult.Item.Items)
                                 {
                                     //Now Validate the value
 
                                     if (item.AttributeName == "initials") //alway return 1 char
                                     {
-                                        string initial = item.ColumnValue.ToString();
-                                        item.ColumnValue = initial.TakeChar(1);
+                                        string initial = item.ItemValue;
+                                        item.ItemValue = initial.TakeChar(1);
                                     }
-                                    var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
+                                    var validationResult = userValidator.ValidatAttributeLength(item.AttributeName, item.ItemValue.ToString());
                                     if (!validationResult.isValidLength)
                                     {
                                         if (constraint == ConstraintOption.PreventCreation)
@@ -142,7 +142,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         }
                                         else
                                         {
-                                            item.ColumnValue = userValidator.TrimAttributeValue(item.AttributeName, item.ColumnValue);
+                                            item.ItemValue = userValidator.TrimAttributeValue(item.AttributeName, item.ItemValue);
 
                                         }
                                     }
@@ -168,14 +168,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
 
                                 //Check the mapping attrubute value
-                                foreach (var item in basicData.Items)
+                                foreach (var item in taskResult.Item.Items)
                                 {
                                     //Prevent duplication of CN
-                                    if (!string.IsNullOrWhiteSpace(item.ColumnValue))
+                                    if (!string.IsNullOrWhiteSpace(item.ItemValue))
                                         if (item.AttributeName.ToLower() != "cn")
                                         {
-                                            userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
-                                            userData.Add(item.AttributeName, item.ColumnValue);
+                                            userEntry.Properties[item.AttributeName].Value = item.ItemValue;
+                                            userData.Add(item.AttributeName, item.ItemValue);
                                         }
                                 }
 
@@ -244,17 +244,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //}
                             //Second Validate the attribute constraint
                             //Log Task fro update
-                            var taskResult = await taskService.GetUpdatingTasksAsync(taskList, basicData);
-                            if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
-                            {
-                                LogTask(context, syncTransaction, basicData, taskResult);
-                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
-                                        , message: "Error occured at pipline level");
-                                //Exit iteration
-                                continue;
-                            }
-                            //Log task 
-                            LogTask(context, syncTransaction, basicData, taskResult);
+                           
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -289,6 +279,19 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //Exist the current itteration if 
                             if (!isAttributeValid)
                                 continue;
+                            //Call updating 
+                            var taskResult = await taskService.GetUpdatingTasksAsync(taskList, basicData);
+                            if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
+                            {
+                                LogTask(context, syncTransaction, basicData, taskResult);
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
+                                        , message: "Error occured at pipline level");
+                                //Exit iteration
+                                continue;
+                            }
+                            //Log task 
+                            LogTask(context, syncTransaction, basicData, taskResult);
+                            //Updated
                             userData = new Dictionary<string, object>();
                             try
                             {
@@ -296,28 +299,28 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
 
-                                foreach (var item in basicData.Items)
+                                foreach (var item in taskResult.Item.Items)
                                 {
 
                                     //Prevent duplication of CN or employeeID
-                                    if (!string.IsNullOrWhiteSpace(item.ColumnValue))
+                                    if (!string.IsNullOrWhiteSpace(item.ItemValue))
                                         if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower() != "employeeid")
                                         {
 
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
                                             {
 
-                                                userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
+                                                userEntry.Properties[item.AttributeName].Value = item.ItemValue;
                                                 userUpdated = true;
-                                                userData.Add(item.AttributeName, item.ColumnValue);
+                                                userData.Add(item.AttributeName, item.ItemValue);
                                             }
-                                            else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ColumnValue) //Mean value changed and we need to update it
+                                            else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ItemValue) //Mean value changed and we need to update it
                                             {
                                                 userData.Add($"Old {item.AttributeName}", userEntry.Properties[item.AttributeName].Value.ToString());
-                                                userEntry.Properties[item.AttributeName].Value = item.ColumnValue;
+                                                userEntry.Properties[item.AttributeName].Value = item.ItemValue;
                                                 userUpdated = true;
 
-                                                userData.Add("New " + item.AttributeName, item.ColumnValue);
+                                                userData.Add("New " + item.AttributeName, item.ItemValue);
                                             }
                                         }
                                 }

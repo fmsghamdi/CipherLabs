@@ -68,7 +68,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     {
                         if (!transaction.SyncInstant.Value)
                             if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
-                                continue;
+                                ; //continue;;
                     }
                 }
                 else
