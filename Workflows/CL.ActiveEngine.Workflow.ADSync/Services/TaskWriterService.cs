@@ -47,7 +47,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 ItemValue = t.ColumnValue,
                 Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
             }).ToList();
-            
+            tasks = tasks.Where(t => t.CallWhen == CallOptions.OnInserting);
             return await InvokeWebHook(tasks, dataItem);
         }
         #endregion

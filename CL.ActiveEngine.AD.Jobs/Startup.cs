@@ -23,9 +23,9 @@ namespace CL.ActiveEngine.AD.Jobs
         public void ConfigureServices(IServiceCollection services)
         {
             //Adding User Hosted services
-            services.AddHostedService<UserHostedService>();
+            //services.AddHostedService<UserHostedService>();
             //Adding Queue Receiver Hosted Service
-            //services.AddHostedService<ReceiverHostedService>();
+            services.AddHostedService<ReceiverHostedService>();
             //Adding Queue Hosted service
             //services.AddHostedService<QueuedHostedService>();
             //Adding Singelton Queue

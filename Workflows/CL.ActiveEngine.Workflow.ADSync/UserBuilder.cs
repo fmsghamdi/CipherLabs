@@ -391,7 +391,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
             taskQueue.QueueBackgroundWorkItem(async token =>
             {
 
-
                 using (var scope = services.CreateScope())
                 {
                     var scopedServices = scope.ServiceProvider;
@@ -402,8 +401,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         {
 
                             ItemID = basicData.ItemID,
-                            PipelineTaskID = task.TaskID
-                        });
+                            PipelineTaskID = task.TaskID,
+                            CreatedAt = DateTime.Now,
+                            QueueStatus=0
+                        }) ;
                     }
                     await db.SaveChangesAsync();
                 }
