@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
@@ -34,10 +35,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             List<ADItem> userData = new List<ADItem>();
             for (int i = 0; i < totalPages; i++)
             {
-                var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize).Take(pageSize)
+                var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize).Take(1)
                     .Select(t => new PipelineTaskViewModel
                     {
                         ItemID = t.ItemID,
+                        TaskQueueID=t.TaskQueueID,
                         CallWhen = t.PipelineTask.CallWhen,
                         ContentType = t.PipelineTask.ContentType,
                         PayLoad = t.PipelineTask.PayLoad,
@@ -84,12 +86,12 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         if (item.CallWhen == CallOptions.OnInserted)
                         {
                             var result = await _taskService.GetInsertedTasksAsync(item, itemData);
-                            LogTask(itemData, result);
+                           await LogTaskAsync(item.TaskQueueID, itemData, result);
                         }
                         else
                         {
                             var result = await _taskService.GetUpdatedTasksAsync(item, itemData);
-                            LogTask(itemData, result);
+                         await   LogTaskAsync(item.TaskQueueID, itemData, result);
                         }
 
                     }
@@ -103,7 +105,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             }
 
         }
-        private void LogTask(ADItem basicData, TaskCallbackResult taskResult)
+        private async Task LogTaskAsync(int taskQueueID,ADItem basicData, TaskCallbackResult taskResult)
         {
 
             foreach (var task in taskResult.TaskInfromation)
@@ -115,6 +117,17 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     PipelineTaskID = task.TaskID,
                     TaskStatus = task.hasError ? 0 : 1
                 });
+                //save the queue update
+                //var taskQueueParm = new SqlParameter("@TaskQueueID", taskQueueID);
+                ////
+                //_context.Database.ExecuteSqlCommand("update PipelineTaskQueue set QueueStatus=1 where TaskQueueID=@TaskQueueID",taskQueueParm);
+                //load task queue
+                var taskQueue =await _context.PipelineTaskQueues
+                    .Where(t => t.TaskQueueID == taskQueueID)
+                    .FirstOrDefaultAsync();
+                taskQueue.QueueStatus = 1;// finished
+                _context.Entry(taskQueue).State = EntityState.Modified;
+               await _context.SaveChangesAsync();
             }
         }
     }

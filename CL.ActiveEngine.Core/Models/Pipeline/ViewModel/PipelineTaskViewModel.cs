@@ -15,6 +15,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
     {
        
         public  IEnumerable<string> AttributeName{ get; set; }
+        public int TaskQueueID { get; set; }
         public string ItemID { get; set; }
         public int SyncID { get; set; }
         public int PipelineID { get; set; }
