@@ -103,8 +103,6 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                 Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                             });
 
-
-
                         }
                         else
                         {
@@ -112,7 +110,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             _taskResult.TaskInfromation.Add(new TaskInfromation
                             {
                                 StatusCode = (int)response.StatusCode,
-                                Message = _taskResult.ADItem.Message,
+                                Message = _taskResult.Item.Message,
                                 hasError = true,
                                 TaskID = task.TaskID,
                                 Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
@@ -142,7 +140,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     var timeSpan = stopwatch.Elapsed;
 
 
-                    _taskResult.ADItem = JsonConvert.DeserializeObject<ADItem>(await response.Content.ReadAsStringAsync());
+                    _taskResult.ADItem = JsonConvert.DeserializeObject<PostDataResult>(await response.Content.ReadAsStringAsync());
                     if (response.IsSuccessStatusCode)
                     {
 
@@ -161,9 +159,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         {
                             StatusCode = (int)response.StatusCode,
                             Message = _taskResult.ADItem.Message,
-                            hasError = true
+                            hasError = true,
+                            TaskID = task.TaskID,
+                            Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                         });
-                        _taskResult.ADItem = item;
+                        _taskResult.ADItem = _taskResult.ADItem;
 
                     }
                 }

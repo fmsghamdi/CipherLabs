@@ -47,6 +47,7 @@
     <Compile Include="Events\EventResult.cs" />
     <Compile Include="Events\ItemEventProperties.cs" />
     <Compile Include="ADItem.cs" />
+    <Compile Include="Hooks\PostDataResult.cs" />
     <Compile Include="Hooks\PreDataItem.cs" />
     <Compile Include="Hooks\PreDataResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

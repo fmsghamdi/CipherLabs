@@ -29,17 +29,21 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         {
 
             int pageSize = 100;
-            int total = await _context.PipelineTaskQueues.Where(t => t.QueueStatus == 0).CountAsync();
+            int total = await _context.PipelineTaskQueues
+                .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus==TaskStatusOption.Error)
+                .CountAsync();
             int totalPages = (int)Math.Ceiling(total / (double)pageSize);
             List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
             List<ADItem> userData = new List<ADItem>();
             for (int i = 0; i < totalPages; i++)
             {
-                var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize).Take(1)
+                var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize)
+                    .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)
+                    .OrderBy(t => t.CreatedAt)
                     .Select(t => new PipelineTaskViewModel
                     {
                         ItemID = t.ItemID,
-                        TaskQueueID=t.TaskQueueID,
+                        TaskQueueID = t.TaskQueueID,
                         CallWhen = t.PipelineTask.CallWhen,
                         ContentType = t.PipelineTask.ContentType,
                         PayLoad = t.PipelineTask.PayLoad,
@@ -86,26 +90,23 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         if (item.CallWhen == CallOptions.OnInserted)
                         {
                             var result = await _taskService.GetInsertedTasksAsync(item, itemData);
-                           await LogTaskAsync(item.TaskQueueID, itemData, result);
+                            await LogTaskAsync(item.TaskQueueID, itemData, result);
                         }
                         else
                         {
                             var result = await _taskService.GetUpdatedTasksAsync(item, itemData);
-                         await   LogTaskAsync(item.TaskQueueID, itemData, result);
+                            await LogTaskAsync(item.TaskQueueID, itemData, result);
                         }
 
                     }
 
                 }
                 //Now Save the logs
-                await _context.SaveChangesAsync();
-
-
 
             }
-
+            await _context.SaveChangesAsync();
         }
-        private async Task LogTaskAsync(int taskQueueID,ADItem basicData, TaskCallbackResult taskResult)
+        private async Task LogTaskAsync(int taskQueueID, ADItem basicData, TaskCallbackResult taskResult)
         {
 
             foreach (var task in taskResult.TaskInfromation)
@@ -115,6 +116,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     Duration = task.Duration,
                     ItemID = basicData.PrimaryKey,
                     PipelineTaskID = task.TaskID,
+                    Message = task.Message,
                     TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success
                 });
                 //save the queue update
@@ -122,12 +124,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 ////
                 //_context.Database.ExecuteSqlCommand("update PipelineTaskQueue set QueueStatus=1 where TaskQueueID=@TaskQueueID",taskQueueParm);
                 //load task queue
-                var taskQueue =await _context.PipelineTaskQueues
+                var taskQueue = await _context.PipelineTaskQueues
                     .Where(t => t.TaskQueueID == taskQueueID)
                     .FirstOrDefaultAsync();
-                taskQueue.QueueStatus = TaskStatusOption.Success;
+                taskQueue.QueueStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success;
                 _context.Entry(taskQueue).State = EntityState.Modified;
-               await _context.SaveChangesAsync();
             }
         }
     }
