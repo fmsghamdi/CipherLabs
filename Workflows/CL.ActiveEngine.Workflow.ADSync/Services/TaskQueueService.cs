@@ -115,7 +115,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     Duration = task.Duration,
                     ItemID = basicData.PrimaryKey,
                     PipelineTaskID = task.TaskID,
-                    TaskStatus = task.hasError ? 0 : 1
+                    TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success
                 });
                 //save the queue update
                 //var taskQueueParm = new SqlParameter("@TaskQueueID", taskQueueID);
@@ -125,7 +125,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 var taskQueue =await _context.PipelineTaskQueues
                     .Where(t => t.TaskQueueID == taskQueueID)
                     .FirstOrDefaultAsync();
-                taskQueue.QueueStatus = 1;// finished
+                taskQueue.QueueStatus = TaskStatusOption.Success;
                 _context.Entry(taskQueue).State = EntityState.Modified;
                await _context.SaveChangesAsync();
             }

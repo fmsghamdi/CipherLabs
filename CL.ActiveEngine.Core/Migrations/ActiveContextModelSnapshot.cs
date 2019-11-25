@@ -112,11 +112,9 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("ItemID");
 
-                    b.Property<int>("NoOfRetry");
+                    b.Property<string>("Message");
 
                     b.Property<int>("PipelineTaskID");
-
-                    b.Property<bool?>("Resolved");
 
                     b.Property<int>("TaskStatus");
 
@@ -136,6 +134,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<DateTime>("CreatedAt");
 
                     b.Property<string>("ItemID");
+
+                    b.Property<string>("Message");
 
                     b.Property<int>("PipelineTaskID");
 
@@ -340,7 +340,7 @@ namespace CL.ActiveEngine.Core.Migrations
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.ColumnAttributeMapping", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
-                        .WithMany()
+                        .WithMany("ColumnAttributeMappings")
                         .HasForeignKey("SyncDriverID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });

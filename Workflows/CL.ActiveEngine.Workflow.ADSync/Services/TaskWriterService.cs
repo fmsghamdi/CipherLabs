@@ -92,18 +92,17 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     {
                         stopwatch.Stop();
                         var timeSpan = stopwatch.Elapsed;
-                        //Cleare task information
+                        _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync());
                         if (response.IsSuccessStatusCode)
                         {
-
                             _taskResult.TaskInfromation.Add(new TaskInfromation
                             {
                                 StatusCode = (int)response.StatusCode,
-                                Message = "Succeeded",
+                                Message = _taskResult.Item.Message,
                                 TaskID = task.TaskID,
                                 Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                             });
-                            _taskResult.Item = JsonConvert.DeserializeObject<PreDataItem>(await response.Content.ReadAsStringAsync());
+
 
 
                         }
@@ -113,12 +112,12 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             _taskResult.TaskInfromation.Add(new TaskInfromation
                             {
                                 StatusCode = (int)response.StatusCode,
-                                Message = await response.Content.ReadAsStringAsync(),
+                                Message = _taskResult.ADItem.Message,
                                 hasError = true,
                                 TaskID = task.TaskID,
-                                Duration= string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                             });
-                            _taskResult.Item = item;
+                            _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync());
                             break;
 
                         }
@@ -141,18 +140,19 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 {
                     stopwatch.Stop();
                     var timeSpan = stopwatch.Elapsed;
-                    //Cleare task information
+
+
+                    _taskResult.ADItem = JsonConvert.DeserializeObject<ADItem>(await response.Content.ReadAsStringAsync());
                     if (response.IsSuccessStatusCode)
                     {
 
                         _taskResult.TaskInfromation.Add(new TaskInfromation
                         {
                             StatusCode = (int)response.StatusCode,
-                            Message = "Succeeded",
+                            Message = _taskResult.ADItem.Message,
                             TaskID = task.TaskID,
                             Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
                         });
-                        _taskResult.ADItem = JsonConvert.DeserializeObject<ADItem>(await response.Content.ReadAsStringAsync());
                     }
                     else
                     {
@@ -160,7 +160,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         _taskResult.TaskInfromation.Add(new TaskInfromation
                         {
                             StatusCode = (int)response.StatusCode,
-                            Message = await response.Content.ReadAsStringAsync(),
+                            Message = _taskResult.ADItem.Message,
                             hasError = true
                         });
                         _taskResult.ADItem = item;

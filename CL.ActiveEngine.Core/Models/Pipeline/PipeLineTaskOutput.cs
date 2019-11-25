@@ -15,10 +15,9 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public string ItemID { get; set; }
     
         public DateTime CreateAt { get; set; } = DateTime.Now;
-        public int TaskStatus { get; set; } //1 , success, 2 error 
+        public TaskStatusOption TaskStatus { get; set; } //1 , success, 2 error 
         public string Duration { get; set; }
-        public int NoOfRetry { get; set; } = 0;
-        public bool? Resolved { get; set; }
+        public string Message { get; set; }
         #region ForeignKey            
         [ForeignKey("PipelineTask")]
         public int PipelineTaskID { get; set; }

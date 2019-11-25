@@ -117,7 +117,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //    }
                                 //}
                                 //Run the attribute length validation
-                                foreach (var item in taskResult.Item.Items)
+                                foreach (var item in taskResult.Item.DataItem.Items)
                                 {
                                     //Now Validate the value
 
@@ -168,7 +168,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
 
                                 //Check the mapping attrubute value
-                                foreach (var item in taskResult.Item.Items)
+                                foreach (var item in taskResult.Item.DataItem.Items)
                                 {
                                     //Prevent duplication of CN
                                     if (!string.IsNullOrWhiteSpace(item.ItemValue))
@@ -244,7 +244,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //}
                             //Second Validate the attribute constraint
                             //Log Task fro update
-                           
+
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -299,7 +299,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
 
-                                foreach (var item in taskResult.Item.Items)
+                                foreach (var item in taskResult.Item.DataItem.Items)
                                 {
 
                                     //Prevent duplication of CN or employeeID
@@ -403,8 +403,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             ItemID = basicData.ItemID,
                             PipelineTaskID = task.TaskID,
                             CreatedAt = DateTime.Now,
-                            QueueStatus=0
-                        }) ;
+                            QueueStatus = 0
+                        });
                     }
                     await db.SaveChangesAsync();
                 }
@@ -419,12 +419,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 context.PipelineTaskOutputs.Add(new PipelineTaskOutput
                 {
-                    CreateAt=DateTime.Now,
+                    CreateAt = DateTime.Now,
                     Duration = task.Duration,
                     ItemID = basicData.ItemID,
-                    PipelineTaskID = task.TaskID,    
-                    NoOfRetry=0,
-                    TaskStatus = 1
+                    PipelineTaskID = task.TaskID,
+                    TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success,
+                    Message = task.Message,
+
                 });
             }
         }
