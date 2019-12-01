@@ -30,7 +30,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
             int pageSize = 100;
             int total = await _context.PipelineTaskQueues
-                .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus==TaskStatusOption.Error)
+                .Where(t => (t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)
+                && (t.NoOfRetry == null || t.NoOfRetry <= 3) && (t.Resolve == null || !t.Resolve.Value))
                 .CountAsync();
             int totalPages = (int)Math.Ceiling(total / (double)pageSize);
             List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
@@ -127,8 +128,23 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 var taskQueue = await _context.PipelineTaskQueues
                     .Where(t => t.TaskQueueID == taskQueueID)
                     .FirstOrDefaultAsync();
-                taskQueue.QueueStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success;
-                _context.Entry(taskQueue).State = EntityState.Modified;
+                if (task.hasError)
+                {
+                    var noOfTry = taskQueue.NoOfRetry ?? 1;
+                    if (noOfTry == 3)
+                    {
+                        taskQueue.Message = "Unable to execute task ,reached to the max no of try";
+                    }
+                    taskQueue.NoOfRetry = noOfTry + 1;
+                    taskQueue.QueueStatus = TaskStatusOption.Error;
+                    _context.Entry(taskQueue).State = EntityState.Modified;
+                }
+                else
+                {
+                    taskQueue.QueueStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success;
+                    _context.Entry(taskQueue).State = EntityState.Modified;
+                }
+
             }
         }
     }

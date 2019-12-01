@@ -16,6 +16,8 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public TaskStatusOption QueueStatus { get; set; } = 0; //New //Success ,//Error
         public string Message { get; set; }
+        public int? NoOfRetry { get; set; } 
+        public bool? Resolve { get; set; }
         #region ForeignKey
         public int PipelineTaskID { get; set; }
         public PipelineTask PipelineTask { get; set; }

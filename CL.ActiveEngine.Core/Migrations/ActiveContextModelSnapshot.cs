@@ -137,9 +137,13 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("Message");
 
+                    b.Property<int?>("NoOfRetry");
+
                     b.Property<int>("PipelineTaskID");
 
                     b.Property<int>("QueueStatus");
+
+                    b.Property<bool?>("Resolve");
 
                     b.HasKey("TaskQueueID");
 
