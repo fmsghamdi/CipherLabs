@@ -88,37 +88,51 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
                 {
                     stopwatch.Start();
-                    using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
+                    var timeSpan = stopwatch.Elapsed;
+                    try
                     {
-                        stopwatch.Stop();
-                        var timeSpan = stopwatch.Elapsed;
-                        _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync());
-                        if (response.IsSuccessStatusCode)
+                        using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
                         {
-                            _taskResult.TaskInfromation.Add(new TaskInfromation
-                            {
-                                StatusCode = (int)response.StatusCode,
-                                Message = _taskResult.Item.Message,
-                                TaskID = task.TaskID,
-                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
-                            });
-
-                        }
-                        else
-                        {
-                            //Exist task if there is error
-                            _taskResult.TaskInfromation.Add(new TaskInfromation
-                            {
-                                StatusCode = (int)response.StatusCode,
-                                Message = _taskResult.Item.Message,
-                                hasError = true,
-                                TaskID = task.TaskID,
-                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
-                            });
+                            stopwatch.Stop();
+                            
                             _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync());
-                            break;
+                            if (response.IsSuccessStatusCode)
+                            {
+                                _taskResult.TaskInfromation.Add(new TaskInfromation
+                                {
+                                    StatusCode = (int)response.StatusCode,
+                                    Message = _taskResult.Item.Message,
+                                    TaskID = task.TaskID,
+                                    Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                                });
 
+                            }
+                            else
+                            {
+                                //Exist task if there is error
+                                _taskResult.TaskInfromation.Add(new TaskInfromation
+                                {
+                                    StatusCode = (int)response.StatusCode,
+                                    Message = _taskResult.Item.Message,
+                                    hasError = true,
+                                    TaskID = task.TaskID,
+                                    Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                                });
+                                _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync());
+                                break;
+
+                            }
                         }
+                    }
+                    catch(HttpRequestException ex)
+                    {
+                        _taskResult.TaskInfromation.Add(new TaskInfromation
+                        {
+                            hasError = true,
+                            Message = ex.Message,
+                            TaskID = task.TaskID,
+                            Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                        });
                     }
                 }
 
@@ -134,40 +148,53 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
             {
                 stopwatch.Start();
-                using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
+                var timeSpan = stopwatch.Elapsed;
+                try
                 {
-                    stopwatch.Stop();
-                    var timeSpan = stopwatch.Elapsed;
-
-
-                    _taskResult.ADItem = JsonConvert.DeserializeObject<PostDataResult>(await response.Content.ReadAsStringAsync());
-                    if (response.IsSuccessStatusCode)
+                    using (var response = await _httpClient.PostAsync(task.PayLoad, httpContent))
                     {
+                        stopwatch.Stop();
 
-                        _taskResult.TaskInfromation.Add(new TaskInfromation
-                        {
-                            StatusCode = (int)response.StatusCode,
-                            Message = _taskResult.ADItem.Message,
-                            TaskID = task.TaskID,
-                            Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
-                        });
-                    }
-                    else
-                    {
-                        //Exist task if there is error
-                        _taskResult.TaskInfromation.Add(new TaskInfromation
-                        {
-                            StatusCode = (int)response.StatusCode,
-                            Message = _taskResult.ADItem.Message,
-                            hasError = true,
-                            TaskID = task.TaskID,
-                            Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
-                        });
-                        _taskResult.ADItem = _taskResult.ADItem;
 
+
+                        _taskResult.ADItem = JsonConvert.DeserializeObject<PostDataResult>(await response.Content.ReadAsStringAsync());
+                        if (response.IsSuccessStatusCode)
+                        {
+
+                            _taskResult.TaskInfromation.Add(new TaskInfromation
+                            {
+                                StatusCode = (int)response.StatusCode,
+                                Message = _taskResult.ADItem.Message,
+                                TaskID = task.TaskID,
+                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                            });
+                        }
+                        else
+                        {
+                            //Exist task if there is error
+                            _taskResult.TaskInfromation.Add(new TaskInfromation
+                            {
+                                StatusCode = (int)response.StatusCode,
+                                Message = _taskResult.ADItem.Message,
+                                hasError = true,
+                                TaskID = task.TaskID,
+                                Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                            });
+                            _taskResult.ADItem = _taskResult.ADItem;
+
+                        }
                     }
                 }
-
+                catch(HttpRequestException ex)
+                {
+                    _taskResult.TaskInfromation.Add(new TaskInfromation
+                    {
+                        hasError = true,
+                        Message = ex.Message,
+                        TaskID = task.TaskID,
+                        Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10)
+                    });
+                }
             }
             return _taskResult;
         }
