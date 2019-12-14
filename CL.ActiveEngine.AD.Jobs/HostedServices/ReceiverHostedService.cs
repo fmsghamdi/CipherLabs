@@ -35,7 +35,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
 
                 //Start timer      
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
-                _logger.LogInformation("Sync Finshed at {Time}", DateTime.Now);
+                _logger.LogWarning("Sync Finshed at {Time}", DateTime.Now);
             }
         }
         public Task StartAsync(CancellationToken cancellationToken)

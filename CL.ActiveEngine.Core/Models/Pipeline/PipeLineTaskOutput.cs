@@ -18,6 +18,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public TaskStatusOption TaskStatus { get; set; } //1 , success, 2 error 
         public string Duration { get; set; }
         public string Message { get; set; }
+        public string Body { get; set; }
         #region ForeignKey            
         [ForeignKey("PipelineTask")]
         public int PipelineTaskID { get; set; }

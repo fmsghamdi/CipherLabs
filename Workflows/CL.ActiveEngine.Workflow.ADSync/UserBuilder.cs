@@ -423,10 +423,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     Duration = task.Duration,
                     ItemID = basicData.ItemID,
                     PipelineTaskID = task.TaskID,
+                    Body = JsonConvert.SerializeObject(basicData),
                     TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success,
                     Message = task.Message,
 
-                });
+                }); ;
             }
         }
 

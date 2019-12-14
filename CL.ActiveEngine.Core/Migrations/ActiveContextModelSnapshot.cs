@@ -106,6 +106,8 @@ namespace CL.ActiveEngine.Core.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("Body");
+
                     b.Property<DateTime>("CreateAt");
 
                     b.Property<string>("Duration");

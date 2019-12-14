@@ -100,7 +100,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         }
 
                     }
-
+                    //Make sure to clear the task service
+                    _taskService.ClearTask();
                 }
                 //Now Save the logs
 
@@ -118,8 +119,9 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     ItemID = basicData.PrimaryKey,
                     PipelineTaskID = task.TaskID,
                     Message = task.Message,
+                    Body = JsonConvert.SerializeObject(basicData),
                     TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success
-                });
+                }); ;
                 //save the queue update
                 //var taskQueueParm = new SqlParameter("@TaskQueueID", taskQueueID);
                 ////
@@ -133,9 +135,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     var noOfTry = taskQueue.NoOfRetry ?? 1;
                     if (noOfTry == 3)
                     {
-                        taskQueue.Message = "Unable to execute task ,reached to the max no of try";
+                        taskQueue.Message = "Unable to execute task ,reached to the max number of try";
                     }
-                    taskQueue.NoOfRetry = noOfTry + 1;
+                    else
+                        taskQueue.NoOfRetry = noOfTry + 1;
+
                     taskQueue.QueueStatus = TaskStatusOption.Error;
                     _context.Entry(taskQueue).State = EntityState.Modified;
                 }
