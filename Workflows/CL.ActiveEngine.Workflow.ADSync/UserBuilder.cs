@@ -94,7 +94,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     //Now Log the pre task output
                                     LogTask(context, syncTransaction, basicData, taskResult);
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
-                                            , message: "Error occured at pipline level");
+                                            , message: "Error occured at pipeline tasks");
                                     //Exit iteration
                                     continue;
                                 }
@@ -285,7 +285,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
                                 LogTask(context, syncTransaction, basicData, taskResult);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
-                                        , message: "Error occured at pipline level");
+                                        , message: "Error occured at pipeline tasks");
                                 //Exit iteration
                                 continue;
                             }
