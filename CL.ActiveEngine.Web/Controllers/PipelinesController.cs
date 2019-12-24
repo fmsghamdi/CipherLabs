@@ -34,9 +34,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     PipelineID = p.PipelineDefinitionID,
                     PipelineName = p.PipelineName,
-                    PipelineDescription = p.PipeLineDescription,
-                    SyncID = p.SyncID,
-                    SyncName = p.SyncDriver.SyncName,
+                    PipelineDescription = p.PipeLineDescription,                                      
                     NoOfTask = p.PipeLineTasks.Count()
                 }).ToListAsync();
 
@@ -78,6 +76,15 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> New(PipelineDefinition pipeline)
         {
             _context.PipelineDefinitions.Add(pipeline);
+            //Loop to save to sync driver table
+            foreach (int driverId in pipeline.DriverList)
+            {
+                _context.PipelineDefinitionDrivers.Add(new PipelineDefinitionDriver {
+                    CreatedAt = DateTime.Now,
+                    PipelineDefinitionID = pipeline.PipelineDefinitionID,
+                    SyncDriverID =driverId
+                });
+            }
             await _context.SaveChangesAsync();
 
             return RedirectToAction("index", "pipelines");

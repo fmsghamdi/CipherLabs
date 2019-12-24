@@ -25,6 +25,7 @@ namespace CL.ActiveEngine.Core.Data
         #region PipeLines
         public DbSet<PipelineTask> PipeLineTasks { get; set; }
         public DbSet<PipelineDefinition> PipelineDefinitions { get; set; }
+        public DbSet<PipelineDefinitionDriver> PipelineDefinitionDrivers { get; set; }
         public DbSet<PipelineTaskOutput> PipelineTaskOutputs { get; set; }
         public DbSet<PipelineTaskQueue> PipelineTaskQueues { get; set; }
         #endregion

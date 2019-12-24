@@ -48,9 +48,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         CallWhen = t.PipelineTask.CallWhen,
                         ContentType = t.PipelineTask.ContentType,
                         PayLoad = t.PipelineTask.PayLoad,
-                        TaskID = t.PipelineTask.PipelineTaskID,
-                        SyncID = t.PipelineTask.PipelineDefinition.SyncID,
-                        AttributeName = t.PipelineTask.PipelineDefinition.SyncDriver.ColumnAttributeMappings.Select(c => c.AttributeName)
+                        TaskID = t.PipelineTask.PipelineTaskID,                     
+                        PipelineID = t.PipelineTask.DefinitionID
                     })
                     .ToListAsync();
                 //Start calling and get result
@@ -70,7 +69,9 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     //Clear Active Directory dictionary
                     ADItem itemData = new ADItem();
                     user.EmployeeId = item.ItemID;
-
+                   item.AttributeName= _context.PipelineDefinitionDrivers
+                        .Include(s=>s.SyncDriver).Where(s=>s.PipelineDefinitionID==item.PipelineID)
+                        .Select(s=>s.SyncDriver)
                     ps.QueryFilter = user;
                     var adUser = ps.FindOne();
                     if (adUser != null)

@@ -32,10 +32,9 @@
                             Synchronization Name <span class="required text-danger">*</span>
                         </label>
                         <div class="col-md-4 col-sm-4 col-xs-12">
-                            <select asp-for="SyncID" asp-items="ViewBag.DriverList" class="form-control col-md-7 col-xs-12">
-                                <option selected disabled>Select Synchronization</option>
+                            <select asp-for="DriverList"  multiple="multiple" asp-items="ViewBag.DriverList" class="form-control col-md-7 col-xs-12">                                
                             </select>
-                            <span asp-validation-for="SyncID" class="text-danger"></span>
+                            <span asp-validation-for="DriverList" class="text-danger"></span>
                         </div>
                     </div>
 
@@ -60,6 +59,8 @@
     </div>
 </div>
 @section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $("#TaskType").change(function () {
             var taskType = $(this).val();
@@ -72,5 +73,11 @@
                 $("#scriptBox").removeClass("hide");
             }
         });
+        $("#DriverList").select2({
+              width: '100%',
+             placeholder: 'Select synchronization',              
+              allowClear: true
+        });
+            
     </script>
 }
