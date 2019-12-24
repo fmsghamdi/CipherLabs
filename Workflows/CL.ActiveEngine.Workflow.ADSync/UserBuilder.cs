@@ -7,6 +7,7 @@ using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Utility;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.Entity.SyncAD;
+using CL.Entity.SyncAD.Hooks;
 using CL.Events.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
@@ -49,7 +50,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     //EventTrigger trigger = default(EventTrigger);
@@ -298,13 +299,41 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                                 bool userUpdated = false;
+                                List<Item> itemlist;
+                                //Check if there is a hook exist for updating
+                                if (taskResult.TaskInfromation.Count() > 0)
+                                {
+                                    itemlist = taskResult.Item.DataItem.Items
+                                        .Where(i => i.AttributeName.ToLower() != "cn"
+                                        && i.AttributeName.ToLower() != "employeeid"
+                                        && i.AttributeName.ToLower() != "userprincipalname"
+                                        && i.AttributeName.ToLower() != "mail"
+                                        ).ToList();
+                                }
+                                else
+                                {
+                                    itemlist = basicData.Items
+                                        .Where(i => i.AttributeName.ToLower() != "cn"
+                                        && i.AttributeName.ToLower() != "employeeid"
+                                        && i.AttributeName.ToLower() != "userprincipalname"
+                                        && i.AttributeName.ToLower() != "mail"
+                                        )
+                                        .Select(i => new Item
+                                        {
+                                            AttributeName = i.AttributeName,
+                                            ItemName = i.ItemName,
+                                            ItemValue = i.ColumnValue.ToString()
+                                        }).ToList();
 
+                                }
                                 foreach (var item in taskResult.Item.DataItem.Items)
                                 {
 
                                     //Prevent duplication of CN or employeeID
                                     if (!string.IsNullOrWhiteSpace(item.ItemValue))
-                                        if (item.AttributeName.ToLower() != "cn" && item.AttributeName.ToLower() != "employeeid")
+                                        if (item.AttributeName.ToLower() != "cn"
+                                            && item.AttributeName.ToLower() != "employeeid"
+                                            && item.AttributeName.ToLower() != "userPrincipalName")
                                         {
 
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value

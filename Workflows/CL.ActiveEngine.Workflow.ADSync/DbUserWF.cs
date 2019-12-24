@@ -326,7 +326,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
                     var parms = command.CreateParameter();
                     parms.ParameterName = parmsList.LastRun;
-                    parms.Value = driver.LastRun.Value.AddDays(-60);
+                    parms.Value = driver.LastRun.Value.AddDays(-1);
                     command.Parameters.Add(parms);
 
                 }
