@@ -11,9 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PasswordGenerator;
 using System.Collections.Generic;
-using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
-using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -55,52 +53,52 @@ namespace Synk.Pipeline.Test
         [TestMethod]
         public async Task TestPostHooks()
         {
-            var options = new DbContextOptionsBuilder<ActiveContext>()
-                .UseSqlServer("Server=.;Database=ActiveEngineDb;Trusted_Connection=True;MultipleActiveResultSets=true")
-               .Options;
-            var context = new ActiveContext(options);
-            HttpClient client = new HttpClient();
-            var taskManager = new TaskManager(context);
-            var taskReader = taskManager.GetTaskReader();
-            var taskService = new TaskWriterService(client);
-            PrincipalContext _context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name);//, "activeeng", "AC.369"))
+            //var options = new DbContextOptionsBuilder<ActiveContext>()
+            //    .UseSqlServer("Server=.;Database=ActiveEngineDb;Trusted_Connection=True;MultipleActiveResultSets=true")
+            //   .Options;
+            //var context = new ActiveContext(options);
+            //HttpClient client = new HttpClient();
+            //var taskManager = new TaskManager(context);
+            //var taskReader = taskManager.GetTaskReader();
+            //var taskService = new TaskWriterService(client);
+            //PrincipalContext _context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name);//, "activeeng", "AC.369"))
 
-            UserPrincipal user = new UserPrincipal(_context);
-            // Create a PrincipalSearcher object to perform the search.
-            PrincipalSearcher ps = new PrincipalSearcher();
+            //UserPrincipal user = new UserPrincipal(_context);
+            //// Create a PrincipalSearcher object to perform the search.
+            //PrincipalSearcher ps = new PrincipalSearcher();
 
-            //// Tell the PrincipalSearcher what to search for.
-            //user.EmployeeId==
+            ////// Tell the PrincipalSearcher what to search for.
+            ////user.EmployeeId==
 
-            //Clear Active Directory dictionary
-            ADItem itemData = new ADItem();
-            user.EmployeeId = "4250071";
+            ////Clear Active Directory dictionary
+            //ADItem itemData = new ADItem();
+            //user.EmployeeId = "4250071";
 
-            ps.QueryFilter = user;
-            var adUser = ps.FindOne();
-            if (adUser != null)
-            {
-                var userEntry = adUser.GetUnderlyingObject() as DirectoryEntry;
-                var item = new PipelineTaskViewModel();
-                item.ItemID = "4250071";
-                item.CallWhen = CallOptions.OnInserted;
-                item.ContentType = ContentTypeOptions.Form;
-                item.PayLoad = "http://localhost:54932/api/Tasks/SendSMS";
-                item.TaskID = 2;
-                item.SyncID = 2;
-                item.AttributeName = context.ColumnAttributeMappings.Where(s => s.SyncDriverID == 2).Select(c => c.AttributeName);
-                List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
-                foreach (var col in item.AttributeName)
-                {
-                    ActiveDirectoryData data = new ActiveDirectoryData();
-                    data.AttributeName = col;
-                    data.AttributeValue = userEntry.Properties[col]?.Value;
-                    activeDirectoryDatas.Add(data);
-                }
-                itemData.PrimaryKey = item.ItemID;
-                itemData.Properties = activeDirectoryDatas;
-                var result = await taskService.GetInsertedTasksAsync(item, itemData);
-            }
+            //ps.QueryFilter = user;
+            //var adUser = ps.FindOne();
+            //if (adUser != null)
+            //{
+            //    var userEntry = adUser.GetUnderlyingObject() as DirectoryEntry;
+            //    var item = new PipelineTaskViewModel();
+            //    item.ItemID = "4250071";
+            //    item.CallWhen = CallOptions.OnInserted;
+            //    item.ContentType = ContentTypeOptions.Form;
+            //    item.PayLoad = "http://localhost:54932/api/Tasks/SendSMS";
+            //    item.TaskID = 2;
+            //    item.SyncID = 2;
+            //    item.AttributeName = context.ColumnAttributeMappings.Where(s => s.SyncDriverID == 2).Select(c => c.AttributeName);
+            //    List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
+            //    foreach (var col in item.AttributeName)
+            //    {
+            //        ActiveDirectoryData data = new ActiveDirectoryData();
+            //        data.AttributeName = col;
+            //        data.AttributeValue = userEntry.Properties[col]?.Value;
+            //        activeDirectoryDatas.Add(data);
+            //    }
+            //    itemData.PrimaryKey = item.ItemID;
+            //    itemData.Properties = activeDirectoryDatas;
+            //    var result = await taskService.GetInsertedTasksAsync(item, itemData);
+            //}
 
         }
 

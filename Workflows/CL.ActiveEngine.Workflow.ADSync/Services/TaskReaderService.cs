@@ -24,9 +24,12 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
         private async Task<IEnumerable<PipelineTaskViewModel>> GetTaskList(int syncID)
         {
+            //Get sync driver id
+            var pipeID =await _context.PipelineDefinitionDrivers
+                .Where(p => p.SyncDriverID == syncID).Select(p => p.PipelineDefinitionID).FirstOrDefaultAsync();
             return await _context.PipeLineTasks
-
-                .Where(t => t.PipelineDefinition.SyncID == syncID)
+                
+                .Where(t => t.PipelineDefinition.PipelineDefinitionID == pipeID)
                 .Select(t => new PipelineTaskViewModel
                 {
                     ContentType = t.ContentType,

@@ -21,6 +21,8 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         #region ForeignKey
         public int PipelineTaskID { get; set; }
         public PipelineTask PipelineTask { get; set; }
+        public int SyncDriverID { get; set; }
+        public SyncDriver SyncDriver { get; set; }
         #endregion
     }
 }
