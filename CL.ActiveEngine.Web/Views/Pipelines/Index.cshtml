@@ -40,8 +40,11 @@
                                             <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
                                             <ul class="dropdown-menu" role="menu">
                                                 <li>
-                                                    <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID"  class="configureMap" >Edit Tasks</a>
-                                                </li>                                                
+                                                    <a asp-action="edit" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Pipleine</a>
+                                                </li>
+                                                <li>
+                                                    <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Tasks</a>
+                                                </li>
                                             </ul>
                                         </li>
 

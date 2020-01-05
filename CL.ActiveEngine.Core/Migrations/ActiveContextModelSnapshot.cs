@@ -61,13 +61,34 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<string>("PipelineName")
                         .IsRequired();
 
-                    b.Property<int>("SyncID");
+                    b.Property<int?>("SyncDriverID");
 
                     b.HasKey("PipelineDefinitionID");
 
-                    b.HasIndex("SyncID");
+                    b.HasIndex("SyncDriverID");
 
                     b.ToTable("PipelineDefinition");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinitionDriver", b =>
+                {
+                    b.Property<int>("PipelineDriverID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreatedAt");
+
+                    b.Property<int>("PipelineDefinitionID");
+
+                    b.Property<int>("SyncDriverID");
+
+                    b.HasKey("PipelineDriverID");
+
+                    b.HasIndex("PipelineDefinitionID");
+
+                    b.HasIndex("SyncDriverID");
+
+                    b.ToTable("PipelineDefinitionDrivers");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", b =>
@@ -147,9 +168,13 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<bool?>("Resolve");
 
+                    b.Property<int>("SyncDriverID");
+
                     b.HasKey("TaskQueueID");
 
                     b.HasIndex("PipelineTaskID");
+
+                    b.HasIndex("SyncDriverID");
 
                     b.ToTable("PipelineTaskQueue");
                 });
@@ -353,9 +378,21 @@ namespace CL.ActiveEngine.Core.Migrations
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
-                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver")
                         .WithMany("PipelineDefinitions")
-                        .HasForeignKey("SyncID")
+                        .HasForeignKey("SyncDriverID");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinitionDriver", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
+                        .WithMany("PipelineDefinitionDrivers")
+                        .HasForeignKey("PipelineDefinitionID")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                        .WithMany()
+                        .HasForeignKey("SyncDriverID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
@@ -380,6 +417,11 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", "PipelineTask")
                         .WithMany()
                         .HasForeignKey("PipelineTaskID")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                        .WithMany()
+                        .HasForeignKey("SyncDriverID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 

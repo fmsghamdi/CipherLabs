@@ -34,7 +34,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     PipelineID = p.PipelineDefinitionID,
                     PipelineName = p.PipelineName,
-                    PipelineDescription = p.PipeLineDescription,                                      
+                    PipelineDescription = p.PipeLineDescription,
                     NoOfTask = p.PipeLineTasks.Count()
                 }).ToListAsync();
 
@@ -79,10 +79,11 @@ namespace CL.ActiveEngine.Web.Controllers
             //Loop to save to sync driver table
             foreach (int driverId in pipeline.DriverList)
             {
-                _context.PipelineDefinitionDrivers.Add(new PipelineDefinitionDriver {
+                _context.PipelineDefinitionDrivers.Add(new PipelineDefinitionDriver
+                {
                     CreatedAt = DateTime.Now,
                     PipelineDefinitionID = pipeline.PipelineDefinitionID,
-                    SyncDriverID =driverId
+                    SyncDriverID = driverId
                 });
             }
             await _context.SaveChangesAsync();
@@ -197,6 +198,60 @@ namespace CL.ActiveEngine.Web.Controllers
                 var payLoad = await res.Content.ReadAsStringAsync();
             }
             return View();
+        }
+        #endregion
+        #region EditPipeline
+        public async Task<IActionResult> Edit(int id)
+        {
+            var data = await _context.PipelineDefinitionDrivers
+                //.Include(p => p.SyncDriver)
+                //.Include(p=>p.PipelineDefinition)
+                .Where(p => p.PipelineDefinitionID == id)
+                .Select(p => new
+                {
+                    p.PipelineDefinition.PipelineDefinitionID,
+                    p.PipelineDefinition.PipelineName,
+                    p.PipelineDefinition.PipeLineDescription,
+                    p.SyncDriverID
+                }).ToListAsync();
+            //get current definition
+            var currentDif = data.FirstOrDefault();
+            PipelineDefinition definition = new PipelineDefinition();
+            definition.PipelineDefinitionID = currentDif.PipelineDefinitionID;
+            definition.PipelineName = currentDif.PipelineName;
+            definition.PipeLineDescription = currentDif.PipeLineDescription;
+            definition.DriverList = data.Select(s => s.SyncDriverID).ToArray();
+            await SetBagDriverAsync();
+            return View(definition);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id,PipelineDefinition definition)
+        {
+            var pipeDriverList =await _context.PipelineDefinitionDrivers
+                .Where(d => d.PipelineDefinitionID == id)
+                .ToListAsync();
+            //Delete unwanted sync
+            foreach(var pipe in pipeDriverList)
+            {
+                if (!definition.DriverList.Contains(pipe.SyncDriverID))
+                    _context.Entry(pipe).State = EntityState.Deleted;
+            }
+            //insert new sync
+
+            foreach(var sync in definition.DriverList)
+            {
+                if(pipeDriverList.Where(p=>p.SyncDriverID==sync).Count()==0) //new 
+                {
+                    _context.PipelineDefinitionDrivers.Add(new PipelineDefinitionDriver
+                    {
+                        CreatedAt = DateTime.Now,
+                        PipelineDefinitionID = id,
+                        SyncDriverID = sync
+                    }); 
+                }
+            }
+            await _context.SaveChangesAsync();
+            return RedirectToAction("index", "Pipelines");
         }
         #endregion
     }
