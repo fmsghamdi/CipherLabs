@@ -326,7 +326,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         }).ToList();
 
                                 }
-                                foreach (var item in taskResult.Item.DataItem.Items)
+                                foreach (var item in itemlist)
                                 {
 
                                     //Prevent duplication of CN or employeeID
