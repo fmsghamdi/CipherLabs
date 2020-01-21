@@ -118,7 +118,26 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //    }
                                 //}
                                 //Run the attribute length validation
-                                foreach (var item in taskResult.Item.DataItem.Items)
+
+                                //Check for mapping
+                                List<Item> itemlist;
+                                if (taskResult.TaskInfromation.Count() > 0)
+                                {
+                                    itemlist = taskResult.Item.DataItem.Items.ToList();
+                                }
+                                else
+                                {
+                                    itemlist = basicData.Items
+                                        .Select(i => new Item
+                                        {
+                                            AttributeName = i.AttributeName,
+                                            ItemName = i.ItemName,
+                                            ItemValue = i.ColumnValue.ToString()
+                                        }).ToList();
+
+                                }
+
+                                foreach (var item in itemlist)
                                 {
                                     //Now Validate the value
 
@@ -169,7 +188,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
 
                                 //Check the mapping attrubute value
-                                foreach (var item in taskResult.Item.DataItem.Items)
+                                foreach (var item in itemlist)
                                 {
                                     //Prevent duplication of CN
                                     if (!string.IsNullOrWhiteSpace(item.ItemValue))
@@ -202,7 +221,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
                                 {   //Log Async Job for pipeline if exist only inserted
                                     var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
-                                    QueueItem(insertedTasks, taskQueue, services, basicData);
+                                    QueueItem(insertedTasks, taskQueue, services, basicData,syncTransaction.SyncDriverID);
                                 }
                                 //Now Execute Task
 
@@ -389,7 +408,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
                                     {  //Queue the task only update
                                         var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
-                                        QueueItem(updateTasks, taskQueue, services, basicData);
+                                        QueueItem(updateTasks, taskQueue, services, basicData,syncTransaction.SyncDriverID);
                                     }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
@@ -415,7 +434,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
         }
 
-        private static void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData)
+        private static void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData,int driverID)
         {
             taskQueue.QueueBackgroundWorkItem(async token =>
             {
@@ -432,7 +451,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             ItemID = basicData.ItemID,
                             PipelineTaskID = task.TaskID,
                             CreatedAt = DateTime.Now,
-                            QueueStatus = 0
+                            QueueStatus = 0,
+                            SyncDriverID=driverID                            
                         });
                     }
                     await db.SaveChangesAsync();
