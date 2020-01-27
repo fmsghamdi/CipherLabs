@@ -50,7 +50,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     //EventTrigger trigger = default(EventTrigger);
@@ -173,7 +173,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user = new UserPrincipal(principalContext);
                                 //samAccountName must exist
                                 //Set here after sure the cn is finished with proccessing
-                                samAccountName = basicData.Items.Where(m => m.AttributeName == "cn").Select(m => new { m.ColumnValue }).FirstOrDefault().ColumnValue;
+                                samAccountName = itemlist.Where(m => m.AttributeName == "cn").Select(m => new { m.ItemValue }).FirstOrDefault().ItemValue;
                                 //Create user cn
                                 user.SamAccountName = samAccountName;
                                 user.SetPassword(basicData.Password);

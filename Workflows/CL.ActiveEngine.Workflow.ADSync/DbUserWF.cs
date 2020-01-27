@@ -114,8 +114,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 if (eventData != null)
                 {
-                    eventBuilder = new EventBuilder();
-                    eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
+                    //eventBuilder = new EventBuilder();
+                    //eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
                 }
                 //Declare item Map
                 ItemMap itemMap = new ItemMap(_context);
@@ -144,8 +144,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userBbuilder = new UserBuilder();
                     //Create instance
                     if (mapperList.Count > 0)
-                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
-
+                    {
+                        var user = mapperList.Where(k => k.Key == "441363").ToDictionary(x=>x.Key,x=>x.Value);
+                        await userBbuilder.CreateUserAsync(driver.OUName, user, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
+                    }
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }
                 //Release the resourses
