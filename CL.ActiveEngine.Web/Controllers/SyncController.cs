@@ -1,4 +1,5 @@
-﻿using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Synchronize;
@@ -6,6 +7,7 @@ using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Workflow.ADSync;
+using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
 using CL.Events.Core;
@@ -25,9 +27,15 @@ namespace CL.ActiveEngine.Web.Controllers
     public class SyncController : Controller
     {
         private readonly ActiveContext _context;
-        public SyncController(ActiveContext context)
+        private readonly ITaskService _taskService;
+        private readonly IBackgroundTaskQueue _taskQueue;
+        private readonly IServiceProvider _service;
+        public SyncController(ActiveContext context,ITaskService taskService, IBackgroundTaskQueue taskQueue, IServiceProvider services)
         {
             _context = context;
+            _taskService = taskService;
+            _taskQueue = taskQueue;
+            _service = services;       
         }
         public async Task<IActionResult> Index()
         {
@@ -523,16 +531,16 @@ namespace CL.ActiveEngine.Web.Controllers
             //Start sync user
             var userBbuilder = new UserBuilder();
             //Load Events
-            var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+            //var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
             //init event builder
             EventBuilder eventBuilder = null;
             //Item Validation flag
             // await GetItemAsync(driver, individualSync.PrimaryKey);
-            if (eventData != null)
-            {
-                eventBuilder = new EventBuilder();
-                eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
-            }
+            //if (eventData != null)
+            //{
+            //    eventBuilder = new EventBuilder();
+            //    eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
+            //}
             var itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
             //Release the objects           
             //Create instance
@@ -549,7 +557,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
                 //Create user
-                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, transaction, driver.ConstraintOption.Value,null,null,null);
+                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
                 //update transaction sync end
                 transaction.SyncFinished = DateTime.Now;
 

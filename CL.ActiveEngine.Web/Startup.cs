@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Web.Services;
+using CL.ActiveEngine.Workflow.ADSync.Services;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -32,8 +35,15 @@ namespace CL.ActiveEngine.Web
             //var part = new AssemblyPart(assembly);
             services.AddMvc()
                 .SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+
+         
             //Adding httpclient
             services.AddHttpClient();
+            services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+            services.AddHostedService<QueuedHostedService>();
+            //Adding HttpClient
+            services.AddHttpClient<ITaskService, TaskWriterService>();
+            services.AddScoped<IQueueService, TaskQueueService>();
             //.ConfigureApplicationPartManager(p =>
             //{
             //    p.ApplicationParts.Add(part);
