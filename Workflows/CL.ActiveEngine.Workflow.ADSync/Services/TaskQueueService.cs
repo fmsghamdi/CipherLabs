@@ -38,9 +38,10 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             List<ADItem> userData = new List<ADItem>();
             for (int i = 0; i < totalPages; i++)
             {
-                var queueItems = await _context.PipelineTaskQueues.Skip(i * pageSize)
-                    .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)
+                var queueItems = await _context.PipelineTaskQueues
                     .OrderBy(t => t.CreatedAt)
+                    .Skip(i * pageSize)
+                    .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)                   
                     .Select(t => new PipelineTaskViewModel
                     {
                         ItemID = t.ItemID,
@@ -101,6 +102,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     }
                     //Make sure to clear the task service
                     _taskService.ClearTask();
+                    activeDirectoryDatas.Clear();
                 }
                 //Now Save the logs
 
