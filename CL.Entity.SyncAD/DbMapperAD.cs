@@ -21,6 +21,7 @@ namespace CL.Entity.SyncAD
             return _items;
         }
         public string ItemName { get; set; }
+        
         public string ColumnName { get; set; }
         public dynamic ColumnValue { get; set; }
         public dynamic AttributeName { get; set; }

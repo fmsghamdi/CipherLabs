@@ -145,8 +145,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     //Create instance
                     if (mapperList.Count > 0)
                     {
-                        var user = mapperList.Where(k => k.Key == "441363").ToDictionary(x=>x.Key,x=>x.Value);
-                        await userBbuilder.CreateUserAsync(driver.OUName, user, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
+                        //var user = mapperList.Where(k => k.Key == "441363").ToDictionary(x=>x.Key,x=>x.Value);
+                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
                     }
                     await UpdateSyncTransactionAsync(transaction, connection, currentPage);
                 }

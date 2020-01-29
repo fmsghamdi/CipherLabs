@@ -156,8 +156,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         stopwatch.Stop();
 
 
-
-                        _taskResult.ADItem = JsonConvert.DeserializeObject<PostDataResult>(await response.Content.ReadAsStringAsync());
+                        var content = await response.Content.ReadAsStringAsync();
+                        _taskResult.ADItem = JsonConvert.DeserializeObject<PostDataResult>(content);
                         if (response.IsSuccessStatusCode)
                         {
 
