@@ -221,7 +221,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
                                 {   //Log Async Job for pipeline if exist only inserted
                                     var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
-                                    QueueItem(insertedTasks, taskQueue, services, basicData,syncTransaction.SyncDriverID);
+                                    QueueItem(insertedTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
                                 }
                                 //Now Execute Task
 

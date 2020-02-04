@@ -66,9 +66,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 {
                     if (transaction.SyncInstant.HasValue) // Mean there is a sync run instanlty
                     {
-                        if (!transaction.SyncInstant.Value)
-                            if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
-                                ; //continue;;
+                        if (!transaction.SyncInstant.Value) ;
+                            ////if (DateTime.Now < driver.RunAt) //Means sync timde did not come yet
+                            //    continue;
                     }
                 }
                 else
@@ -76,12 +76,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     (transaction, totalRows) = await InitNewSync(driver, connection);
 
                     //Check  to add new transaction based on datetime
-                    //if (DateTime.Now >= driver.RunAt) //Start sync
-                    //{
-                    //    (transaction, totalRows) = await InitNewSync(driver, connection);
-                    //}
-                    //else
-                    //    continue;
+                    if (DateTime.Now >= driver.RunAt) //Start sync
+                    {
+                        (transaction, totalRows) = await InitNewSync(driver, connection);
+                    }
+                    else
+                        continue;
                 }
 
 
