@@ -50,7 +50,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     //EventTrigger trigger = default(EventTrigger);
@@ -264,7 +264,29 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //}
                             //Second Validate the attribute constraint
                             //Log Task fro update
+                            //Declare user Data
+                            userData = new Dictionary<string, object>();
+                            //1- Get the underlying data
+                            var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
+                            bool userUpdated = false;
+                            List<Item> itemlist;
 
+                            itemlist = basicData.Items
+                                        .Where(i => i.AttributeName.ToLower() != "cn"
+                                        && i.AttributeName.ToLower() != "employeeid"
+                                        && i.AttributeName.ToLower() != "userprincipalname"
+                                        && i.AttributeName.ToLower() != "mail"
+                                        )
+                                        .Select(i => new Item
+                                        {
+                                            AttributeName = i.AttributeName,
+                                            ItemName = i.ItemName,
+                                            ItemValue = i.ColumnValue.ToString()
+                                        }).ToList();
+                            userUpdated = DataUpdated(userEntry, itemlist);
+                            //2- Exist the iteartion
+                            if (!userUpdated)
+                                continue;
                             //Run the attribute length validation
                             foreach (var item in basicData.Items)
                             {
@@ -316,12 +338,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             try
                             {
 
-                                var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
-                                bool userUpdated = false;
-                                List<Item> itemlist;
+
                                 //Check if there is a hook exist for updating
                                 if (taskResult.TaskInfromation.Count() > 0)
                                 {
+                                    itemlist.Clear();//clear the old values
                                     itemlist = taskResult.Item.DataItem.Items
                                         .Where(i => i.AttributeName.ToLower() != "cn"
                                         && i.AttributeName.ToLower() != "employeeid"
@@ -329,30 +350,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         && i.AttributeName.ToLower() != "mail"
                                         ).ToList();
                                 }
-                                else
-                                {
-                                    itemlist = basicData.Items
-                                        .Where(i => i.AttributeName.ToLower() != "cn"
-                                        && i.AttributeName.ToLower() != "employeeid"
-                                        && i.AttributeName.ToLower() != "userprincipalname"
-                                        && i.AttributeName.ToLower() != "mail"
-                                        )
-                                        .Select(i => new Item
-                                        {
-                                            AttributeName = i.AttributeName,
-                                            ItemName = i.ItemName,
-                                            ItemValue = i.ColumnValue.ToString()
-                                        }).ToList();
-
-                                }
                                 foreach (var item in itemlist)
                                 {
-
                                     //Prevent duplication of CN or employeeID
                                     if (!string.IsNullOrWhiteSpace(item.ItemValue))
                                         if (item.AttributeName.ToLower() != "cn"
                                             && item.AttributeName.ToLower() != "employeeid"
-                                            && item.AttributeName.ToLower() != "userPrincipalName")
+                                            && item.AttributeName.ToLower() != "userPrincipalName"
+                                            && item.AttributeName.ToLower() != "mail")
                                         {
 
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
@@ -372,28 +377,44 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                             }
                                         }
                                 }
-                                //Check if user create while sync out of service
-                                if (syncTransaction != null && syncTransaction.SyncStarted.HasValue)
-                                {
-                                    var userCreation = DateTime.Parse(userEntry.Properties["whenCreated"].Value.ToString());
-                                    if (DateTime.Compare(userCreation, syncTransaction.SyncStarted.Value) > 0)//mean user created while sync stopped
-                                    {
-                                        //Check if item id exist
-                                        var itemExist = context.SyncLogs.Where(s => s.ItemID == mapKey.Key).Any();
-                                        if (!itemExist)
-                                        {
-                                            foreach (var item in basicData.Items)
-                                            {
-                                                if (userEntry.Properties[item.AttributeName].Value != null) //mean we need to update the value
-                                                {
-                                                    userData.Add(item.AttributeName, userEntry.Properties[item.AttributeName].Value);
-                                                }
-                                            }
-                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData); //Always
-                                        }
+                                //else
+                                //{
+                                //    itemlist = basicData.Items
+                                //        .Where(i => i.AttributeName.ToLower() != "cn"
+                                //        && i.AttributeName.ToLower() != "employeeid"
+                                //        && i.AttributeName.ToLower() != "userprincipalname"
+                                //        && i.AttributeName.ToLower() != "mail"
+                                //        )
+                                //        .Select(i => new Item
+                                //        {
+                                //            AttributeName = i.AttributeName,
+                                //            ItemName = i.ItemName,
+                                //            ItemValue = i.ColumnValue.ToString()
+                                //        }).ToList();
 
-                                    }
-                                }
+                                //}
+                                //userUpdated = DataUpdated(userEntry, userUpdated, itemlist);
+                                //if (syncTransaction != null && syncTransaction.SyncStarted.HasValue)
+                                //{
+                                //    var userCreation = DateTime.Parse(userEntry.Properties["whenCreated"].Value.ToString());
+                                //    if (DateTime.Compare(userCreation, syncTransaction.SyncStarted.Value) > 0)//mean user created while sync stopped
+                                //    {
+                                //        //Check if item id exist
+                                //        var itemExist = context.SyncLogs.Where(s => s.ItemID == mapKey.Key).Any();
+                                //        if (!itemExist)
+                                //        {
+                                //            foreach (var item in basicData.Items)
+                                //            {
+                                //                if (userEntry.Properties[item.AttributeName].Value != null) //mean we need to update the value
+                                //                {
+                                //                    userData.Add(item.AttributeName, userEntry.Properties[item.AttributeName].Value);
+                                //                }
+                                //            }
+                                //            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData); //Always
+                                //        }
+
+                                //    }
+                                //}
                                 if (userUpdated)
                                 {
                                     //Run updating trigger
@@ -408,7 +429,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
                                     {  //Queue the task only update
                                         var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
-                                        QueueItem(updateTasks, taskQueue, services, basicData,syncTransaction.SyncDriverID);
+                                        QueueItem(updateTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
                                     }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
@@ -434,7 +455,34 @@ namespace CL.ActiveEngine.Workflow.ADSync
             }
         }
 
-        private static void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData,int driverID)
+        private bool DataUpdated(DirectoryEntry userEntry, List<Item> itemlist)
+        {
+
+            foreach (var item in itemlist)
+            {
+
+                //Prevent duplication of CN or employeeID
+                if (!string.IsNullOrWhiteSpace(item.ItemValue))
+                    if (item.AttributeName.ToLower() != "cn"
+                        && item.AttributeName.ToLower() != "employeeid"
+                        && item.AttributeName.ToLower() != "userPrincipalName")
+                    {
+
+                        if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
+                        {
+                            return true;
+                        }
+                        else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ItemValue) //Mean value changed and we need to update it
+                        {
+                            return true;
+                        }
+                    }
+            }
+            //Check if user create while sync out of service
+            return false;
+        }
+
+        private static void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData, int driverID)
         {
             taskQueue.QueueBackgroundWorkItem(async token =>
             {
@@ -452,7 +500,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             PipelineTaskID = task.TaskID,
                             CreatedAt = DateTime.Now,
                             QueueStatus = 0,
-                            SyncDriverID=driverID                            
+                            SyncDriverID = driverID
                         });
                     }
                     await db.SaveChangesAsync();
