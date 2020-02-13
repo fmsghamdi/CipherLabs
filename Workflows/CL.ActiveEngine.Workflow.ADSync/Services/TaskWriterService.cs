@@ -36,18 +36,19 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             return await InvokePostWebHook(task, item);
         }
 
-        public async Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        public async Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, string itemID, List<Item> item)
         {
             //Start mapping
             PreDataItem dataItem = new PreDataItem();
-            dataItem.ItemID = item.ItemID;
-            dataItem.Items = item.Items.Select(t => new Item
-            {
-                AttributeName = t.AttributeName,
-                ItemName = t.ItemName,
-                ItemValue = t.ColumnValue,
-                Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
-            }).ToList();
+            dataItem.ItemID = itemID; /*item.ItemID;*/
+            dataItem.Items = item;
+            //dataItem.Items = item.Items.Select(t => new Item
+            //{
+            //    AttributeName = t.AttributeName,
+            //    ItemName = t.ItemName,
+            //    ItemValue = t.ColumnValue,
+            //    Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
+            //}).ToList();
             tasks = tasks.Where(t => t.CallWhen == CallOptions.OnInserting);
             return await InvokeWebHook(tasks, dataItem);
         }
@@ -62,19 +63,20 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             return await InvokePostWebHook(task, item);
         }
 
-        public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, BasicData item)
+        public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks,string itemID, List<Item> item)
         {
             tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdating);
             //Start mapping
             PreDataItem dataItem = new PreDataItem();
-            dataItem.ItemID = item.ItemID;
-            dataItem.Items = item.Items.Select(t => new Item
-            {
-                AttributeName = t.AttributeName,
-                ItemName = t.ItemName,
-                ItemValue = t.ColumnValue,
-                Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
-            }).ToList();
+            dataItem.ItemID = itemID;
+            //dataItem.Items = item.Items.Select(t => new Item
+            //{
+            //    AttributeName = t.AttributeName,
+            //    ItemName = t.ItemName,
+            //    ItemValue = t.ColumnValue,
+            //    Columns = t.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
+            //}).ToList();
+            dataItem.Items = item;
             return await InvokeWebHook(tasks, dataItem);
         }
         #endregion

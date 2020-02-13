@@ -8,7 +8,7 @@ namespace CL.Entity.SyncAD.Hooks
 {
     public class PreDataItem
     {
-       // public string ItemName { get; set; }
+        // public string ItemName { get; set; }
         public string ItemID { get; set; }
         public List<Item> Items { get; set; }
     }
@@ -17,6 +17,7 @@ namespace CL.Entity.SyncAD.Hooks
         public string ItemName { get; set; }
         public string AttributeName { get; set; }
         public string ItemValue { get; set; }
+        public object AttributeValue { get; set; }
         public IEnumerable<Column> Columns { get; set; }
     }
     public class Column

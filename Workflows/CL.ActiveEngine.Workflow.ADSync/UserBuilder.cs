@@ -2,6 +2,7 @@
 using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
+using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Utility;
@@ -89,7 +90,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
                                 //run task
                                 var startDateTask = DateTime.Now;
-                                var taskResult = await taskService.GetInsertingTasksAsync(taskList, basicData);
+                                var itemlist = basicData.Items
+
+                                          .Select(i => new Item
+                                          {
+                                              AttributeName = i.AttributeName,
+                                              AttributeValue=i.AttributeValue,
+                                              ItemName = i.ItemName,
+                                              ItemValue = i.ColumnValue.ToString(),
+                                              Columns = i.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
+                                          }).ToList();
+                                var taskResult = await taskService.GetInsertingTasksAsync(taskList,mapKey.Key,itemlist);
                                 if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
                                     //Now Log the pre task output
@@ -120,7 +131,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 //Run the attribute length validation
 
                                 //Check for mapping
-                                List<Item> itemlist;
+                                //List<Item> itemlist;
                                 if (taskResult.TaskInfromation.Count() > 0)
                                 {
                                     itemlist = taskResult.Item.DataItem.Items.ToList();
@@ -272,49 +283,53 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             List<Item> itemlist;
 
                             itemlist = basicData.Items
-                                        .Where(i => i.AttributeName.ToLower() != "cn"
-                                        && i.AttributeName.ToLower() != "employeeid"
-                                        && i.AttributeName.ToLower() != "userprincipalname"
-                                        && i.AttributeName.ToLower() != "mail"
-                                        )
+                                        //.Where(i => i.AttributeName.ToLower() != "cn"
+                                        //&& i.AttributeName.ToLower() != "employeeid"
+                                        //&& i.AttributeName.ToLower() != "userprincipalname"
+                                        //&& i.AttributeName.ToLower() != "mail"
+                                        //)
                                         .Select(i => new Item
                                         {
                                             AttributeName = i.AttributeName,
                                             ItemName = i.ItemName,
-                                            ItemValue = i.ColumnValue.ToString()
+                                            ItemValue = i.ColumnValue.ToString(),
+                                            Columns = i.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
                                         }).ToList();
                             userUpdated = DataUpdated(userEntry, itemlist);
                             //2- Exist the iteartion
                             if (!userUpdated)
                                 continue;
                             //Run the attribute length validation
-                            foreach (var item in basicData.Items)
+                            foreach (var item in itemlist)
                             {
                                 if (item.AttributeName == "initials") //alway return 1 char
                                 {
-                                    string initial = item.ColumnValue.ToString();
-                                    item.ColumnValue = initial.TakeChar(1).ToUpper();
+                                    string initial = item.ItemValue.ToString();
+                                    item.ItemValue = initial.TakeChar(1).ToUpper();
                                 }
-                                if (item.ColumnValue == null) //Exit current iteration
+                                if (item.ItemValue == null) //Exit current iteration
                                     continue;
-                                var validationResult = userValidator.ValidatAttributeLength((string)item.AttributeName, (string)item.ColumnValue);
-                                if (!validationResult.isValidLength)
+                                if (item.ItemValue.IncludeAttribute())
                                 {
-                                    if (constraint == ConstraintOption.PreventCreation)
+                                    var validationResult = userValidator.ValidatAttributeLength(item.AttributeName, item.ItemValue);
+                                    if (!validationResult.isValidLength)
                                     {
+                                        if (constraint == ConstraintOption.PreventCreation)
+                                        {
 
-                                        isAttributeValid = false;
+                                            isAttributeValid = false;
 
-                                        //Log the exception
-                                        UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
-                                           , message: validationResult.errorMessage);
-                                        //Exit the loop
-                                        break;
-                                    }
-                                    else
-                                    {
-                                        item.ColumnValue = userValidator.TrimAttributeValue(item.AttributeName, item.ColumnValue);
+                                            //Log the exception
+                                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Constraint
+                                               , message: validationResult.errorMessage);
+                                            //Exit the loop
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            item.ItemValue = userValidator.TrimAttributeValue(item.AttributeName, item.ItemValue);
 
+                                        }
                                     }
                                 }
                             }
@@ -322,7 +337,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             if (!isAttributeValid)
                                 continue;
                             //Call updating 
-                            var taskResult = await taskService.GetUpdatingTasksAsync(taskList, basicData);
+                            var taskResult = await taskService.GetUpdatingTasksAsync(taskList, mapKey.Key, itemlist);
                             if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                             {
                                 LogTask(context, syncTransaction, basicData, taskResult);
@@ -457,7 +472,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
         private bool DataUpdated(DirectoryEntry userEntry, List<Item> itemlist)
         {
-
+            var userUpdated = false;
             foreach (var item in itemlist)
             {
 
@@ -465,21 +480,25 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 if (!string.IsNullOrWhiteSpace(item.ItemValue))
                     if (item.AttributeName.ToLower() != "cn"
                         && item.AttributeName.ToLower() != "employeeid"
-                        && item.AttributeName.ToLower() != "userPrincipalName")
+                        && item.AttributeName.ToLower() != "userPrincipalName"
+                        && item.AttributeName.ToLower() != "mail")
                     {
 
                         if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value
                         {
-                            return true;
+                            userUpdated = true;
                         }
                         else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ItemValue) //Mean value changed and we need to update it
                         {
-                            return true;
+                            item.AttributeValue = userEntry.Properties[item.AttributeName].Value;
+                            userUpdated = true;
                         }
                     }
+                    else
+                        item.AttributeValue = userEntry.Properties[item.AttributeName].Value; //Save the value of fixed cn,employeeID
             }
             //Check if user create while sync out of service
-            return false;
+            return userUpdated;
         }
 
         private static void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData, int driverID)
