@@ -51,7 +51,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             {
                 Domain domain = Domain.GetCurrentDomain();
                 string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container, accountName: "activeeng", password: "AC.369"))
                 {
                     //Declare EventTrigger
                     //EventTrigger trigger = default(EventTrigger);
@@ -365,6 +365,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         && i.AttributeName.ToLower() != "mail"
                                         ).ToList();
                                 }
+                                //reset user update
+                                userUpdated = false;
                                 foreach (var item in itemlist)
                                 {
                                     //Prevent duplication of CN or employeeID

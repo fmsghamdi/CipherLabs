@@ -47,7 +47,7 @@ namespace Synk.Pipeline.Test
             var taskList = await taskReader.GetPipelingTask(2);
             var taskService = new TaskWriterService(client);
             var item = mapperList.First().Value;
-            var taskResult = await taskService.GetInsertingTasksAsync(taskList, item);
+            //var taskResult = await taskService.GetInsertingTasksAsync(taskList, item);
 
         }
         [TestMethod]
