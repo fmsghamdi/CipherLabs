@@ -414,7 +414,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Added new SyncTransaction
                 var transaction = new SyncTransaction();
                 transaction.SyncMode = SyncMode.Full;
-                transaction.SyncInstant = modeSetting.RunNow == "on" ? true : false;
+                transaction.SyncInstant = modeSetting.RunNow == "true" ? true : false;
                 transaction.SyncDriverID = modeSetting.SyncID;
                 _context.SyncTransactions.Add(transaction);
             }
@@ -422,7 +422,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 var transaction = new SyncTransaction();
                 transaction.SyncMode = SyncMode.Partial;
-                transaction.SyncInstant = modeSetting.RunNow == "on" ? true : false;
+                transaction.SyncInstant = modeSetting.RunNow == "true" ? true : false;
                 transaction.SyncDriverID = modeSetting.SyncID;
                 _context.SyncTransactions.Add(transaction);
                 //Declare new end Date

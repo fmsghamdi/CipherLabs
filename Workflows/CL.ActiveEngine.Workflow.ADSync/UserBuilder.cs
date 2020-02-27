@@ -46,7 +46,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //if (eventBuilder != null)
             //    isBuilderNotNull = true;
             if (userValidator is null)
-                userValidator = new UserValidator();
+            {
+                ActiveDirectorySchemaMapper schemaMapper = new ActiveDirectorySchemaMapper();
+                userValidator = new UserValidator(schemaMapper);
+            }
             try
             {
                 Domain domain = Domain.GetCurrentDomain();
@@ -95,12 +98,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                           .Select(i => new Item
                                           {
                                               AttributeName = i.AttributeName,
-                                              AttributeValue=i.AttributeValue,
+                                              AttributeValue = i.AttributeValue,
                                               ItemName = i.ItemName,
                                               ItemValue = i.ColumnValue.ToString(),
                                               Columns = i.GetItems().Select(c => new Column { ColumnName = c.Key, ColumnValue = c.Value })
                                           }).ToList();
-                                var taskResult = await taskService.GetInsertingTasksAsync(taskList,mapKey.Key,itemlist);
+                                var taskResult = await taskService.GetInsertingTasksAsync(taskList, mapKey.Key, itemlist);
                                 if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
                                     //Now Log the pre task output
@@ -205,8 +208,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (!string.IsNullOrWhiteSpace(item.ItemValue))
                                         if (item.AttributeName.ToLower() != "cn")
                                         {
-                                            userEntry.Properties[item.AttributeName].Value = item.ItemValue;
-                                            userData.Add(item.AttributeName, item.ItemValue);
+                                            if (userValidator.IsSingleValue(item.AttributeName))
+                                            {
+                                                userEntry.Properties[item.AttributeName].Value = item.ItemValue;
+                                                userData.Add(item.AttributeName, item.ItemValue);
+                                            }
+                                            else
+                                            {
+                                                userEntry.Properties[item.AttributeName].Add(item.ItemValue);
+                                                if(!userData.ContainsKey(item.AttributeName))
+                                                    userData.Add(item.AttributeName, item.ItemValue);
+                                            }
                                         }
                                 }
 
@@ -383,6 +395,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                                 userEntry.Properties[item.AttributeName].Value = item.ItemValue;
                                                 userUpdated = true;
                                                 userData.Add(item.AttributeName, item.ItemValue);
+                                            }
+                                            else if (!userValidator.IsSingleValue(item.AttributeName)) //MultiValue
+                                            {
+                                                if (!userEntry.Properties[item.AttributeName].Contains(item.ItemValue))
+                                                {
+                                                    userEntry.Properties[item.AttributeName].Add(item.ItemValue);
+                                                    userUpdated = true;
+                                                    if (!userData.ContainsKey("Append New Value " + item.AttributeName))
+                                                        userData.Add("Append New Value " + item.AttributeName, item.ItemValue);
+                                                }
                                             }
                                             else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ItemValue) //Mean value changed and we need to update it
                                             {
