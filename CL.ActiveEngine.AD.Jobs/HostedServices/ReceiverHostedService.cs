@@ -34,14 +34,14 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
                 await queueReader.DeQueueItemAsync();
 
                 //Start timer      
-                _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(30));
+                _timer.Change(TimeSpan.FromMinutes(30), TimeSpan.FromMinutes(30));
                 _logger.LogWarning("Sync Finshed at {Time}", DateTime.Now);
             }
         }
         public Task StartAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("Sync Started At {Time}", DateTime.Now);
-            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromMinutes(10));
+            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromMinutes(30));
             _timer.Change(0, Timeout.Infinite);
             return Task.CompletedTask;
         }
