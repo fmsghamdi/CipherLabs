@@ -34,7 +34,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
                 await queueReader.DeQueueItemAsync();
 
                 //Start timer      
-                _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
+                _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(30));
                 _logger.LogWarning("Sync Finshed at {Time}", DateTime.Now);
             }
         }

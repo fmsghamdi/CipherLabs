@@ -31,7 +31,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             int pageSize = 100;
             int total = await _context.PipelineTaskQueues
                 .Where(t => (t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)
-                && (t.NoOfRetry == null || t.NoOfRetry <= 3) && (t.Resolve == null || !t.Resolve.Value))
+                && (t.NoOfRetry == null || t.NoOfRetry <= 5) && (t.Resolve == null || !t.Resolve.Value))
                 .CountAsync();
             int totalPages = (int)Math.Ceiling(total / (double)pageSize);
             List<ActiveDirectoryData> activeDirectoryDatas = new List<ActiveDirectoryData>();
@@ -134,7 +134,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 if (task.hasError)
                 {
                     var noOfTry = taskQueue.NoOfRetry ?? 1;
-                    if (noOfTry == 3)
+                    if (noOfTry == 5)
                     {
                         taskQueue.Message = "Unable to execute task ,reached to the max number of try";
                     }

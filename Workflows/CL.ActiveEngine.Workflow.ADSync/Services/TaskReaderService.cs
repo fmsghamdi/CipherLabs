@@ -26,20 +26,26 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         {
             //Get sync driver id
             var pipeID =await _context.PipelineDefinitionDrivers
-                .Where(p => p.SyncDriverID == syncID).Select(p => p.PipelineDefinitionID).FirstOrDefaultAsync();
-            return await _context.PipeLineTasks
-                
-                .Where(t => t.PipelineDefinition.PipelineDefinitionID == pipeID)
-                .Select(t => new PipelineTaskViewModel
-                {
-                    ContentType = t.ContentType,
-                    CallWhen = t.CallWhen,
-                    PayLoad = t.PayLoad,
-                    Script = t.Script,
-                    TaskID = t.PipelineTaskID,
-                    TaskName = t.TaskName,
-                    TaskType = t.TaksType
-                }).ToListAsync();
+                .Where(p => p.SyncDriverID == syncID).Select(p => p.PipelineDefinitionID).ToListAsync();
+            var tasks = new List<PipelineTaskViewModel>();
+            foreach (var pipe in pipeID)
+            {
+              var taskItems=   await _context.PipeLineTasks
+
+                   .Where(t => t.PipelineDefinition.PipelineDefinitionID == pipe)
+                   .Select(t => new PipelineTaskViewModel
+                   {
+                       ContentType = t.ContentType,
+                       CallWhen = t.CallWhen,
+                       PayLoad = t.PayLoad,
+                       Script = t.Script,
+                       TaskID = t.PipelineTaskID,
+                       TaskName = t.TaskName,
+                       TaskType = t.TaksType
+                   }).ToListAsync();
+                tasks.AddRange(taskItems);
+            }
+            return tasks;
         }
     }
 }
