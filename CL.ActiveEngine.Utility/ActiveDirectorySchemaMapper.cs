@@ -12,7 +12,7 @@ namespace CL.ActiveEngine.Utility
         readonly List<ActiveDirectoryProperty> DirectoryProperties;
         public ActiveDirectorySchemaMapper()
         {
-            DirectoryProperties = new List<ActiveDirectoryProperty>(); 
+            DirectoryProperties = new List<ActiveDirectoryProperty>();
         }
         public List<ActiveDirectoryProperty> MapActiveDirectoryProperty(DirectoryContextType contextType)
         {
@@ -28,9 +28,11 @@ namespace CL.ActiveEngine.Utility
                     {
                         DirectoryProperties.Add(new ActiveDirectoryProperty
                         {
-                            IsSingleValue=property.IsSingleValued,
-                            PropertyLength=property.RangeUpper,
-                            PropertyName=property.Name
+                            //Special Case for description attribute
+                            //https://docs.microsoft.com/en-us/windows/win32/adschema/a-description#remarks
+                            IsSingleValue = property.Name == "description" ? true : property.IsSingleValued,
+                            PropertyLength = property.RangeUpper,
+                            PropertyName = property.Name
                         });
                     }
                 }
