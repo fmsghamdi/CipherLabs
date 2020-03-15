@@ -56,6 +56,7 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.SyncName = syncDriver.SyncName;
             driver.SyncDescription = syncDriver.SyncDescription;
             driver.DataSourceID = syncDriver.SyncID;
+            driver.SyncType = SyncType.Provesioning;
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
             return RedirectToAction("mapping", "sync", new { id = driver.SyncDriverID });
@@ -512,7 +513,6 @@ namespace CL.ActiveEngine.Web.Controllers
         }
 
         #endregion
-
         #region IndividualSync
         [HttpPost]
         public async Task<IActionResult> SyncNow(IndividualSync individualSync)
@@ -612,6 +612,27 @@ namespace CL.ActiveEngine.Web.Controllers
                 return (mapperList, entryDate, editeDate);
 
             }
+        }
+        #endregion
+        #region DeProvesioning
+        public async Task<IActionResult> Deprovisioning()
+        {
+            await SetDataSourceBagAsync();
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Deprovisioning(SyncDriverViewModel syncDriver)
+        {
+            await SetDataSourceBagAsync();
+            //Create new sync for deprovesiongs
+            SyncDriver driver = new SyncDriver();
+            driver.SyncName = syncDriver.SyncName;
+            driver.SyncDescription = syncDriver.SyncDescription;
+            driver.DataSourceID = syncDriver.SyncID;
+            driver.SyncType = SyncType.DeProvesioning;
+            _context.SyncDrivers.Add(driver);
+            await _context.SaveChangesAsync();
+            return View();
         }
         #endregion
     }

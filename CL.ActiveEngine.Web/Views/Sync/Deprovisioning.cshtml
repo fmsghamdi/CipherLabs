@@ -1,0 +1,54 @@
+﻿@model SyncDriverViewModel
+@{
+    ViewBag.Title = "Create Job";
+}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2></h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <div id="wizard" class="form_wizard wizard_horizontal">
+                    <ul class="wizard_steps anchor">
+                        <li>
+                            <a class="selected" isdone="1">
+                                <span class="step_no">1</span>
+                                <span class="step_descr">
+                                    Step 1<br>
+                                    <small>Create Job</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="done" isdone="1">
+                                <span class="step_no">2</span>
+                                <span class="step_descr">
+                                    Step 2<br>
+                                    <small>Select EmployeeID</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="done" isdone="1">
+                                <span class="step_no">3</span>
+                                <span class="step_descr">
+                                    Step 3<br>
+                                    <small>Job Settings</small>
+                                </span>
+                            </a>
+                        </li>                      
+                    </ul>
+                    <form asp-action="Deprovisioning" method="post" class="form-horizontal form-label-left">
+                        @{ await Html.RenderPartialAsync("_SelectDataSource", Model);}
+                        <div class="actionBar">
+                            <button class="buttonNext btn btn-success">Next</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

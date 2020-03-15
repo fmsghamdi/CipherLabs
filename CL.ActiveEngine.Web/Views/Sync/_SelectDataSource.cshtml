@@ -1,0 +1,34 @@
+﻿@model SyncDriverViewModel
+<div class="stepContainer">
+    <div id="step-1" class="content" style="display: block;">
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Job Name  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <input asp-for="SyncName" class="form-control col-md-7 col-xs-12" />
+                <span asp-validation-for="SyncName" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Description  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <textarea asp-for="SyncDescription" class="form-control col-md-7 col-xs-12"></textarea>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                Data Source Type  <span class="required">*</span>
+            </label>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+                <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control col-md-7 col-xs-12">
+                    <option selected disabled>Select Data Source</option>
+                </select>
+                <span asp-validation-for="SyncID" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+</div>

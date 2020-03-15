@@ -24,7 +24,7 @@ namespace CL.ActiveEngine.Core.Models
         [DataType(DataType.Password)]
         public string Password { get; set; }
         public ConstraintOption? ConstraintOption { get; set; }
-
+        public SyncType? SyncType { get; set; }
         #region ForeignKey
         [ForeignKey("SyncDataSource")]
         public int? DataSourceID { get; set; }

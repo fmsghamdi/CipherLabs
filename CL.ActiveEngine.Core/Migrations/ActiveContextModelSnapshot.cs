@@ -219,6 +219,8 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("SyncStatus");
 
+                    b.Property<int?>("SyncType");
+
                     b.Property<string>("TableName");
 
                     b.Property<DateTime?>("ToRun");

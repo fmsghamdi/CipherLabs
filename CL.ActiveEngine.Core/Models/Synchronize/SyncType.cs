@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CL.ActiveEngine.Core.Models.Synchronize
+{
+    public enum SyncType
+    {
+        Provesioning=1,
+        DeProvesioning
+    }
+}
