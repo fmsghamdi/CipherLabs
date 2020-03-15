@@ -1,4 +1,4 @@
-﻿#define UQU
+﻿#define RunAsService
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 
@@ -19,7 +19,7 @@ namespace CL.ActiveEngine.Utility
             UserPrincipal user;
             using (Domain domain = DomainFactory.GetDomain())
             {
-#if Azure
+#if RunAsService
                 using (PrincipalContext ctx = PrincipalFactory.CreatePrincipalContext(domain.Name))
                 {
 #else
