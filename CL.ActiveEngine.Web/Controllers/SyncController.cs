@@ -10,7 +10,6 @@ using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
-using CL.Events.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +17,6 @@ using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.DirectoryServices.ActiveDirectory;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -533,7 +531,7 @@ namespace CL.ActiveEngine.Web.Controllers
             //Load Events
             //var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
             //init event builder
-            EventBuilder eventBuilder = null;
+            //EventBuilder eventBuilder = null;
             //Item Validation flag
             // await GetItemAsync(driver, individualSync.PrimaryKey);
             //if (eventData != null)

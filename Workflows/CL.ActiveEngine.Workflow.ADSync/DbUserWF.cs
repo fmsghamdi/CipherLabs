@@ -1,6 +1,5 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Data;
-using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
@@ -8,15 +7,11 @@ using CL.ActiveEngine.Core.Package.Pagination;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
-using CL.Events.Core;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Workflow.ADSync
@@ -107,16 +102,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 pageSize = 1000;
                 pages = Calculator.TotalPages(pageSize, totalRows);
                 //Load event data
-                var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
+                //var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
                 //init event builder
-                EventBuilder eventBuilder = null;
+                //EventBuilder eventBuilder = null;
                 //Item Validation flag
 
-                if (eventData != null)
-                {
-                    //eventBuilder = new EventBuilder();
-                    //eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
-                }
+                //if (eventData != null)
+                //{
+                //    //eventBuilder = new EventBuilder();
+                //    //eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
+                //}
                 //Declare item Map
                 ItemMap itemMap = new ItemMap(_context);
                 for (int currentPage = lastPageSyncIndex; currentPage <= pages; currentPage++)

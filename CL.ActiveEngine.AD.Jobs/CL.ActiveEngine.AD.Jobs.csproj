@@ -19,7 +19,6 @@
   <ItemGroup>
     <ProjectReference Include="..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj" />
     <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
-    <ProjectReference Include="..\Events\CL.Events.Core\CL.Events.Core.csproj" />
     <ProjectReference Include="..\Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj" />
   </ItemGroup>
 

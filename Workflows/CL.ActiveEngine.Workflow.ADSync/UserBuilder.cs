@@ -2,6 +2,7 @@
 using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
+using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Pipeline;
@@ -9,7 +10,6 @@ using CL.ActiveEngine.Utility;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.Entity.SyncAD;
 using CL.Entity.SyncAD.Hooks;
-using CL.Events.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using System;

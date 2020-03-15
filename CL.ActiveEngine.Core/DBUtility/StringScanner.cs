@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CL.Events.Core
+namespace CL.ActiveEngine.Core.DBUtility
 {
-    public static class StringTaker
+    public static class StringScanner
     {
         public static string TakeChar(this string name, int count)
         {
