@@ -1,0 +1,125 @@
+﻿@model DeprovisionSettingViewModel
+@{
+    ViewData["Title"] = "Job Settings";
+}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Sync Settings</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <!--  Wizard -->
+                <div id="syncWizard" class="form_wizard wizard_horizontal">
+                    <ul class="wizard_steps">
+                        <li>
+                            <a class="done">
+                                <span class="step_no">1</span>
+                                <span class="step_descr">
+                                    Step 1<br />
+                                    <small>Create Job</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a>
+                                <span class="step_no">2</span>
+                                <span class="step_descr">
+                                    Step 2<br />
+                                    <small>Deprovisioning Settings</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                    <form class="form-horizontal form-label-left" asp-route-id="@ViewContext.RouteData.Values["id"]">
+                        <div id="step-1">
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Table List : <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select id="tables" asp-for="TableName" asp-items="ViewBag.TableList" class="form-control col-md-7 col-xs-12">
+                                        <option value="" selected disabled>Select Table</option>
+                                    </select>
+
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Column Name <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select id="Columns" asp-for="EmployeeID"  class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select EmployeeID</option>
+                                    </select>
+                                    <span asp-validation-for="EmployeeID" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Scheduling <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="Scheduling" class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Scheduling</option>
+                                        <option value="1">Daily</option>
+                                        <option value="2">Weekly</option>
+                                        <option value="3">Monthly</option>
+                                    </select>
+                                    <span asp-validation-for="Scheduling" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                                    Run At <span class="required text-danger">*</span>
+                                </label>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <select asp-for="RunAt" class="form-control col-md-7 col-xs-12">
+                                     @{ await Html.RenderPartialAsync("_HoursOption");}
+                                    </select>
+                                    <span asp-validation-for="RunAt" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="text-right">
+                            <a asp-action="mapping" asp-route-id="@ViewContext.RouteData.Values["id"]" class="buttonPrevious btn btn-primary">Previous</a>
+                            <input type="submit" data-sync-id="@ViewBag.SyncID" id="saveSetting" class="btn btn-success" value="Save" />
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
+    <script src="~/vendors/select2/dist/js/select2.js"></script>
+    <script>
+        $("#OUName").select2();
+        $("#PKName").select2();
+        $("#tables").change(function () {
+            var tableName = $(this).val();
+            var id =@ViewContext.RouteData.Values["id"];
+            $.get("/Sync/ColumnList/" + id + "?dsName=" + tableName, function (data) {
+                $("#Columns")
+                    .empty()
+                    .append('<option selected="selected" disabled >Select Column</option>');
+                $.each(data, function (key, model) {
+                    console.log(model);
+                    //Use the Option() constructor to create a new HTMLOptionElement.
+                    var option = new Option(model.column, model.column);
+                    //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                    $(option).html(model.column);
+                    //Append the option to our Select element.
+
+                    $("#Columns").append(option);
+                });
+            });
+        });
+    </script>
+}

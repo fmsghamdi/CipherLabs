@@ -5,6 +5,7 @@ using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
+using CL.ActiveEngine.Core.ViewModel.Deprovision;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Services;
@@ -81,27 +82,33 @@ namespace CL.ActiveEngine.Web.Controllers
             else
             {
                 ViewBag.ShowTables = true;
-                //2- Load all views based on driver data source
-                using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
-                {
-                    using (var command = connection.CreateCommand())
-                    {
-                        command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
-                        var reader = await command.ExecuteReaderAsync();
-                        List<DataSourceTable> tableList = new List<DataSourceTable>();
-                        while (reader.Read())
-                        {
-                            tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
-                        }
-                        //3-Save tables as viewbag
-                        ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-                        //4- Set ViewBag DataSource ID
-                        ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
-                    }
-                }
+                await LoadDataSourceData(driver);
             }
             return View();
         }
+
+        private async Task LoadDataSourceData(SyncDriver driver)
+        {
+            //2- Load all views based on driver data source
+            using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
+            {
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
+                    var reader = await command.ExecuteReaderAsync();
+                    List<DataSourceTable> tableList = new List<DataSourceTable>();
+                    while (reader.Read())
+                    {
+                        tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                    }
+                    //3-Save tables as viewbag
+                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+                    //4- Set ViewBag DataSource ID
+                    ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
+                }
+            }
+        }
+
         public async Task<IActionResult> GetColumns(int id, string t)
         {
             await SetLookupBag(id, t);
@@ -110,7 +117,14 @@ namespace CL.ActiveEngine.Web.Controllers
 
         private async Task SetLookupBag(int id, string t)
         {
-            var syncDataSource = await _context.SyncDataSources.FindAsync(id);
+            await LoadTabeColumns(id, t);
+            //Load Active Directory Attribute
+            ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+        }
+
+        private async Task LoadTabeColumns(int dataSourceID, string tableName)
+        {
+            var syncDataSource = await _context.SyncDataSources.FindAsync(dataSourceID);
             using (var connection = await DbFactory.CreateConnectionAsync(syncDataSource.DbType, syncDataSource.MapConnection()))
             {
                 using (var command = connection.CreateCommand())
@@ -120,7 +134,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     var dbParameter = DbFactory.CreateDbParameter(syncDataSource.DbType);
                     var parm = command.CreateParameter();
                     parm.ParameterName = dbParameter.TableName;
-                    parm.Value = t;
+                    parm.Value = tableName;
                     command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
                     List<DbColumn> columnList = new List<DbColumn>();
@@ -134,7 +148,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     }
 
                     ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
-                    ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+
                 }
             }
         }
@@ -633,6 +647,60 @@ namespace CL.ActiveEngine.Web.Controllers
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
             return View();
+        }
+        public async Task<IActionResult> DeprvSetting(int id)
+        {
+            //1- load sync driver
+            var driver = await _context.SyncDrivers.Include(s => s.SyncDataSource)
+                .Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
+            await LoadDataSourceData(driver);
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeprvSetting(int id, DeprovisionSettingViewModel syncSetting)
+        {
+            //Load driver
+            var driver = await _context.SyncDrivers.FindAsync(id);
+            driver.TableName = syncSetting.TableName;
+            driver.RunAt = syncSetting.RunAt;
+            driver.PKName = syncSetting.EmployeeID;
+            driver.Scheduling = syncSetting.Scheduling;
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return View();
+        }
+
+        public async Task<IActionResult> ColumnList(int id, string dsName)
+        {
+            var driver = await _context.SyncDrivers
+                .Include(s => s.SyncDataSource)
+                .Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
+            using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.SyncDataSource.MapConnection()))
+            {
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaColumnView;
+                    //Get Parameter provider 
+                    var dbParameter = DbFactory.CreateDbParameter(driver.SyncDataSource.DbType);
+                    var parm = command.CreateParameter();
+                    parm.ParameterName = dbParameter.TableName;
+                    parm.Value = dsName;
+                    command.Parameters.Add(parm);
+                    var reader = await command.ExecuteReaderAsync();
+                    List<DbColumn> columnList = new List<DbColumn>();
+                    while (reader.Read())
+                    {
+                        columnList.Add(new DbColumn
+                        {
+                            TableName = reader["TABLE_NAME"].ToString(),
+                            ColumnName = reader["COLUMN_NAME"].ToString()
+                        });
+                    }
+
+                    return Json(columnList.Select(c=> new { Column = c.ColumnName }).ToList() );
+
+                }
+            }
         }
         #endregion
     }
