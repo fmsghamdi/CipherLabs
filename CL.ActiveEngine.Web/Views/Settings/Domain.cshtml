@@ -1,0 +1,45 @@
+﻿<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Join Domain</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+
+                <form class="form-horizontal form-label-left" asp-action="Create">
+                    <div class="form-group">
+                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                            Domain Name  <span class="required text-danger">*</span>
+                        </label>
+                        <div class="col-md-4 col-sm-6 col-xs-12">
+                            <input id="domain" class="form-control col-md-7 col-xs-12" />
+                            <span class="text-danger"></span>
+                        </div>
+                        <div class="col-md-2 col-sm-6 col-xs-12">
+                            <a href="#" id="connect" class="btn btn-primary btn-sm">Connect</a>
+                        </div>
+                    </div>
+            
+                    <div class="text-right">
+                        <input type="submit" disabled data-sync-id="@ViewBag.SyncID" id="connectDomain" class="btn btn-success" value="Save" />
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{ 
+    <script>
+        $("#connect").click(function () {
+            var domainName = $("#domain").val();
+            $.post("/settings/validate/", { domain: domainName }, function () {
+                alert("Welcome");
+            }).fail(function (data) {
+                alert("Error");
+            });
+                ;
+        });        
+    </script>
+}
