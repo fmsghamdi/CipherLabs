@@ -17,29 +17,27 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public IActionResult Validate(string domain)
         {
-            //split domain
-            var dcList = domain.Split('.');
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < dcList.Count(); i++)
-            {
-                builder.Append("DC=");
-                builder.Append(dcList[i]);
-                if (i < dcList.Count() - 1)
-                    builder.Append(",");
-            }
             try
             {
-
-
+                //split domain
+                var dcList = domain.Split('.');
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < dcList.Count(); i++)
+                {
+                    builder.Append("DC=");
+                    builder.Append(dcList[i]);
+                    if (i < dcList.Count() - 1)
+                        builder.Append(",");
+                }
                 //Check if domain exist
                 var isExist = DirectoryEntry.Exists($"LDAP://{builder.ToString()}");
                 if (isExist)
-                    return Ok();
-                return BadRequest("Unable to connect to Active Directory !");
+                    return PartialView("_DelegationAccount");
+                return BadRequest("Unable to connect to Active Directory !" );
             }
             catch
             {
-                return BadRequest("Unable to connect to Active Directory !");
+                return BadRequest("Unable to connect to Active Directory !" );
             }
         }
     }
