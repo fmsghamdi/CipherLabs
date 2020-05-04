@@ -1,4 +1,13 @@
-﻿<div class="row">
+﻿@model DomainSetting
+@{ 
+    ViewBag.Title = "Join Domain";
+}
+<style>
+    .validation-summary-valid{
+       display:none;
+    }
+</style>
+<div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
@@ -6,22 +15,45 @@
                 <div class="clearfix"></div>
             </div>
             <div class="x_content">
-
-                <form class="form-horizontal form-label-left" asp-action="Create">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert">                   
+                </div>
+             
+                <form class="form-horizontal form-label-left" asp-action="Domain" asp-controller="Settings">
                     <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        <label asp-for="DomainName" class="control-label col-md-3 col-sm-3 col-xs-12">
                             Domain Name  <span class="required text-danger">*</span>
                         </label>
                         <div class="col-md-4 col-sm-6 col-xs-12">
-                            <input id="domain" class="form-control col-md-7 col-xs-12" />
+                            <input asp-for="DomainName" class="form-control col-md-7 col-xs-12" />
                             <span class="text-danger"></span>
+                            <span asp-validation-for="DomainName" class="text-danger"></span>
                         </div>
-                        <div class="col-md-2 col-sm-6 col-xs-12">
-                            <a href="#" id="connect" class="btn btn-primary btn-sm">Connect</a>
+                        
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="DelegationAccountName" class="control-label col-md-3 col-sm-3 col-xs-12">
+                            Delegation Account  <span class="required text-danger">*</span>
+                        </label>
+                        <div class="col-md-4 col-sm-6 col-xs-12">
+                            <input asp-for="DelegationAccountName" class="form-control col-md-7 col-xs-12" />
+                            <span class="text-danger"></span>
+                            <span asp-validation-for="DelegationAccountName" class="text-danger"></span>
+
                         </div>
                     </div>
-                    <div id="delegation">
+                    <div class="form-group">
+                        <label asp-for="DelegationPassword" class="control-label col-md-3 col-sm-3 col-xs-12">
+                            Delegation Password  <span class="required text-danger">*</span>
+                        </label>
+                        <div class="col-md-4 col-sm-6 col-xs-12">
+                            <input asp-for="DelegationPassword" class="form-control col-md-7 col-xs-12" />
+                            <span class="text-danger"></span>
+                            <span asp-validation-for="DelegationPassword" class="text-danger"></span>
 
+                        </div>
+                        <div class="col-md-2 col-sm-6 col-xs-12">
+                            <a href="#" id="connect" class="btn btn-primary btn-sm">Join</a>
+                        </div>
                     </div>
                     <div class="text-right">
                         <input type="submit" disabled data-sync-id="@ViewBag.SyncID" id="joinDomain" class="btn btn-success" value="Save" />
@@ -35,9 +67,16 @@
 @section Scripts{
     <script>
         $("#connect").click(function () {
-            var domainName = $("#domain").val();
-            $.post("/settings/validate/", { domain: domainName }, function (data) {
-                $("#delegation").html(data);
+            var domainName = $("#DomainName").val();
+           
+            var accountName = $("#DelegationAccountName").val();
+            var password = $("#DelegationPassword").val();
+            $.post("/settings/validate/", {
+                domainName: domainName,
+                delegationAccountName: accountName,
+                delegationPassword: password
+            }, function () {
+                    alert("Active Directory connected successfully.")
                 $("#joinDomain").prop("disabled", false);
             }).fail(function (data) {
                 alert(data.responseText);

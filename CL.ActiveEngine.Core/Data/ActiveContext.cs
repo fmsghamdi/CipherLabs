@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Analytics;
+using CL.ActiveEngine.Core.Models.Domain;
 using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,7 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<SyncLog> SyncLogs { get; set; }
         public DbSet<SyncTimer> SyncTimers { get; set; }
         public DbSet<SyncDataSource> SyncDataSources { get; set; }
+        public DbSet<DomainSetting> DomainSettings { get; set; }
         #region PipeLines
         public DbSet<PipelineTask> PipeLineTasks { get; set; }
         public DbSet<PipelineDefinition> PipelineDefinitions { get; set; }

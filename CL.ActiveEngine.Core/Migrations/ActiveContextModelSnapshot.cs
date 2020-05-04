@@ -50,6 +50,24 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("ColumnAttributeMapping");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Domain.DomainSetting", b =>
+                {
+                    b.Property<string>("DomainName")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("DelegationAccountName")
+                        .IsRequired();
+
+                    b.Property<string>("DelegationPassword")
+                        .IsRequired();
+
+                    b.Property<DateTime>("JoinDate");
+
+                    b.HasKey("DomainName");
+
+                    b.ToTable("DomainSettings");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
                     b.Property<int>("PipelineDefinitionID")
