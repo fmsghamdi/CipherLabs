@@ -364,6 +364,8 @@ namespace CL.ActiveEngine.Core.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("BaseAddress");
+
                     b.Property<string>("DataSourceName")
                         .IsRequired();
 
@@ -376,6 +378,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<short?>("IntegratedSecurity");
 
                     b.Property<string>("Password");
+
+                    b.Property<string>("SecureToken");
 
                     b.Property<string>("ServerName");
 

@@ -119,7 +119,7 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             await LoadTabeColumns(id, t);
             //Load Active Directory Attribute
-            ViewBag.AttributeList = new SelectList(GetActiveDirectoryAttribute(), "AttributeName", "AttributeName");
+            ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(), "AttributeName", "AttributeName");
         }
 
         private async Task LoadTabeColumns(int dataSourceID, string tableName)
@@ -485,10 +485,15 @@ namespace CL.ActiveEngine.Web.Controllers
             var dataSources = await _context.SyncDataSources.Select(s => new { s.DataSourceName, s.SyncDataSourceID }).ToListAsync(); ;
             ViewBag.DataSource = new SelectList(dataSources, "SyncDataSourceID", "DataSourceName");
         }
-        private List<ActiveDirecotryAttribute> GetActiveDirectoryAttribute()
+        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync()
         {
+            //Load Delegation Account
+            var domain =await  _context.DomainSettings.FirstOrDefaultAsync();
             var attributeList = new List<ActiveDirecotryAttribute>();
-            var context = new DirectoryContext(DirectoryContextType.Forest);
+            var context = new DirectoryContext(DirectoryContextType.Forest,
+                domain.DomainName,
+                domain.DelegationAccountName,
+                domain.DelegationPassword);
 
             using (var schema = ActiveDirectorySchema.GetSchema(context))
             {

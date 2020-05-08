@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 
 namespace CL.ActiveEngine.Core.Models.Synchronize
 {
@@ -28,6 +29,10 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
         #region Oracle
   public string TnsConnection { get; set; }
         #endregion
-       
+        #region API
+      
+        public string BaseAddress { get; set; }
+        public string SecureToken { get; set; }
+        #endregion
     }
 }

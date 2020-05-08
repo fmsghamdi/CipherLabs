@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Web.Services;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using Microsoft.AspNetCore.Builder;
@@ -43,6 +44,7 @@ namespace CL.ActiveEngine.Web
             services.AddHostedService<QueuedHostedService>();
             //Adding HttpClient
             services.AddHttpClient<ITaskService, TaskWriterService>();
+            services.AddHttpClient<IApiReaderService, ApiReaderService>();
             services.AddScoped<IQueueService, TaskQueueService>();
             //.ConfigureApplicationPartManager(p =>
             //{

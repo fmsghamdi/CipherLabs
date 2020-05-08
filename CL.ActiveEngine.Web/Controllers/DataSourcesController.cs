@@ -1,4 +1,5 @@
-﻿using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.Core.Connectors;
+using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.ViewModel;
@@ -12,9 +13,11 @@ namespace CL.ActiveEngine.Web.Controllers
     public class DataSourcesController : Controller
     {
         private readonly ActiveContext _context;
-        public DataSourcesController(ActiveContext context)
+        private readonly IApiReaderService _apiReader;
+        public DataSourcesController(ActiveContext context,IApiReaderService apiReader)
         {
             _context = context;
+            _apiReader = apiReader;
         }
         public IActionResult Index()
         {
@@ -48,8 +51,6 @@ namespace CL.ActiveEngine.Web.Controllers
                 return View(syncDriver);
             //Save Data
             SyncDataSource dataSource;
-
-
             if (syncDriver.DbType == DbType.SQLServer)
             {
 
@@ -64,13 +65,22 @@ namespace CL.ActiveEngine.Web.Controllers
                 dataSource.Description = syncDriver.SyncDescription;
                 _context.SyncDataSources.Add(dataSource);
             }
-            else
+            else if(syncDriver.DbType==DbType.Oracle)
             {
 
                 dataSource = new SyncDataSource();
+                dataSource.DataSourceName = syncDriver.SyncName;
                 dataSource.TnsConnection = syncDriver.TnsConnection;
                 dataSource.UserName = syncDriver.OracleUserName;
                 dataSource.Password = syncDriver.OraclePassword;
+                _context.SyncDataSources.Add(dataSource);
+            }
+            else
+            {
+                dataSource = new SyncDataSource();
+                dataSource.DataSourceName = syncDriver.SyncName;
+                dataSource.BaseAddress = syncDriver.TnsConnection;
+                dataSource.SecureToken = syncDriver.AuthToken;
                 _context.SyncDataSources.Add(dataSource);
             }
             await _context.SaveChangesAsync();
@@ -94,8 +104,18 @@ namespace CL.ActiveEngine.Web.Controllers
 
                     }
             }
+            else if(dbType==DbType.Oracle)
+            {
+                ModelState.Remove("SQLPassword");
+                ModelState.Remove("SQLUserName");
+                ModelState.Remove("ServerName");
+                ModelState.Remove("DatabaseName");
+            }
             else
             {
+                ModelState.Remove("TnsConnection");
+                ModelState.Remove("OracleUserName");
+                ModelState.Remove("OraclePassword");
                 ModelState.Remove("SQLPassword");
                 ModelState.Remove("SQLUserName");
                 ModelState.Remove("ServerName");
@@ -103,5 +123,10 @@ namespace CL.ActiveEngine.Web.Controllers
             }
         }
 
+        public async Task<IActionResult> Test()
+        {
+            await _apiReader.ReadColumns("http://localhost:5000/metadata/Columns");
+            return View();
+        }
     }
 }

@@ -1,5 +1,5 @@
 ﻿@model IEnumerable<SyncDriverViewModel>
-@{ 
+@{
     ViewBag.Title = "DataSources";
     int seq = 1;
 }
@@ -25,21 +25,35 @@
                             </tr>
                         </thead>
                         <tbody>
-                           @foreach (var dataSoucrs in Model)
-                           {
-                            <tr>
-                                <th scope="row">@seq</th>
-                                <td>@dataSoucrs.SyncName</td>
-                                <td>@dataSoucrs.SyncDescription</td>
-                                <td>@(dataSoucrs.DbType==DbType.SQLServer ? "SQL Server":"Oracle") </td>
-                                <td>
-                                    <a asp-action="Details" asp-route-id="@dataSoucrs.SyncID"><i class="fa fa-file-text-o"></i><strong> Details</strong> </a> |
-                                    <a href="#"><i class="fa fa-edit"></i><strong> Edit</strong> </a> |
-                                    <a class="text-danger" href="#"><i class="fa fa-trash"></i><strong> Delete</strong> </a>
-                                </td>
-                            </tr>   
-                               seq++;
-                           }
+                            @foreach (var dataSoucrs in Model)
+                            {
+                                <tr>
+                                    <th scope="row">@seq</th>
+                                    <td>@dataSoucrs.SyncName</td>
+                                    <td>@dataSoucrs.SyncDescription</td>
+                                    <td>
+                                        @if (dataSoucrs.DbType == DbType.SQLServer)
+                                        {
+                                            @:SQL Server
+                                        }
+                                        else if (dataSoucrs.DbType == DbType.SQLServer)
+                                        {
+                                            @:Oracle
+                                        }
+                                        else
+                                        {
+                                            @: Web Service
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@dataSoucrs.SyncID"><i class="fa fa-file-text-o"></i><strong> Details</strong> </a> |
+                                        <a href="#"><i class="fa fa-edit"></i><strong> Edit</strong> </a> |
+                                        <a class="text-danger" href="#"><i class="fa fa-trash"></i><strong> Delete</strong> </a>
+                                    </td>
+                                </tr>
+
+                                seq++;
+                            }
                         </tbody>
                     </table>
                 }

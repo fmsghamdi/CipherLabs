@@ -8,6 +8,7 @@ namespace CL.ActiveEngine.Core.Models
     public enum DbType
     {
         SQLServer=1,
-        Oracle
+        Oracle,
+        API
     }
 }

@@ -57,5 +57,11 @@ namespace CL.ActiveEngine.Core.ViewModel
         [Display(Name = "Password")]
         public string OraclePassword { get; set; }
         #endregion
+        #region API
+        [Required(ErrorMessage = "Set base address")]
+        [Display(Name = "DataSource type")]
+        public string BaseAddress { get; set; }
+        public string AuthToken { get; set; }
+        #endregion
     }
 }
