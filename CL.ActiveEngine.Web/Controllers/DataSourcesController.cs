@@ -79,8 +79,9 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 dataSource = new SyncDataSource();
                 dataSource.DataSourceName = syncDriver.SyncName;
-                dataSource.BaseAddress = syncDriver.TnsConnection;
+                dataSource.BaseAddress = syncDriver.BaseAddress;
                 dataSource.SecureToken = syncDriver.AuthToken;
+                dataSource.DbType = DbType.API;
                 _context.SyncDataSources.Add(dataSource);
             }
             await _context.SaveChangesAsync();
@@ -125,7 +126,7 @@ namespace CL.ActiveEngine.Web.Controllers
 
         public async Task<IActionResult> Test()
         {
-            await _apiReader.ReadColumns("http://localhost:5000/metadata/Columns");
+            //await _apiReader.ReadColumns("http://localhost:5000/metadata/Columns");
             return View();
         }
     }

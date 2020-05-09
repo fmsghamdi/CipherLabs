@@ -6,7 +6,6 @@
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_content">
-                @*<a asp-action="create" asp-controller="sync" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Job</a>*@
                 <div class="btn-group">
                     <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle" type="button" aria-expanded="false">
                         <i class="fa fa-plus-square-o"></i>  New Job <span class="caret"></span>
@@ -21,6 +20,7 @@
                         </li>
                     </ul>
                 </div>
+                <div class="ln_solid"></div>
                 <!--Start Content-->
                 <div id="empty">
                     @*<input id="startWizard" type="button" class="btn btn-dark" value="New Synchronization" />*@
@@ -82,7 +82,7 @@
                                                             </li>
                                                             <li>
                                                                 <a asp-action="DeprvSetting" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Deprovisioning Setting</a>
-                                                            </li>                                                           
+                                                            </li>
                                                         </ul>
                                                     </li>
                                                 }

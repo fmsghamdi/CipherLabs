@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
@@ -29,12 +30,16 @@ namespace CL.ActiveEngine.Web.Controllers
         private readonly ITaskService _taskService;
         private readonly IBackgroundTaskQueue _taskQueue;
         private readonly IServiceProvider _service;
-        public SyncController(ActiveContext context,ITaskService taskService, IBackgroundTaskQueue taskQueue, IServiceProvider services)
+        private readonly IApiReaderService _apiReader;
+        public SyncController(ActiveContext context, ITaskService taskService, IBackgroundTaskQueue taskQueue,
+            IServiceProvider services,
+            IApiReaderService apiReader)
         {
             _context = context;
             _taskService = taskService;
             _taskQueue = taskQueue;
-            _service = services;       
+            _service = services;
+            _apiReader = apiReader;
         }
         public async Task<IActionResult> Index()
         {
@@ -89,24 +94,44 @@ namespace CL.ActiveEngine.Web.Controllers
 
         private async Task LoadDataSourceData(SyncDriver driver)
         {
-            //2- Load all views based on driver data source
-            using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
+            List<DataSourceTable> tableList = new List<DataSourceTable>();
+
+            //Check the data source either 
+            var dataSource = driver.SyncDataSource;
+            if (dataSource.DbType == DbType.API)
             {
-                using (var command = connection.CreateCommand())
+
+                var data = await _apiReader.ReadViewsAsync(dataSource.BaseAddress);
+                foreach (var view in data)
                 {
-                    command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
-                    var reader = await command.ExecuteReaderAsync();
-                    List<DataSourceTable> tableList = new List<DataSourceTable>();
-                    while (reader.Read())
+                    tableList.Add(new DataSourceTable
                     {
-                        tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
-                    }
-                    //3-Save tables as viewbag
-                    ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
-                    //4- Set ViewBag DataSource ID
-                    ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
+                        TableName = view
+                    });
                 }
             }
+            else
+            {
+                //2- Load all views based on driver data source
+                using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
+                {
+                    using (var command = connection.CreateCommand())
+                    {
+                        command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
+                        var reader = await command.ExecuteReaderAsync();
+
+                        while (reader.Read())
+                        {
+                            tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                        }
+
+                    }
+                }
+            }
+            //3-Save tables as viewbag
+            ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
+            //4- Set ViewBag DataSource ID
+            ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
         }
 
         public async Task<IActionResult> GetColumns(int id, string t)
@@ -124,33 +149,50 @@ namespace CL.ActiveEngine.Web.Controllers
 
         private async Task LoadTabeColumns(int dataSourceID, string tableName)
         {
+            List<DbColumn> columnList = new List<DbColumn>();
             var syncDataSource = await _context.SyncDataSources.FindAsync(dataSourceID);
-            using (var connection = await DbFactory.CreateConnectionAsync(syncDataSource.DbType, syncDataSource.MapConnection()))
+            //check datasource type
+            if (syncDataSource.DbType == DbType.API)
             {
-                using (var command = connection.CreateCommand())
+                var responseColumns = await _apiReader.ReadColumns(syncDataSource.BaseAddress, tableName);
+                foreach (var column in responseColumns)
                 {
-                    command.CommandText = DbFactory.CreateSchemaView(syncDataSource.DbType).SchemaColumnView;
-                    //Get Parameter provider 
-                    var dbParameter = DbFactory.CreateDbParameter(syncDataSource.DbType);
-                    var parm = command.CreateParameter();
-                    parm.ParameterName = dbParameter.TableName;
-                    parm.Value = tableName;
-                    command.Parameters.Add(parm);
-                    var reader = await command.ExecuteReaderAsync();
-                    List<DbColumn> columnList = new List<DbColumn>();
-                    while (reader.Read())
+                    columnList.Add(new DbColumn
                     {
-                        columnList.Add(new DbColumn
-                        {
-                            TableName = reader["TABLE_NAME"].ToString(),
-                            ColumnName = reader["COLUMN_NAME"].ToString()
-                        });
-                    }
-
-                    ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
-
+                        TableName = tableName,
+                        ColumnName = column
+                    });
                 }
             }
+            else
+            {
+                using (var connection = await DbFactory.CreateConnectionAsync(syncDataSource.DbType, syncDataSource.MapConnection()))
+                {
+                    using (var command = connection.CreateCommand())
+                    {
+                        command.CommandText = DbFactory.CreateSchemaView(syncDataSource.DbType).SchemaColumnView;
+                        //Get Parameter provider 
+                        var dbParameter = DbFactory.CreateDbParameter(syncDataSource.DbType);
+                        var parm = command.CreateParameter();
+                        parm.ParameterName = dbParameter.TableName;
+                        parm.Value = tableName;
+                        command.Parameters.Add(parm);
+                        var reader = await command.ExecuteReaderAsync();
+
+                        while (reader.Read())
+                        {
+                            columnList.Add(new DbColumn
+                            {
+                                TableName = reader["TABLE_NAME"].ToString(),
+                                ColumnName = reader["COLUMN_NAME"].ToString()
+                            });
+                        }
+
+
+                    }
+                }
+            }
+            ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
         }
 
         [HttpPost]
@@ -488,7 +530,7 @@ namespace CL.ActiveEngine.Web.Controllers
         private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync()
         {
             //Load Delegation Account
-            var domain =await  _context.DomainSettings.FirstOrDefaultAsync();
+            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
             var attributeList = new List<ActiveDirecotryAttribute>();
             var context = new DirectoryContext(DirectoryContextType.Forest,
                 domain.DomainName,
@@ -702,7 +744,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         });
                     }
 
-                    return Json(columnList.Select(c=> new { Column = c.ColumnName }).ToList() );
+                    return Json(columnList.Select(c => new { Column = c.ColumnName }).ToList());
 
                 }
             }

@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using CL.Entity.SyncAD.Hooks;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,18 +17,36 @@ namespace CL.ActiveEngine.Core.Connectors
             _httpClient = httpClient;
         }
 
-        public async Task<string[]> ReadColumns(string apiAddress)
+        public async Task<string[]> ReadColumns(string apiAddress,string viewName)
         {
-            var resutl = await _httpClient.GetStringAsync(new Uri(apiAddress)).ConfigureAwait(false);
-            var response = JsonConvert.DeserializeObject<string[]>(resutl);
-            return null;
+            var columnsEndPoint = GetEndPoint(apiAddress, EndPointConstant.ColumnEndPoint);
+            var result =await PostDataAsync(viewName, columnsEndPoint).ConfigureAwait(false);
+            var response = JsonConvert.DeserializeObject<string[]>(result);
+            return response;
         }
 
         public async Task<string[]> ReadViewsAsync(string apiAddress)
         {
-            var resutl = await _httpClient.GetStringAsync(new Uri(apiAddress)).ConfigureAwait(false);
+            var viewsEndPoint = GetEndPoint(apiAddress, EndPointConstant.ViewEndPoint);
+            var resutl = await _httpClient.GetStringAsync(viewsEndPoint).ConfigureAwait(false);
             var response = JsonConvert.DeserializeObject<string[]>(resutl);
-            return null;
+            return response;
+        }
+        Uri GetEndPoint(string baseAddress, string endPointName)
+        {
+
+            var endPoint = new Uri(new Uri(baseAddress), endPointName);
+            return endPoint;
+        }
+        public async Task<string> PostDataAsync(object value, Uri request)
+        {
+            var jsoncItem = JsonConvert.SerializeObject(value);
+            using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
+            {
+                var response = await _httpClient.PostAsync(request, httpContent).ConfigureAwait(false);
+                var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                return content;
+            }
         }
     }
 }

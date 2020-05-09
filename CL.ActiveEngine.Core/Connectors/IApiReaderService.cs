@@ -9,6 +9,6 @@ namespace CL.ActiveEngine.Core.Connectors
     public interface IApiReaderService
     {
         Task<string[]> ReadViewsAsync(string apiAddress);
-        Task<string[]> ReadColumns(string apiAddress);
+        Task<string[]> ReadColumns(string apiAddress,string viewName);
     }
 }

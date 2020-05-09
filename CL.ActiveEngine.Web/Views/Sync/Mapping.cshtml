@@ -166,10 +166,12 @@
         });
         $(".edit").click(function () {
             var mapID = $(this).data("item-id");
-            $.get("/sync/edit/" + mapID , function (data) {
+            $.get("/sync/edit/" + mapID, function (data) {
                 $("#columns").html(data);
+            }).done(function () {
+                $("#exampleModal").modal("show");
             });
-            $("#exampleModal").modal("show");
+          
         });
 
         //----Ajax Complete----//
@@ -206,7 +208,10 @@
                 }
             });
             //Add select2 to each AD attribute for easy search
-            $("#ad").select2({ width: '100%'});
+            $("#ad").select2({
+                width: '100%',
+                dropdownParent: $("#exampleModal")
+            });
             $("#dbCols").select2({
                 width: '100%',
                 placeholder: 'Select Column',              
