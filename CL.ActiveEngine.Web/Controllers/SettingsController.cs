@@ -80,16 +80,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 return BadRequest("Unable to connect to Active Directory !");
             try
             {
-                //split domain
-                //var dcList = domain.DomainName.Split('.');
-                //StringBuilder builder = new StringBuilder();
-                //for (int i = 0; i < dcList.Count(); i++)
-                //{
-                //    builder.Append("DC=");
-                //    builder.Append(dcList[i]);
-                //    if (i < dcList.Count() - 1)
-                //        builder.Append(",");
-                //}
+               
 
                 //Check if domain exist
                 var isDomainValid = ValidateDomain(domain);

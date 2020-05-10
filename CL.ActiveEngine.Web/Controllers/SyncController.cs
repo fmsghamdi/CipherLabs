@@ -3,6 +3,7 @@ using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Connectors;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
@@ -12,12 +13,15 @@ using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
+using CL.Entity.SyncAD.Hooks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Schema;
 using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
+using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Threading.Tasks;
@@ -160,7 +164,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     columnList.Add(new DbColumn
                     {
                         TableName = tableName,
-                        ColumnName = column
+                        ColumnName = column.ColumnName
                     });
                 }
             }
@@ -339,65 +343,111 @@ namespace CL.ActiveEngine.Web.Controllers
             return RedirectToAction("index", "sync");
 
         }
+        private async Task SetupPatternBagAsync(SyncDriver syncData)
+        {
+            var dataSource = syncData.SyncDataSource;
+            List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
+            if (dataSource.DbType == DbType.API)
+            {
+                var columns = await _apiReader.ReadColumns(dataSource.BaseAddress, syncData.TableName);
+                var numberColumns = columns.Where(c => c.DataType == DataCatalogType.Numer).OrderBy(c=>c.ColumnName)
+                    .ToList();
+                foreach (var digit in numberColumns)
+                {
+                    columnList.Add(new DbPasswordColumn
+                    {
+                        ColumnName = digit.ColumnName
+                    });
+                }
+            }
+            else
+            {
+                using (var connection = await DbFactory
+                     .CreateConnectionAsync(syncData.SyncDataSource.DbType, syncData.SyncDataSource.MapConnection()))
+                {
+                    using (var command = connection.CreateCommand())
+                    {
+                        command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaOnlyNumberView;
+                        var parameter = command.CreateParameter();
+                        parameter.ParameterName = DbFactory.CreateDbParameter(syncData.SyncDataSource.DbType).TableName;
+                        parameter.Value = syncData.TableName;
+                        command.Parameters.Add(parameter);
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            while (reader.Read())
+                            {
+                                columnList.Add(new DbPasswordColumn
+                                {
+                                    ColumnName = reader["COLUMN_NAME"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            ViewBag.PatternList = new SelectList(columnList, "ColumnName", "ColumnName");
+
+        }
         private async Task SetupSyncSetting(SyncDriver syncData)
         {
-            var connection = await DbFactory.CreateConnectionAsync(syncData.SyncDataSource.DbType, syncData.SyncDataSource.MapConnection());
-            var command = connection.CreateCommand();
-            command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaColumnDateTimeView;
-
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = DbFactory.CreateDbParameter(syncData.SyncDataSource.DbType).TableName;
-            parameter.Value = syncData.TableName;
-            command.Parameters.Add(parameter);
-            var reader = await command.ExecuteReaderAsync();
-            //Read DateTime forTable
             List<DbDateTime> dateTimeList = new List<DbDateTime>();
-            while (reader.Read())
-            {
-                dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
-            }
-            //Close Reader
-            reader.Close();
-            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
-
-            //Get Primary Key List
-            command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaPKColumnView;
-
-            reader = await command.ExecuteReaderAsync();
             List<DbPirmaryKeyColumn> pkList = new List<DbPirmaryKeyColumn>();
-            while (reader.Read())
+            //Check if API DataSource or not
+            var dataSource = syncData.SyncDataSource;
+            if (dataSource.DbType == DbType.API)
             {
-                pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
+                var columns = await _apiReader.ReadColumns(dataSource.BaseAddress, syncData.TableName);
+                var dateTimeColumns = columns.Where(c => c.DataType == DataCatalogType.Date).ToList();
+                var pkColumns = columns.Where(c => c.IsPK == true).ToList();
+                foreach (var dateTime in dateTimeColumns)
+                {
+                    dateTimeList.Add(new DbDateTime
+                    {
+                        DateTimeName = dateTime.ColumnName
+                    });
+                }
+                foreach (var pk in pkColumns)
+                {
+                    pkList.Add(new DbPirmaryKeyColumn { ColumnName = pk.ColumnName });
+                }
             }
-            reader.Close();
-            ViewBag.PkList = new SelectList(pkList.OrderBy(pk => pk.ColumnName).ToList(), "ColumnName", "ColumnName");
-            //Set Pirmary Key Bag
+            else
+            {
+                var connection = await DbFactory.CreateConnectionAsync(syncData.SyncDataSource.DbType, syncData.SyncDataSource.MapConnection());
+                var command = connection.CreateCommand();
+                command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaColumnDateTimeView;
+                var parameter = command.CreateParameter();
+                parameter.ParameterName = DbFactory.CreateDbParameter(syncData.SyncDataSource.DbType).TableName;
+                parameter.Value = syncData.TableName;
+                command.Parameters.Add(parameter);
+                var reader = await command.ExecuteReaderAsync();
+                //Read DateTime forTable
+
+                while (reader.Read())
+                {
+                    dateTimeList.Add(new DbDateTime { DateTimeName = reader["COLUMN_NAME"].ToString() });
+                }
+                //Close Reader
+                reader.Close();
+                //Get Primary Key List
+                command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaPKColumnView;
+                reader = await command.ExecuteReaderAsync();
+                while (reader.Read())
+                {
+                    pkList.Add(new DbPirmaryKeyColumn { ColumnName = reader["COLUMN_NAME"].ToString() });
+                }
+                reader.Close();
+                //Close & dispose objects
+                connection.Dispose();
+                command.Dispose();
+                reader.Close();
+            }
             var ouList = GetActiveDirectoryOu();
             ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
             //Set SyncId Bag
             ViewBag.SyncID = syncData.SyncDriverID;
-
-            //Passwrd Pattern Bag   
-            command = connection.CreateCommand();
-            command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaOnlyNumberView;
-            parameter = command.CreateParameter();
-            parameter.ParameterName = DbFactory.CreateDbParameter(syncData.SyncDataSource.DbType).TableName;
-            parameter.Value = syncData.TableName;
-            command.Parameters.Add(parameter);
-            reader = await command.ExecuteReaderAsync();
-            List<DbPasswordColumn> columnList = new List<DbPasswordColumn>();
-            while (reader.Read())
-            {
-                columnList.Add(new DbPasswordColumn
-                {
-                    ColumnName = reader["COLUMN_NAME"].ToString()
-                });
-            }
-            ViewBag.PatternList = new SelectList(columnList, "ColumnName", "ColumnName");
-            //Close & dispose objects
-            connection.Dispose();
-            command.Dispose();
-            reader.Close();
+            ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
+            ViewBag.PkList = new SelectList(pkList.OrderBy(pk => pk.ColumnName).ToList(), "ColumnName", "ColumnName");
         }
         #endregion
         #region PasswordSetting
@@ -407,7 +457,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var driver = _context.SyncDrivers.Include(s => s.SyncDataSource).Where(s => s.SyncDriverID == id).FirstOrDefault();
             SyncPasswordSetting setting = new SyncPasswordSetting();
             setting.SyncName = driver.SyncName;
-            await SetupSyncSetting(driver);
+            await SetupPatternBagAsync(driver);
             return View(setting);
         }
         [HttpPost]
@@ -555,13 +605,19 @@ namespace CL.ActiveEngine.Web.Controllers
         {
 
 
+            //Load delegation
+            var domain = _context.DomainSettings.FirstOrDefault();
+            var domainPath = domain.DomainName.ConvertDomainToPath();
+            PrincipalContext pc = new PrincipalContext(ContextType.Domain, domain.DomainName,
+                domain.DelegationAccountName, domain.DelegationPassword);
+            //DirectoryEntry rootDSE = new DirectoryEntry("LDAP://RootDSE");
 
-            DirectoryEntry rootDSE = new DirectoryEntry("LDAP://RootDSE");
+            //string defaultContext = rootDSE.Properties["defaultNamingContext"][0].ToString();
 
-            string defaultContext = rootDSE.Properties["defaultNamingContext"][0].ToString();
+
             List<ADOrganizationUnit> orgUnits = new List<ADOrganizationUnit>();
 
-            DirectoryEntry startingPoint = new DirectoryEntry($"LDAP://{defaultContext}");
+            DirectoryEntry startingPoint = new DirectoryEntry($"LDAP://{pc.ConnectedServer}/{domainPath}", domain.DelegationAccountName, domain.DelegationPassword);
 
             DirectorySearcher searcher = new DirectorySearcher(startingPoint);
             searcher.Filter = "(objectCategory=organizationalUnit)";

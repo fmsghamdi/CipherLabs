@@ -57,25 +57,32 @@
                                     Primary Key Column <span class="required text-danger">*</span>
                                 </label>
                                 <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control col-md-7 col-xs-12"></select>
+                                    <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Primary Key</option>
+                                    </select>
                                     <span asp-validation-for="PKName" class="text-danger"></span>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Order By Column <span class="required text-danger">*</span>
+                                    Creation Column <span class="required text-danger">*</span>
                                 </label>
                                 <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
+                                    <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" 
+                                            class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Creation Column</option>
+                                    </select>
                                     <span asp-validation-for="OrderByName" class="text-danger"></span>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Chekcer Column <span class="required text-danger">*</span>
+                                    Modification Column <span class="required text-danger">*</span>
                                 </label>
                                 <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12"></select>
+                                    <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12">
+                                        <option selected disabled>Select Modification column</option>
+                                    </select>
                                     <span asp-validation-for="UpdateChecker" class="text-danger"></span>
                                 </div>
                             </div>
@@ -167,7 +174,7 @@
                                 <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
                                     Constraint violation condition <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-3 col-sm-3 col-xs-12">
+                                <div class="col-md-6 col-sm-3 col-xs-12">
                                     <select asp-for="ConstraintOption" id="constraintOption" class="form-control col-md-7 col-xs-12">
                                         <option selected value="" disabled>Select Constraint Condition</option>
                                         <option value="1">Prevent user creation</option>
@@ -193,6 +200,6 @@
     <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $("#OUName").select2();
-        $("#PKName").select2();
+        //$("#PKName").select2();
     </script>
 }

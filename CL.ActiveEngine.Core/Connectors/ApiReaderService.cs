@@ -1,4 +1,5 @@
-﻿using CL.Entity.SyncAD.Hooks;
+﻿using CL.ActiveEngine.Core.Models.Connectors;
+using CL.Entity.SyncAD.Hooks;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -17,11 +18,11 @@ namespace CL.ActiveEngine.Core.Connectors
             _httpClient = httpClient;
         }
 
-        public async Task<string[]> ReadColumns(string apiAddress,string viewName)
+        public async Task<IEnumerable<DataCatalog>> ReadColumns(string apiAddress,string viewName)
         {
             var columnsEndPoint = GetEndPoint(apiAddress, EndPointConstant.ColumnEndPoint);
             var result =await PostDataAsync(viewName, columnsEndPoint).ConfigureAwait(false);
-            var response = JsonConvert.DeserializeObject<string[]>(result);
+            var response = JsonConvert.DeserializeObject<IEnumerable<DataCatalog>>(result);
             return response;
         }
 

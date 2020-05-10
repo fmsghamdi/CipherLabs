@@ -14,5 +14,21 @@ namespace CL.ActiveEngine.Core.Extensions
                 return true;
             return false;
         }
+        public static string ConvertDomainToPath(this string domainName)
+        {
+            if (domainName == null)
+                throw new ArgumentNullException(nameof(domainName));
+            //split domain
+            var dcList = domainName.Split('.');
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < dcList.Length; i++)
+            {
+                builder.Append("DC=");
+                builder.Append(dcList[i]);
+                if (i < dcList.Length - 1)
+                    builder.Append(",");
+            }
+            return builder.ToString();
+        }
     }
 }
