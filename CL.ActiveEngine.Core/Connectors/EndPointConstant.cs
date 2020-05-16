@@ -10,6 +10,10 @@ namespace CL.ActiveEngine.Core.Connectors
     {
         public const string ViewEndPoint = "Views";
         public const string ColumnEndPoint = "Columns";
+        public const string PartialCount = "PartialCount";
+        public const string FullCount = "FullCount";
+        public const string FullSync = "FullSync";
+        public const string PartialSync = "PartialSync";
 
     }
 }

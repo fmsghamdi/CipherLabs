@@ -124,6 +124,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DbUserWF.cs" />
+    <Compile Include="Extensions\MappingApiColumns.cs" />
     <Compile Include="InputValidation.cs" />
     <Compile Include="ItemMap.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -131,6 +132,8 @@
     <Compile Include="Queues\IBackgroundTaskQueue.cs" />
     <Compile Include="Services\IQueueService.cs" />
     <Compile Include="Services\ITaskService.cs" />
+    <Compile Include="Services\SyncBasedApi.cs" />
+    <Compile Include="Services\SyncBasedDb.cs" />
     <Compile Include="Services\TaskCallbackResult.cs" />
     <Compile Include="Services\TaskManager.cs" />
     <Compile Include="Services\TaskQueueService.cs" />

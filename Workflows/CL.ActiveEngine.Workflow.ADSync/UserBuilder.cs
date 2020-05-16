@@ -32,7 +32,15 @@ namespace CL.ActiveEngine.Workflow.ADSync
         UserValidator userValidator;
         TaskManager taskManager;
 
-        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList, ActiveContext context, SyncTransaction syncTransaction, ConstraintOption constraint, ITaskService taskService, IBackgroundTaskQueue taskQueue, IServiceProvider services)
+        public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList,
+            ActiveContext context,
+            SyncTransaction syncTransaction,
+            ConstraintOption constraint, ITaskService taskService,
+            IBackgroundTaskQueue taskQueue,
+            IServiceProvider services,
+            string serverName,
+            string userName,
+            string password)
         {
 
             //Load tasks from task manager
@@ -47,14 +55,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //    isBuilderNotNull = true;
             if (userValidator is null)
             {
-                ActiveDirectorySchemaMapper schemaMapper = new ActiveDirectorySchemaMapper();
+                ActiveDirectorySchemaMapper schemaMapper = new ActiveDirectorySchemaMapper(serverName,userName,password);
                 userValidator = new UserValidator(schemaMapper);
             }
             try
             {
-                Domain domain = Domain.GetCurrentDomain();
-                string container = OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
-                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: domain.Name, container: container))//, accountName: "activeeng", password: "AC.369"))
+
+                string container = OUName.Split('/').Last(); //OUName.Replace("LDAP://", "");//Remove the LDAP from path of container
+                using (PrincipalContext principalContext = PrincipalFactory.CreatePrincipalContext(domainName: serverName, container: container, userName, password))
                 {
                     //Declare EventTrigger
                     //EventTrigger trigger = default(EventTrigger);
@@ -75,14 +83,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         var employee = basicData.Items.Where(m => m.AttributeName == "employeeID").Select(m => new { m.ColumnValue }).FirstOrDefault();
                         if (employee != null)
                         {
-                            user = UserManagement.FindUser(employee.ColumnValue, true);
+                            user = UserManagement.FindUser(employee.ColumnValue, serverName,userName,password,true);
                             employeeID = employee.ColumnValue;
                         }
                         else
                         {
                             var commonName = basicData.Items.Where(member => member.AttributeName == "cn").Select(m => new { m.ColumnValue }).FirstOrDefault();
 
-                            user = UserManagement.FindUser(commonName.ColumnValue);
+                            user = UserManagement.FindUser(commonName.ColumnValue,serverName,userName,password);
                             samAccountName = commonName.ColumnValue;
                         }
 
@@ -216,7 +224,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                             else
                                             {
                                                 userEntry.Properties[item.AttributeName].Add(item.ItemValue);
-                                                if(!userData.ContainsKey(item.AttributeName))
+                                                if (!userData.ContainsKey(item.AttributeName))
                                                     userData.Add(item.AttributeName, item.ItemValue);
                                             }
                                         }

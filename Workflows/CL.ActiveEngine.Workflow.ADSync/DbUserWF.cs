@@ -1,17 +1,21 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Package.Pagination;
+using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Workflow.ADSync
@@ -25,16 +29,22 @@ namespace CL.ActiveEngine.Workflow.ADSync
         private readonly ITaskService _taskService;
         private readonly IBackgroundTaskQueue _taskQueue;
         private readonly IServiceProvider _service;
-        public DbUserWF(ActiveContext context, ITaskService taskService, IBackgroundTaskQueue taskQueue, IServiceProvider services)
+        private readonly IApiReaderService _apiReader;
+        public DbUserWF(ActiveContext context, ITaskService taskService,
+            IBackgroundTaskQueue taskQueue,
+            IServiceProvider services,
+            IApiReaderService apiReader)
         {
             _context = context;
             _taskService = taskService;
             _taskQueue = taskQueue;
             _service = services;
+            _apiReader = apiReader;
         }
         public async Task StartProcessingAsync()
         {
-
+            //get domain settings
+            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
             //Load Driver Only one right now
             //Define Password generator
             var generator = PasswordFactory.CreatePasswordGenerator();
@@ -51,6 +61,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 || s.SyncStatus == SyncStatus.Completed).AsNoTracking().ToListAsync();
             foreach (var driver in driverList)
             {
+                //Check data source first
+                var datasource = driver.SyncDataSource;
+                if (datasource.DbType == DbType.API)
+                {
+
+                }
                 //First Build the connection
                 var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType,
                     driver.MapConnection());
@@ -101,40 +117,48 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 pageSize = 1000;
                 pages = Calculator.TotalPages(pageSize, totalRows);
-                //Load event data
-                //var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
-                //init event builder
-                //EventBuilder eventBuilder = null;
-                //Item Validation flag
 
-                //if (eventData != null)
-                //{
-                //    //eventBuilder = new EventBuilder();
-                //    //eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
-                //}
                 //Declare item Map
                 ItemMap itemMap = new ItemMap(_context);
                 for (int currentPage = lastPageSyncIndex; currentPage <= pages; currentPage++)
                 {
-
-                    PaginationSettingBuilder builder = new PaginationSettingBuilder();
-                    var paginationSettings = builder.SetColumnList(columnList)
-                        .SetDriver(driver)
-                        .SetPageSize(pageSize)
-                        .SetTransactionPage(currentPage)
-                        .SetTransactionType(transaction.SyncMode)
-                        .Build();
-
-                    var paginationData = PaginationFactory.CreateDataPagination(driver.SyncDataSource.DbType, connection.CreateCommand());
-                    var commandDb = paginationData.CreateDataPage(paginationSettings);
                     //Clear mapper list for each sync driver
                     mapperList.Clear();
 
-                    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb, generator);
+                    if (datasource.DbType == DbType.API)
+                    {
+                        if (transaction.SyncMode == SyncMode.Full)
+                        {
+                            var result = await _apiReader.FullSync(datasource.BaseAddress, driver.TableName, currentPage * pageSize, pageSize);
+                            result.MapColumns(syncColumns, driver, mapperList, generator);
+                        }
+                        else
+                        {
+                            var result = await _apiReader.PartialSync(datasource.BaseAddress, driver.TableName, driver.LastRun.Value, currentPage * pageSize, pageSize);
+                            result.MapColumns(syncColumns, driver, mapperList, generator);
+                        }
+                    }
+                    else
+                    {
+                        PaginationSettingBuilder builder = new PaginationSettingBuilder();
+                        var paginationSettings = builder.SetColumnList(columnList)
+                            .SetDriver(driver)
+                            .SetPageSize(pageSize)
+                            .SetTransactionPage(currentPage)
+                            .SetTransactionType(transaction.SyncMode)
+                            .Build();
 
-                    //Release the resourses;         
-                    paginationData.Dispose();
-                    commandDb.Dispose();
+                        var paginationData = PaginationFactory.CreateDataPagination(driver.SyncDataSource.DbType, connection.CreateCommand());
+                        var commandDb = paginationData.CreateDataPage(paginationSettings);
+
+
+                        await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb, generator);
+
+                        //Release the resourses;         
+                        paginationData.Dispose();
+                        commandDb.Dispose();
+                    }
+
                     //Create User builder
                     var userBbuilder = new UserBuilder();
                     //Create instance
@@ -142,13 +166,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     {
                         //var user = mapperList.Where(k => k.Key == "4400231").ToDictionary(x => x.Key, x => x.Value);
                         //if (user.Count > 0)
-                            await userBbuilder.CreateUserAsync(driver.OUName, mapperList, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
+                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList,
+                            _context, transaction,
+                            driver.ConstraintOption.Value, _taskService,
+                            _taskQueue, _service, domain.DomainName,
+                            domain.DelegationAccountName, domain.DelegationPassword);
                     }
-                    await UpdateSyncTransactionAsync(transaction, connection, currentPage);
+                    await UpdateSyncTransactionAsync(transaction, currentPage);
                 }
                 //Release the resourses
-
-                connection.Dispose();
+                if (connection != null)
+                    connection.Dispose();
                 //Now Close the transaction
                 await CloseTrnasactionForNextAsync(transaction);
             }
@@ -200,7 +228,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             await _context.SaveChangesAsync();
         }
 
-        private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, DbConnection connection, int currentPage)
+        private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, int currentPage)
         {
 
             syncTransaction.CurrentPage = currentPage;
@@ -209,9 +237,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
             await _context.SaveChangesAsync();
         }
 
-        private async Task<(SyncTransaction transaction, int totalRows)> InitExistSync(SyncDriver driver, DbConnection connection)
+        private async Task<(SyncTransaction transaction, int totalRows)> InitExistSync(SyncDriver driver,
+            DbConnection connection)
         {
             int totalRows = 0;
+            bool isFullSync = true;
             //Fist run the full sync if not exist
 
             //First check if there is a running transaction
@@ -220,68 +250,93 @@ namespace CL.ActiveEngine.Workflow.ADSync
             if (existedSync != null)
             {
                 if (existedSync.SyncMode == SyncMode.Full)
-                    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                    isFullSync = true;
                 else
                     //Get update counts
-                    totalRows = await TotalRowsUpdateAsync(connection, driver);
+                    isFullSync = false;
                 //Set sync started date
                 existedSync.SyncStarted = DateTime.Now;
-                return (existedSync, totalRows);
+                //return (existedSync, totalRows);
             }
             existedSync = await _context.SyncTransactions.Where(s => s.SyncDriverID == driver.SyncDriverID
                 && s.SyncStarted != null && s.SyncFinished == null).AsNoTracking().FirstOrDefaultAsync();
             if (existedSync != null)
             {
                 if (existedSync.SyncMode == SyncMode.Full)
-                    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                    isFullSync = true;   //totalRows = await TotalRowsAsync(connection, driver.TableName);
                 else
                     //Get update counts
-                    totalRows = await TotalRowsUpdateAsync(connection, driver);
-                return (existedSync, totalRows);
+                    isFullSync = false;  //totalRows = await TotalRowsUpdateAsync(connection, driver);
+                //return (existedSync, totalRows);
             }
-            return (null, 0);
+            if (existedSync == null)
+                return (null, 0);
+            //Now check datasource
+            if (driver.SyncDataSource.DbType == DbType.API)
+            {
+                var dataSource = driver.SyncDataSource;
+                //Get rows from api
+                totalRows = await _apiReader.CountPartial(dataSource.BaseAddress, driver.TableName, driver.RunAt ?? DateTime.Now);
+            }
+            else
+            {
+                if (isFullSync)
+                    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                else
+                    totalRows = await TotalRowsUpdateAsync(connection, driver);
+            }
+            return (existedSync, totalRows);
 
         }
         private async Task<(SyncTransaction transaction, int totalRows)> InitNewSync(SyncDriver driver, DbConnection connection)
         {
             int totalRows = 0;
+            var dataSource = driver.SyncDataSource;
             //Fist run the full sync if not exist          
             var newSync = await _context.SyncTransactions
             .Where(s => s.SyncDriverID == driver.SyncDriverID)
             .OrderByDescending(s => s.SyncTransactionID)
             .FirstOrDefaultAsync();
+            SyncMode syncMode = SyncMode.Full;//Default value;
             if (newSync == null)
             {
-                totalRows = await TotalRowsAsync(connection, driver.TableName);
-                newSync = new SyncTransaction
+                if (dataSource.DbType == DbType.API)
                 {
-                    SyncDriverID = driver.SyncDriverID,
-                    SyncStarted = DateTime.Now,
-                    CurrentPage = 0,
-                    SyncMode = SyncMode.Full
-                };
-                _context.SyncTransactions.Add(newSync);
-                return (newSync, totalRows);
+                    totalRows = await _apiReader.CountFull(dataSource.BaseAddress, driver.TableName);
+                }
+                else
+                    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                syncMode = SyncMode.Full;
             }
             else
             {
                 //Create partial sync
-                totalRows = await TotalRowsUpdateAsync(connection, driver);
-                newSync = new SyncTransaction
+                //Check DataSource
+                if (dataSource.DbType == DbType.API)
                 {
-                    SyncDriverID = driver.SyncDriverID,
-                    SyncStarted = DateTime.Now,
-                    SyncMode = SyncMode.Partial,
-                    CurrentPage = 0,
-                };
-                _context.SyncTransactions.Add(newSync);
-                //await _context.SaveChangesAsync();
-                return (newSync, totalRows);
+                    totalRows = await _apiReader.CountPartial(dataSource.BaseAddress, driver.TableName, driver.LastRun.Value);
+                }
+                else
+                    totalRows = await TotalRowsUpdateAsync(connection, driver);
+                syncMode = SyncMode.Partial;
+                //newSync = new SyncTransaction
+                //{
+                //    SyncDriverID = driver.SyncDriverID,
+                //    SyncStarted = DateTime.Now,
+                //    SyncMode = SyncMode.Partial,
+                //    CurrentPage = 0,
+                //};
             }
-            //Run full sync if none of above exist
-
-
-
+            newSync = new SyncTransaction
+            {
+                SyncDriverID = driver.SyncDriverID,
+                SyncStarted = DateTime.Now,
+                SyncMode = syncMode,
+                CurrentPage = 0,
+            };
+            _context.SyncTransactions.Add(newSync);
+            //await _context.SaveChangesAsync();
+            return (newSync, totalRows);
 
 
         }

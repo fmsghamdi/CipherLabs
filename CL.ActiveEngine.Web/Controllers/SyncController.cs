@@ -635,27 +635,19 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> SyncNow(IndividualSync individualSync)
         {
             //Load sync driver
-            var driver = _context.SyncDrivers.Include(s => s.SyncDataSource)
+            var driver =await _context.SyncDrivers.Include(s => s.SyncDataSource)
                 .Where(s => s.SyncDriverID == individualSync.SyncID)
-                .FirstOrDefault();
-            //Declare ItemMap
+                .FirstOrDefaultAsync();
+
+            //Declare domain settings
+            var domainSettings =await _context.DomainSettings.FirstOrDefaultAsync();
 
 
 
 
             //Start sync user
             var userBbuilder = new UserBuilder();
-            //Load Events
-            //var eventData = await _context.SyncEvents.Where(e => e.SyncDriverID == driver.SyncDriverID).FirstOrDefaultAsync();
-            //init event builder
-            //EventBuilder eventBuilder = null;
-            //Item Validation flag
-            // await GetItemAsync(driver, individualSync.PrimaryKey);
-            //if (eventData != null)
-            //{
-            //    eventBuilder = new EventBuilder();
-            //    eventBuilder.SetAssemblyName(eventData.EventPath, eventData.NameSpace);
-            //}
+      
             var itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
             //Release the objects           
             //Create instance
@@ -672,7 +664,11 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
                 //Create user
-                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, transaction, driver.ConstraintOption.Value, _taskService, _taskQueue, _service);
+                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, 
+                    transaction, driver.ConstraintOption.Value,
+                    _taskService, _taskQueue, _service,
+                    domainSettings.DomainName,domainSettings.DelegationAccountName,
+                    domainSettings.DelegationPassword);
                 //update transaction sync end
                 transaction.SyncFinished = DateTime.Now;
 

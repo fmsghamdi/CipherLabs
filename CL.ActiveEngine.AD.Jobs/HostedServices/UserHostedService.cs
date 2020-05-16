@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Services;
@@ -35,10 +36,11 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
                 var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
                 //Get service from service collection
                 var taskService = scope.ServiceProvider.GetRequiredService<ITaskService>();
+                var apiReader = scope.ServiceProvider.GetRequiredService<IApiReaderService>();
                 //Get the Queue service
                 var queueService = scope.ServiceProvider.GetRequiredService<IBackgroundTaskQueue>();
                 var factory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
-                DbUserWF workflow = new DbUserWF(context,taskService,queueService,Services);
+                DbUserWF workflow = new DbUserWF(context,taskService,queueService,Services,apiReader);
                 await workflow.StartProcessingAsync();
                 //Start timer      
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));

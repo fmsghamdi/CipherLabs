@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.AD.Jobs.HostedServices;
 using CL.ActiveEngine.AD.Jobs.Queues;
+using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using Microsoft.AspNetCore.Builder;
@@ -25,15 +26,16 @@ namespace CL.ActiveEngine.AD.Jobs
             //Adding User Hosted services
             services.AddHostedService<UserHostedService>();
             //Adding Queue Receiver Hosted Service
-            services.AddHostedService<ReceiverHostedService>();
-            //Adding Queue Hosted service
-            services.AddHostedService<QueuedHostedService>();
+            //services.AddHostedService<ReceiverHostedService>();
+            ////Adding Queue Hosted service
+            //services.AddHostedService<QueuedHostedService>();
             //Adding Singelton Queue
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
             //Adding HttpClient
             services.AddHttpClient<ITaskService, TaskWriterService>();
+            services.AddHttpClient<IApiReaderService, ApiReaderService>();
             services.AddScoped<IQueueService, TaskQueueService>();
             //Add Context to read the data
             //services.AddActiveEngineContext    

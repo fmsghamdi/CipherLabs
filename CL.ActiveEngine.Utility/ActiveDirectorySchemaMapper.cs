@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Text;
@@ -10,13 +11,25 @@ namespace CL.ActiveEngine.Utility
     public class ActiveDirectorySchemaMapper
     {
         readonly List<ActiveDirectoryProperty> DirectoryProperties;
-        public ActiveDirectorySchemaMapper()
+        readonly string serverName, userName, password;
+        public ActiveDirectorySchemaMapper(string serverName,string userName,string password)
         {
             DirectoryProperties = new List<ActiveDirectoryProperty>();
+            this.serverName = serverName;
+            this.userName = userName;
+            this.password = password;
         }
         public List<ActiveDirectoryProperty> MapActiveDirectoryProperty(DirectoryContextType contextType)
         {
-            var _context = new DirectoryContext(contextType);
+            
+            string connectedServer = string.Empty;
+            using(PrincipalContext principalContext =
+                new PrincipalContext(ContextType.Domain, serverName, userName, password))
+            {
+                connectedServer = principalContext.ConnectedServer;
+            }
+            //new DirectoryEntry($"LDAP://{pc.ConnectedServer}/{domainPath}", domain.DelegationAccountName, domain.DelegationPassword);
+            var _context = new DirectoryContext(contextType, serverName, userName, password);
             using (var schema = ActiveDirectorySchema.GetSchema(_context))
             {
 
@@ -37,6 +50,7 @@ namespace CL.ActiveEngine.Utility
                     }
                 }
             }
+       
             return DirectoryProperties;
         }
     }

@@ -1,10 +1,14 @@
 ﻿using CL.ActiveEngine.Core.Models.Connectors;
 using CL.Entity.SyncAD.Hooks;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -48,6 +52,51 @@ namespace CL.ActiveEngine.Core.Connectors
                 var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 return content;
             }
+        }
+
+        public async Task<int> CountPartial(string apiAddress, string viewName,DateTime timeStamp)
+        {
+            //Declare PartialCounter instance
+            PartialCounter counter = new PartialCounter();
+            counter.ViewName = viewName;
+            counter.TimeStamp = timeStamp;
+            var partialEndPoint = new Uri(new Uri(apiAddress), EndPointConstant.PartialCount);
+            var content = await PostDataAsync(counter, partialEndPoint).ConfigureAwait(false);
+            var totalRow = (JObject)JsonConvert.DeserializeObject<object>(content);
+            return totalRow["rows"].Value<int>();
+        }
+
+        public async Task<int> CountFull(string apiAddress, string viewName)
+        {
+            var fullCouncEndPoint = GetEndPoint(apiAddress, EndPointConstant.FullCount);
+            var content=await _httpClient.GetStringAsync(fullCouncEndPoint).ConfigureAwait(false);
+            //Deserilize contet
+            var totalRow = (JObject)JsonConvert.DeserializeObject<object>(content);
+            return totalRow["rows"].Value<int>();
+        }
+
+        public async Task<string> FullSync(string apiAddress, string viewName,int skip,int pageSize)
+        {
+            var fullSyncEndPoint = GetEndPoint(apiAddress, EndPointConstant.FullSync);
+            DataPagination dataPagination = new DataPagination();
+            dataPagination.ViewName = viewName;
+            dataPagination.PageSize = pageSize;
+            dataPagination.Skip = skip;
+            var content = await PostDataAsync(dataPagination, fullSyncEndPoint).ConfigureAwait(false);            
+            return content;
+        }
+      
+
+        public async Task<string> PartialSync(string apiAddress, string viewName, DateTime timestamp, int skip, int pageSize)
+        {
+            var fullSyncEndPoint = GetEndPoint(apiAddress, EndPointConstant.PartialSync);
+            DataPagination dataPagination = new DataPagination();
+            dataPagination.ViewName = viewName;
+            dataPagination.PageSize = pageSize;
+            dataPagination.TimeStamp = timestamp;
+            dataPagination.Skip = skip;
+            var content = await PostDataAsync(dataPagination, fullSyncEndPoint).ConfigureAwait(false);
+            return content;
         }
     }
 }

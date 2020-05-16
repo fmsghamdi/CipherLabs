@@ -14,41 +14,38 @@ namespace CL.ActiveEngine.Utility
         /// </summary>
         /// <param name="samAccountName"></param>
         /// <returns></returns>
-        public static UserPrincipal FindUser(string identity, bool useEmployeeID = false)
+        public static UserPrincipal FindUser(string identity,string serverName,string userName,string password, bool useEmployeeID = false)
         {
             UserPrincipal user;
-            using (Domain domain = DomainFactory.GetDomain())
+            //using (Domain domain = DomainFactory.GetDomain())
+            //{
+
+            using (PrincipalContext ctx = PrincipalFactory.CreatePrincipalContext(serverName,userName,password))
             {
-#if RunAsService
-                using (PrincipalContext ctx = PrincipalFactory.CreatePrincipalContext(domain.Name))
+
+
+                if (!useEmployeeID)
                 {
-#else
- using (PrincipalContext ctx =PrincipalFactory.CreatePrincipalContext(domain.Name, "activeeng", "AC.369"))
+                    user = UserPrincipal.FindByIdentity(ctx, IdentityType.SamAccountName, identity);
+                    return user;
+                }
+                else
                 {
-                    
-#endif
-                    if (!useEmployeeID)
+                    using (user = new UserPrincipal(ctx))
                     {
-                        user = UserPrincipal.FindByIdentity(ctx, IdentityType.SamAccountName, identity);
-                        return user;
-                    }
-                    else
-                    {
-                        using (user = new UserPrincipal(ctx))
+                        using (PrincipalSearcher ps = new PrincipalSearcher())
                         {
-                            using (PrincipalSearcher ps = new PrincipalSearcher())
-                            {
-                                user.EmployeeId = identity;
-                                ps.QueryFilter = user;
-                                var result = ps.FindOne();
-                                return result as UserPrincipal;
-                            }
+                            user.EmployeeId = identity;
+                            ps.QueryFilter = user;
+                            var result = ps.FindOne();
+                            return result as UserPrincipal;
                         }
                     }
-
                 }
+
+                //}
             }
         }
-        
+
     }
 }
