@@ -98,5 +98,34 @@ namespace CL.ActiveEngine.Core.Connectors
             var content = await PostDataAsync(dataPagination, fullSyncEndPoint).ConfigureAwait(false);
             return content;
         }
+
+        public async Task<string[]> FindItem(string appirAddress, string viewName)
+        {
+            var findEndPoint = GetEndPoint(appirAddress.Replace("metadata", "search"),string.Empty);
+            var response = await PostDataAsync(viewName, findEndPoint).ConfigureAwait(false);
+            var content=JsonConvert.DeserializeObject<string[]>(response);
+            return content;
+        }
+
+        public async Task<string> Query(string apiAddress, string viewNam, string itemName, string queryValue)
+        {
+            var queryEndPoint = GetEndPoint(apiAddress.Replace("metadata", "search"), EndPointConstant.Query);
+            var query = new QueryItem();
+            query.ItemName = itemName;
+            query.Query = queryValue;
+            query.ViewName = viewNam;
+            var response = await PostDataAsync(query, queryEndPoint).ConfigureAwait(false);
+            return response;
+        }   
+        public async Task<string> ItemDetail(string apiAddress, string viewNam, string itemName, string queryValue)
+        {
+            var itemDetailEndPoint = GetEndPoint(apiAddress.Replace("metadata", "search"), EndPointConstant.ItemDetail);
+            var query = new QueryItem();
+            query.ItemName = itemName;
+            query.Query = queryValue;
+            query.ViewName = viewNam;
+            var response = await PostDataAsync(query, itemDetailEndPoint).ConfigureAwait(false);
+            return response;
+        }
     }
 }

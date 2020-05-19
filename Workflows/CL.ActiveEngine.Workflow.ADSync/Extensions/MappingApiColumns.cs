@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Find;
 using CL.Entity.SyncAD;
 using Newtonsoft.Json.Linq;
 using PasswordGenerator;
@@ -14,9 +15,9 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
 {
     public static class MappingApiColumns
     {
-        public static Dictionary<string,BasicData> MapColumns(this string content,
+        public static Dictionary<string, BasicData> MapColumns(this string content,
             IEnumerable<ColumnAttributeMapping> syncColumns,
-            SyncDriver driver, 
+            SyncDriver driver,
             Dictionary<string, BasicData> mapperList,
             IPassword generator)
         {
@@ -46,10 +47,10 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
                                 break;
                             }
                             columnBuilder.Append(column.Prefix);
-                            columnBuilder.Append(GetValue(item,ccol));
+                            columnBuilder.Append(GetValue(item, ccol));
                             //Append the values of each col in seprate
                             if (cols.Count() > 1)
-                                map.AddItem(ccol, GetValue(item,ccol));
+                                map.AddItem(ccol, GetValue(item, ccol));
                             if (colIndex < cols.Count())
                                 columnBuilder.Append(" ");
                             colIndex++;
@@ -81,7 +82,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
                     if (driver.PasswordType == PaswordTypeOption.Fixed)
                         basicData.Password = driver.PasswordFixedValue;
                     else if (driver.PasswordType == PaswordTypeOption.Pattern)
-                        basicData.Password = string.Concat(driver.PasswordSuffix,GetValue(item,driver.PasswordSuffixValue));
+                        basicData.Password = string.Concat(driver.PasswordSuffix, GetValue(item, driver.PasswordSuffixValue));
                     else
                     {
 
@@ -89,21 +90,110 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
                     }
 
                 }
-                if (!mapperList.ContainsKey(GetValue(item,driver.PKName)) && ItemValid)
+                if (!mapperList.ContainsKey(GetValue(item, driver.PKName)) && ItemValid)
                 {
-                    
 
-                    mapperList.Add(GetValue(item,driver.PKName), basicData);
+
+                    mapperList.Add(GetValue(item, driver.PKName), basicData);
                     //if (!runAsJob) //If run from job no need for entryDate and editDate
                     //    return (reader[driver.OrderByName], reader[driver.UpdateChekerName]);
                 }
             }
             return null;
         }
+        public static bool MapItemColumns(this string content, BasicData basicData
+            , IEnumerable<ColumnAttributeMapping> syncColumns, SyncDriver driver)
+        {
+            //Parse Content 
+            var jsonItem = JObject.Parse(content);
+            bool itemValid;
 
+            //Set default value for item valid
+            itemValid = true;
+
+            basicData.Items = new List<DbMapperAD>();
+
+            //Added Entry Date
+            DbMapperAD map = new DbMapperAD();
+            map.ColumnName = driver.OrderByName;
+            map.ColumnValue = GetValue(jsonItem, driver.OrderByName);
+
+            basicData.Items.Add(map);
+            //Added update date
+            map = new DbMapperAD();
+            map.ColumnName = driver.UpdateChekerName;
+            map.ColumnValue = GetValue(jsonItem, driver.UpdateChekerName);
+            basicData.Items.Add(map);
+
+            foreach (var column in syncColumns)
+            {
+                map = new DbMapperAD();
+                StringBuilder columnBuilder = new StringBuilder();
+                var cols = column.ColumnName.Split(',');
+                map.ColumnName = column.ColumnName;
+                int colIndex = 1;
+                foreach (var ccol in cols)
+                {
+                    //Check if item is valid or Noe
+                    if (column.MinLength.HasValue)
+                    {
+                        var itemValue = GetValue(jsonItem, column.ColumnName); //Get the value
+                                                                               //Then check if value null or not
+                        if (!string.IsNullOrEmpty(itemValue) && itemValue.Length < column.MinLength)
+                        {
+                            itemValid = false;
+                            map.IsValid = itemValid;
+                        }
+                    }
+
+                    if (column.DynamicType == true) //Mean value from db
+                    {
+                        columnBuilder.Append(GetValue(jsonItem, ccol));
+                        //Append the values of each col in seprate
+                        if (cols.Count() > 1)
+                            map.AddItem(ccol, GetValue(jsonItem, ccol));
+                        if (colIndex < cols.Count())
+                            columnBuilder.Append(" ");
+                        colIndex++;
+                    }
+                    else //static Value
+                    {
+                        columnBuilder.Append(ccol);
+                    }
+                }
+                map.ColumnValue = columnBuilder.ToString();
+                map.AttributeName = column.AttributeName;
+                map.ItemName = column.ItemName;
+                map.MinLengthe = column.MinLength;
+                basicData.Items.Add(map);
+            }
+            return itemValid;
+        }
+        public static List<ItemData> MapFindColumns(this string content, int syncID, string itemName,
+            string createdAt, string updateAt)
+        {
+            var result = JArray.Parse(content).Children<JObject>();
+            var itemList = new List<ItemData>();
+            foreach (var item in result)
+            {
+                var data = new ItemData();
+                data.SyncDriverID = syncID;
+                data.CreatedAt = GetValueDate(item, createdAt);
+                data.UpdatedAt = GetValueDate(item, updateAt);
+                data.ItemName = itemName.ToUpper();
+                data.ItemValue = GetValue(item, itemName);
+                itemList.Add(data);
+            }
+            return itemList;
+        }
         private static string GetValue(JObject item, string columnName)
         {
             return item.GetValue(columnName, StringComparison.OrdinalIgnoreCase)?.Value<string>();
         }
+        private static DateTime? GetValueDate(JObject item, string columnName)
+        {
+            return item.GetValue(columnName, StringComparison.OrdinalIgnoreCase)?.Value<DateTime>();
+        }
+
     }
 }

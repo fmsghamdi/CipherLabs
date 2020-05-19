@@ -24,7 +24,7 @@
                             </a>
                         </li>
                         <li>
-                            <a  class="selected">
+                            <a class="selected">
                                 <span class="step_no">2</span>
                                 <span class="step_descr">
                                     Step 2<br />
@@ -33,7 +33,7 @@
                             </a>
                         </li>
                         <li>
-                            <a  class="done">
+                            <a class="done">
                                 <span class="step_no">3</span>
                                 <span class="step_descr">
                                     Step 3<br />
@@ -42,7 +42,7 @@
                             </a>
                         </li>
                         <li>
-                            <a  class="done">
+                            <a class="done">
                                 <span class="step_no">4</span>
                                 <span class="step_descr">
                                     Step 4<br />
@@ -110,13 +110,13 @@
             </div>
 
             <div class="text-right">
-                <a asp-action="index"  class="buttonPrevious btn btn-primary">Previous</a>
+                <a asp-action="index" class="buttonPrevious btn btn-primary">Previous</a>
                 <a asp-action="settings" asp-route-id="@syncID" data-sync-id="@ViewBag.DataSourceID" id="saveMapping" class="btn btn-success">Next</a>
             </div>
         </div>
     </div>
     <!--Modal-->
-    <div class="modal fade" id="exampleModal"  role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <form method="post" id="mappingForm" asp-action="addmapping" asp-route-id="@syncID">
                 <div class="modal-content">
@@ -161,8 +161,10 @@
             //Fetch coloumns
             $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
                 $("#columns").html(data);
+            }).done(function () {
+                $("#exampleModal").modal("show");
             });
-            $("#exampleModal").modal("show");
+
         });
         $(".edit").click(function () {
             var mapID = $(this).data("item-id");
@@ -171,7 +173,7 @@
             }).done(function () {
                 $("#exampleModal").modal("show");
             });
-          
+
         });
 
         //----Ajax Complete----//
@@ -214,7 +216,7 @@
             });
             $("#dbCols").select2({
                 width: '100%',
-                placeholder: 'Select Column',              
+                placeholder: 'Select Column',
                 allowClear: true
             });
 

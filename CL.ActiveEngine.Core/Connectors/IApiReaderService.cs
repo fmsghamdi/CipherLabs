@@ -15,5 +15,8 @@ namespace CL.ActiveEngine.Core.Connectors
         Task<int> CountFull(string apiAddress, string viewName);
         Task<string> FullSync(string apiAddress, string viewName, int skip, int pageSize);
         Task<string> PartialSync(string apiAddress, string viewName, DateTime timestamp, int skip, int pageSize);
+        Task<string[]> FindItem(string appirAddress, string viewName);
+        Task<string> Query(string apiAddress, string viewNam, string itemName, string queryValue);
+        Task<string> ItemDetail(string apiAddress, string viewNam, string itemName, string queryValue);
     }
 }

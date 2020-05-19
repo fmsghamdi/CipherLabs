@@ -1,9 +1,12 @@
-﻿using CL.ActiveEngine.Core.Data;
+﻿using CL.ActiveEngine.Core.Connectors;
+using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Find;
 using CL.ActiveEngine.Web.Models;
+using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.Entity.SyncAD;
+using CL.Entity.SyncAD.Hooks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -21,9 +24,11 @@ namespace CL.ActiveEngine.Web.Controllers
     public class FindController : Controller
     {
         private readonly ActiveContext _context;
-        public FindController(ActiveContext context)
+        private readonly IApiReaderService _apiReader;
+        public FindController(ActiveContext context, IApiReaderService apiReader)
         {
             _context = context;
+            _apiReader = apiReader;
         }
         public async Task<IActionResult> Index()
         {
@@ -37,38 +42,60 @@ namespace CL.ActiveEngine.Web.Controllers
             if (query.SyncName == 0 || string.IsNullOrEmpty(query.ItemName) || string.IsNullOrEmpty(query.KeyWord))
                 return View();
             //Get Table Name
-            var syncDriver = _context.SyncDrivers//.Include(s => s.SyncDataSource)
+            var syncDriver = _context.SyncDrivers
+                .Include(s => s.SyncDataSource)
                 .Where(s => s.SyncDriverID == query.SyncName)
-                .Select(s => new { s.OrderByName, s.UpdateChekerName, s.PKName, s.TableName, s.SyncDataSource })
-                .FirstOrDefault();
-            List<ItemData> data = new List<ItemData>();
-            //1- Define Connection
-            using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
-            {
-                //2- Define Command
-                using (var command = connection.CreateCommand())
+                .Select(s => new
                 {
-                    //3- Define View
-                    var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByLikeView;
-                    command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord.Trim());
-                    //command.CommandText = "select top 20 EMPLOYEE_ID,ENTRY_DATE,UPDATE_DATE from Staff_View where EMPLOYEE_ID  =4340643";
+                    s.SyncDataSource.DbType,
+                    s.SyncDataSource.BaseAddress,
+                    s.OrderByName,
+                    s.UpdateChekerName,
+                    s.PKName,
+                    s.TableName,
+                    s.SyncDataSource,
+                    s.SyncDriverID
+                }).FirstOrDefault();
 
-                    //Get Parameter provider                                      
-                    //command.Parameters.Add(parm);
-                    var reader = await command.ExecuteReaderAsync();
-                    while (reader.Read())
+            List<ItemData> data = new List<ItemData>();
+            //Check DataType of DataSource
+            if (syncDriver.DbType == DbType.API)
+            {
+                var result = await _apiReader.Query(syncDriver.BaseAddress, syncDriver.TableName,
+                    query.ItemName, query.KeyWord);
+                data = result.MapFindColumns(syncDriver.SyncDriverID, query.ItemName,
+                    syncDriver.OrderByName, syncDriver.UpdateChekerName);
+            }
+            else
+            {
+                //1- Define Connection
+                using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
+                {
+                    //2- Define Command
+                    using (var command = connection.CreateCommand())
                     {
-                        // string pkName = reader[syncDriver.PKName].ToString();
-                        data.Add(new ItemData
+                        //3- Define View
+                        var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByLikeView;
+                        command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord.Trim());
+                        //command.CommandText = "select top 20 EMPLOYEE_ID,ENTRY_DATE,UPDATE_DATE from Staff_View where EMPLOYEE_ID  =4340643";
+
+                        //Get Parameter provider                                      
+                        //command.Parameters.Add(parm);
+                        var reader = await command.ExecuteReaderAsync();
+                        while (reader.Read())
                         {
-                            ItemName = syncDriver.PKName,
-                            ItemValue = reader[syncDriver.PKName].ToString(),
-                            CreatedAt = reader[syncDriver.OrderByName] as DateTime?,
-                            UpdatedAt = reader[syncDriver.UpdateChekerName] as DateTime?,
-                            SyncDriverID = query.SyncName
+                            // string pkName = reader[syncDriver.PKName].ToString();
+                            data.Add(new ItemData
+                            {
+                                ItemName = syncDriver.PKName,
+                                ItemValue = reader[syncDriver.PKName].ToString(),
+                                CreatedAt = reader[syncDriver.OrderByName] as DateTime?,
+                                UpdatedAt = reader[syncDriver.UpdateChekerName] as DateTime?,
+                                SyncDriverID = query.SyncName
 
 
-                        });
+                            });
+                        }
                     }
                 }
             }
@@ -81,155 +108,174 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Details(string id, int sync)
         {
             //Load PK from driver
-            var syncDriver = _context.SyncDrivers//.Include(s => s.SyncDataSource)
+            var syncDriver = await _context.SyncDrivers
+                .Include(s => s.SyncDataSource)
                .Where(s => s.SyncDriverID == sync)
-                .Select(s => new { s.OrderByName, s.UpdateChekerName, s.SyncDataSource, s.PKName, s.TableName })
-                .FirstOrDefault();
+                //.Select(s => new { s.OrderByName, s.UpdateChekerName, s.SyncDataSource, s.PKName, s.TableName })
+                .FirstOrDefaultAsync();
 
             //get ad name
             var syncColumns = _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == sync)
                 .ToList();
             var columnlist = string.Join(",", syncColumns.Select(s => s.ColumnName));
-            //Open Connection and get employeeID based on pk
-            using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
+
+            //Declare BasicItem
+            BasicData basicData = new BasicData();
+            bool itemValid = true;
+            if (syncDriver.SyncDataSource.DbType == DbType.API)
             {
-                using (var command = connection.CreateCommand())
+                var result = await _apiReader.ItemDetail(syncDriver.SyncDataSource.BaseAddress,
+                      syncDriver.TableName, syncDriver.PKName, id);
+                result.MapItemColumns(basicData, syncColumns, syncDriver);
+            }
+            else
+            {
+                //Open Connection and get employeeID based on pk
+                using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
                 {
-                    var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
-                    command.CommandText = string.Format(findDetailView, columnlist, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
-                    //Get Parameter provider 
-                    var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
-                    var parm = command.CreateParameter();
-                    parm.ParameterName = dbParameter;
-                    parm.Value = id;
-                    command.Parameters.Add(parm);
-                    var reader = await command.ExecuteReaderAsync();
-                    BasicData basicData = new BasicData();
-                    //Set ItemID (PK)
-                    basicData.ItemID = id;
-                    //Set tableName
-                    basicData.SyncID = sync;
-                    bool itemValid=true;
-                    while (reader.Read())
+                    using (var command = connection.CreateCommand())
                     {
-                        //Set default value for item valid
-                        itemValid = true;
+                        var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
+                        command.CommandText = string.Format(findDetailView, columnlist, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
+                        //Get Parameter provider 
+                        var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
+                        var parm = command.CreateParameter();
+                        parm.ParameterName = dbParameter;
+                        parm.Value = id;
+                        command.Parameters.Add(parm);
+                        var reader = await command.ExecuteReaderAsync();
 
-                        basicData.Items = new List<DbMapperAD>();
 
-                        //Added Entry Date
-                        DbMapperAD map = new DbMapperAD();
-                        map.ColumnName = syncDriver.OrderByName;
-                        map.ColumnValue = reader[syncDriver.OrderByName];
 
-                        basicData.Items.Add(map);
-                        //Added update date
-                        map = new DbMapperAD();
-                        map.ColumnName = syncDriver.UpdateChekerName;
-                        map.ColumnValue = reader[syncDriver.UpdateChekerName];
-                        basicData.Items.Add(map);
-
-                        foreach (var column in syncColumns)
+                        while (reader.Read())
                         {
-                            map = new DbMapperAD();
-                            StringBuilder columnBuilder = new StringBuilder();
-                            var cols = column.ColumnName.Split(',');
-                            map.ColumnName = column.ColumnName;
-                            int colIndex = 1;
-                            foreach (var ccol in cols)
-                            {
-                                //Check if item is valid or Noe
-                                if (column.MinLength.HasValue)
-                                {
-                                    var itemValue = reader[ccol] as string; //Get the value
-                                    //Then check if value null or not
-                                    if (!string.IsNullOrEmpty(itemValue) && itemValue.Length < column.MinLength)
-                                    {
-                                        itemValid = false;
-                                        map.IsValid = itemValid;
-                                    }
-                                }
+                            //Set default value for item valid
+                            itemValid = true;
 
-                                if (column.DynamicType == true) //Mean value from db
-                                {
-                                    columnBuilder.Append(reader[ccol]);
-                                    //Append the values of each col in seprate
-                                    if (cols.Count() > 1)
-                                        map.AddItem(ccol, reader[ccol]);
-                                    if (colIndex < cols.Count())
-                                        columnBuilder.Append(" ");
-                                    colIndex++;
-                                }
-                                else //static Value
-                                {
-                                    columnBuilder.Append(ccol);
-                                }
-                            }
-                            map.ColumnValue = columnBuilder.ToString();
-                            map.AttributeName = column.AttributeName;
-                            map.ItemName = column.ItemName;
-                            map.MinLengthe = column.MinLength;
+                            basicData.Items = new List<DbMapperAD>();
+
+                            //Added Entry Date
+                            DbMapperAD map = new DbMapperAD();
+                            map.ColumnName = syncDriver.OrderByName;
+                            map.ColumnValue = reader[syncDriver.OrderByName];
+
                             basicData.Items.Add(map);
-                        }
-                    }
-                    //Close the reader
-                    reader.Close();
-                    //Set View Bag
-                    ViewBag.ItemValid = itemValid;
-                    //Get employee ID
-                    var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
-                        .Select(i => i.ColumnValue).FirstOrDefault();
-                    using (PrincipalContext context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name))//, "activeeng", "AC.369"))
-                    {
-                        using (UserPrincipal user = new UserPrincipal(context))
-                        {
-                            // Create a PrincipalSearcher object to perform the search.
-                            using (PrincipalSearcher ps = new PrincipalSearcher())
-                            {
-                                //// Tell the PrincipalSearcher what to search for.
+                            //Added update date
+                            map = new DbMapperAD();
+                            map.ColumnName = syncDriver.UpdateChekerName;
+                            map.ColumnValue = reader[syncDriver.UpdateChekerName];
+                            basicData.Items.Add(map);
 
-                                user.EmployeeId = employeeID;
-                                ps.QueryFilter = user;
-                                //// Run the query. The query locates users 
-                                //// that match the supplied user principal object. 
-                                ///
-                                var adUser = ps.FindOne();
-                                if (adUser != null)
+                            foreach (var column in syncColumns)
+                            {
+                                map = new DbMapperAD();
+                                StringBuilder columnBuilder = new StringBuilder();
+                                var cols = column.ColumnName.Split(',');
+                                map.ColumnName = column.ColumnName;
+                                int colIndex = 1;
+                                foreach (var ccol in cols)
                                 {
-                                    ViewBag.ExistAD = true;
-                                    var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
-                                    foreach (var item in basicData.Items)
+                                    //Check if item is valid or Noe
+                                    if (column.MinLength.HasValue)
                                     {
-                                        if (item.ColumnName == syncDriver.OrderByName)
+                                        var itemValue = reader[ccol] as string; //Get the value
+                                                                                //Then check if value null or not
+                                        if (!string.IsNullOrEmpty(itemValue) && itemValue.Length < column.MinLength)
                                         {
-                                            item.AttributeName = "whenCreated";
-                                            item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                            itemValid = false;
+                                            map.IsValid = itemValid;
                                         }
-                                        else if (item.ColumnName == syncDriver.UpdateChekerName)
-                                        {
-                                            item.AttributeName = "whenChanged";
-                                            item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
-                                        }
-                                        else
-                                            item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    }
+
+                                    if (column.DynamicType == true) //Mean value from db
+                                    {
+                                        columnBuilder.Append(reader[ccol]);
+                                        //Append the values of each col in seprate
+                                        if (cols.Count() > 1)
+                                            map.AddItem(ccol, reader[ccol]);
+                                        if (colIndex < cols.Count())
+                                            columnBuilder.Append(" ");
+                                        colIndex++;
+                                    }
+                                    else //static Value
+                                    {
+                                        columnBuilder.Append(ccol);
                                     }
                                 }
-                                else
-                                {
-                                    //Set view bag to indicate the ad user is null or not
-                                    ViewBag.ExistAD = false;
-                                }
+                                map.ColumnValue = columnBuilder.ToString();
+                                map.AttributeName = column.AttributeName;
+                                map.ItemName = column.ItemName;
+                                map.MinLengthe = column.MinLength;
+                                basicData.Items.Add(map);
                             }
                         }
+                        //Close the reader
+                        reader.Close();
+
                     }
-                    //Load All Logs Bags
-                    ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == id)
-                        .OrderByDescending(s => s.CreateAt)
-                        .Take(20).ToListAsync();
-                    return PartialView("_ItemSearch", basicData);
                 }
             }
 
+            //Set ItemID (PK)
+            basicData.ItemID = id;
+            //Set tableName
+            basicData.SyncID = sync;
+            //Set View Bag
+            ViewBag.ItemValid = itemValid;
+            //Get employee ID
+            var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
+                .Select(i => i.ColumnValue).FirstOrDefault();
+            //Get domain settings
+            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
+            using (PrincipalContext context = new PrincipalContext(ContextType.Domain, domain.DomainName,
+                domain.DelegationAccountName,domain.DelegationPassword))
+            {
+                using (UserPrincipal user = new UserPrincipal(context))
+                {
+                    // Create a PrincipalSearcher object to perform the search.
+                    using (PrincipalSearcher ps = new PrincipalSearcher())
+                    {
+                        //// Tell the PrincipalSearcher what to search for.
+
+                        user.EmployeeId = employeeID;
+                        ps.QueryFilter = user;
+                        //// Run the query. The query locates users 
+                        //// that match the supplied user principal object. 
+                        ///
+                        var adUser = ps.FindOne();
+                        if (adUser != null)
+                        {
+                            ViewBag.ExistAD = true;
+                            var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
+                            foreach (var item in basicData.Items)
+                            {
+                                if (item.ColumnName == syncDriver.OrderByName)
+                                {
+                                    item.AttributeName = "whenCreated";
+                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                }
+                                else if (item.ColumnName == syncDriver.UpdateChekerName)
+                                {
+                                    item.AttributeName = "whenChanged";
+                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                }
+                                else
+                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                            }
+                        }
+                        else
+                        {
+                            //Set view bag to indicate the ad user is null or not
+                            ViewBag.ExistAD = false;
+                        }
+                    }
+                }
+            }
+            //Load All Logs Bags
+            ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == id)
+                .OrderByDescending(s => s.CreateAt)
+                .Take(20).ToListAsync();
+            return PartialView("_ItemSearch", basicData);
         }
         private async Task SetDriverBagAsync()
         {
@@ -247,6 +293,19 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             var syncDriver = await _context.SyncDrivers.Include(s => s.SyncDataSource)
                  .Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
+            var dataSource = syncDriver.SyncDataSource;
+            List<DbColumn> columnList = new List<DbColumn>();
+            if (dataSource.DbType == DbType.API)
+            {
+                var result = await _apiReader.FindItem(dataSource.BaseAddress, syncDriver.TableName);
+                columnList = result.Select(s => new DbColumn
+                {
+                    ColumnName = s,
+                    TableName = syncDriver.TableName
+                }
+                ).ToList();
+                return columnList;
+            }
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
             {
                 using (var command = connection.CreateCommand())
@@ -259,7 +318,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     parm.Value = syncDriver.TableName;
                     command.Parameters.Add(parm);
                     var reader = await command.ExecuteReaderAsync();
-                    List<DbColumn> columnList = new List<DbColumn>();
+
                     while (reader.Read())
                     {
                         columnList.Add(new DbColumn
