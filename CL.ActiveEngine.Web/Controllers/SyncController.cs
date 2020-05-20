@@ -646,7 +646,8 @@ namespace CL.ActiveEngine.Web.Controllers
 
             var dataSource = driver.SyncDataSource;
 
-            Dictionary<string, BasicData> itemList = new Dictionary<string, BasicData>();
+            // Tuple<Dictionary<string, BasicData>,object entryDate,object updatDate> itemList = new Dictionary<string, BasicData>();
+            Tuple<Dictionary<string, BasicData>, object, object> itemList;
             //Start sync user
             var userBbuilder = new UserBuilder();
             if (dataSource.DbType == DbType.API)
@@ -658,7 +659,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     .ToListAsync();
                 BasicData item = new BasicData();
                 var password = PasswordFactory.CreatePasswordGenerator();
-                result.MapColumn(syncColumns, driver, itemList, password);
+                itemList = result.MapColumn(syncColumns, driver, password);
 
                 //itemList.Add(individualSync.PrimaryKey, item);
             }
@@ -666,7 +667,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
             //Release the objects           
             //Create instance
-            if (itemList.Count > 0)
+            if (itemList.Item1.Count > 0)
             {
                 //Declare new synctransaction
                 var transaction = new SyncTransaction
@@ -679,7 +680,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
                 //Create user
-                await userBbuilder.CreateUserAsync(driver.OUName, itemList, _context,
+                await userBbuilder.CreateUserAsync(driver.OUName, itemList.Item1, _context,
                     transaction, driver.ConstraintOption.Value,
                     _taskService, _taskQueue, _service,
                     domainSettings.DomainName, domainSettings.DelegationAccountName,
@@ -691,26 +692,26 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             ViewBag.ItemValid = true;
             ViewBag.ExistAD = true;
-            var basicData = itemList.FirstOrDefault().Value;
+            var basicData = itemList.Item1.Values.FirstOrDefault();
             //Set basic data as column vale
             basicData.Items.ForEach(item =>
             {
                 if (item.AttributeName != "whenCreated" && item.AttributeName != "whenChanged")
                     item.AttributeValue = item.ColumnValue;
             });
-            //Set created date and update date
+            ////Set created date and update date
             var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
             entryDate.ColumnName = driver.OrderByName;
-            entryDate.ColumnValue = entryDate.AttributeValue;
+            entryDate.ColumnValue = itemList.Item2;
 
             var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
             updateDate.ColumnName = driver.UpdateChekerName;
-            updateDate.ColumnValue = updateDate.AttributeValue;
+            updateDate.ColumnValue = itemList.Item3;
             //Add logs
             ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == individualSync.PrimaryKey).OrderByDescending(s => s.CreateAt).Take(20).ToListAsync();
             return PartialView("_ItemSearch", basicData);
         }
-        public async Task<Dictionary<string, BasicData>> GetItemAsync(SyncDriver syncDriver, string itemID)
+        public async Task<Tuple<Dictionary<string, BasicData>, object, object>> GetItemAsync(SyncDriver syncDriver, string itemID)
         {
 
             //Declare MapperList
@@ -737,7 +738,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
                 var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator, false);
-                return mapperList;//, entryDate, editeDate);
+                return new Tuple<Dictionary<string, BasicData>, object, object>(mapperList, entryDate, editeDate);
 
             }
         }

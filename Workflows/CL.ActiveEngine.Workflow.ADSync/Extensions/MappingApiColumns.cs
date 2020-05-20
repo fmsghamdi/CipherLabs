@@ -31,18 +31,21 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
 
             }
         }
-        public static void MapColumn(this string content,
+        public static Tuple<Dictionary<string, BasicData>, object, object>
+            MapColumn(this string content,
            IEnumerable<ColumnAttributeMapping> syncColumns,
            SyncDriver driver,
-           Dictionary<string, BasicData> mapperList,
            IPassword generator)
         {
+            Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
             var item = JObject.Parse(content);
             BasicData basicData = new BasicData();
             basicData.Items = new List<DbMapperAD>();
             MapItem(item, syncColumns, basicData, generator, driver, mapperList);
-
-
+            //Adding Create/update date
+            var entryDate = GetValue(item, driver.OrderByName);
+            var updateDate = GetValue(item, driver.UpdateChekerName);
+            return new Tuple<Dictionary<string, BasicData>, object, object>(mapperList, entryDate, updateDate);
         }
         public static void MapItem(JObject item,
             IEnumerable<ColumnAttributeMapping> syncColumns, BasicData basicData,

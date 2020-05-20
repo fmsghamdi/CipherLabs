@@ -318,7 +318,19 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             userUpdated = DataUpdated(userEntry, itemlist);
                             //2- Exist the iteartion
                             if (!userUpdated)
+                            {
+                                basicData.Items.Add(new DbMapperAD
+                                {
+                                    AttributeName = "whenCreated",
+                                    AttributeValue = userEntry.Properties["whenCreated"]?.Value
+                                });
+                                basicData.Items.Add(new DbMapperAD
+                                {
+                                    AttributeName = "whenChanged",
+                                    AttributeValue = userEntry.Properties["whenChanged"]?.Value
+                                });
                                 continue;
+                            }
                             //Run the attribute length validation
                             foreach (var item in itemlist)
                             {
@@ -483,12 +495,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 basicData.Items.Add(new DbMapperAD
                                 {
                                     AttributeName = "whenCreated",
-                                    AttributeValue = userEntry.Properties["whenCreated"].Value
+                                    AttributeValue = userEntry.Properties["whenCreated"]?.Value
                                 });
                                 basicData.Items.Add(new DbMapperAD
                                 {
                                     AttributeName = "whenChanged",
-                                    AttributeValue = userEntry.Properties["whenChanged"].Value
+                                    AttributeValue = userEntry.Properties["whenChanged"]?.Value
                                 });
                                 //Dispose user
                                 user.Dispose();
