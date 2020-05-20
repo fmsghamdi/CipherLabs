@@ -480,6 +480,16 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, userData: userData);
                                 }
+                                basicData.Items.Add(new DbMapperAD
+                                {
+                                    AttributeName = "whenCreated",
+                                    AttributeValue = userEntry.Properties["whenCreated"].Value
+                                });
+                                basicData.Items.Add(new DbMapperAD
+                                {
+                                    AttributeName = "whenChanged",
+                                    AttributeValue = userEntry.Properties["whenChanged"].Value
+                                });
                                 //Dispose user
                                 user.Dispose();
                             }

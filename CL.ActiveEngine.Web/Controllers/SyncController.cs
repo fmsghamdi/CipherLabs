@@ -10,6 +10,7 @@ using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Core.ViewModel.Deprovision;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Workflow.ADSync;
+using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
@@ -350,7 +351,7 @@ namespace CL.ActiveEngine.Web.Controllers
             if (dataSource.DbType == DbType.API)
             {
                 var columns = await _apiReader.ReadColumns(dataSource.BaseAddress, syncData.TableName);
-                var numberColumns = columns.Where(c => c.DataType == DataCatalogType.Numer).OrderBy(c=>c.ColumnName)
+                var numberColumns = columns.Where(c => c.DataType == DataCatalogType.Numer).OrderBy(c => c.ColumnName)
                     .ToList();
                 foreach (var digit in numberColumns)
                 {
@@ -635,23 +636,37 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> SyncNow(IndividualSync individualSync)
         {
             //Load sync driver
-            var driver =await _context.SyncDrivers.Include(s => s.SyncDataSource)
+            var driver = await _context.SyncDrivers.Include(s => s.SyncDataSource)
+                .Include(s => s.SyncDataSource)
                 .Where(s => s.SyncDriverID == individualSync.SyncID)
                 .FirstOrDefaultAsync();
 
             //Declare domain settings
-            var domainSettings =await _context.DomainSettings.FirstOrDefaultAsync();
+            var domainSettings = await _context.DomainSettings.FirstOrDefaultAsync();
 
+            var dataSource = driver.SyncDataSource;
 
-
-
+            Dictionary<string, BasicData> itemList = new Dictionary<string, BasicData>();
             //Start sync user
             var userBbuilder = new UserBuilder();
-      
-            var itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
+            if (dataSource.DbType == DbType.API)
+            {
+                var result = await _apiReader.ItemDetail(dataSource.BaseAddress, driver.TableName, driver.PKName, individualSync.PrimaryKey);
+                //Get colmns
+                var syncColumns = await _context.ColumnAttributeMappings
+                    .Where(c => c.SyncDriverID == driver.SyncDriverID)
+                    .ToListAsync();
+                BasicData item = new BasicData();
+                var password = PasswordFactory.CreatePasswordGenerator();
+                result.MapColumn(syncColumns, driver, itemList, password);
+
+                //itemList.Add(individualSync.PrimaryKey, item);
+            }
+            else
+                itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
             //Release the objects           
             //Create instance
-            if (itemList.items.Count > 0)
+            if (itemList.Count > 0)
             {
                 //Declare new synctransaction
                 var transaction = new SyncTransaction
@@ -664,10 +679,10 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
                 //Create user
-                await userBbuilder.CreateUserAsync(driver.OUName, itemList.items, _context, 
+                await userBbuilder.CreateUserAsync(driver.OUName, itemList, _context,
                     transaction, driver.ConstraintOption.Value,
                     _taskService, _taskQueue, _service,
-                    domainSettings.DomainName,domainSettings.DelegationAccountName,
+                    domainSettings.DomainName, domainSettings.DelegationAccountName,
                     domainSettings.DelegationPassword);
                 //update transaction sync end
                 transaction.SyncFinished = DateTime.Now;
@@ -676,7 +691,7 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             ViewBag.ItemValid = true;
             ViewBag.ExistAD = true;
-            var basicData = itemList.items.FirstOrDefault().Value;
+            var basicData = itemList.FirstOrDefault().Value;
             //Set basic data as column vale
             basicData.Items.ForEach(item =>
             {
@@ -686,16 +701,16 @@ namespace CL.ActiveEngine.Web.Controllers
             //Set created date and update date
             var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
             entryDate.ColumnName = driver.OrderByName;
-            entryDate.ColumnValue = itemList.entryDate;
+            entryDate.ColumnValue = entryDate.AttributeValue;
 
             var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
             updateDate.ColumnName = driver.UpdateChekerName;
-            updateDate.ColumnValue = itemList.editDate;
+            updateDate.ColumnValue = updateDate.AttributeValue;
             //Add logs
             ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == individualSync.PrimaryKey).OrderByDescending(s => s.CreateAt).Take(20).ToListAsync();
             return PartialView("_ItemSearch", basicData);
         }
-        public async Task<(Dictionary<string, BasicData> items, object entryDate, object editDate)> GetItemAsync(SyncDriver syncDriver, string itemID)
+        public async Task<Dictionary<string, BasicData>> GetItemAsync(SyncDriver syncDriver, string itemID)
         {
 
             //Declare MapperList
@@ -722,7 +737,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
                 var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator, false);
-                return (mapperList, entryDate, editeDate);
+                return mapperList;//, entryDate, editeDate);
 
             }
         }
