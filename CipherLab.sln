@@ -23,6 +23,28 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Entities", "Entities", "{F9
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.Entity.SyncAD", "CL.Entity.SyncAD\CL.Entity.SyncAD.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UI", "UI", "{37AB4361-77BC-4B5E-97E7-ED516104655D}"
+EndProject
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "UI", "UI\", "{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}"
+	ProjectSection(WebsiteProperties) = preProject
+		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.0"
+		Debug.AspNetCompiler.VirtualPath = "/localhost_57980"
+		Debug.AspNetCompiler.PhysicalPath = "UI\"
+		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_57980\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.VirtualPath = "/localhost_57980"
+		Release.AspNetCompiler.PhysicalPath = "UI\"
+		Release.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_57980\"
+		Release.AspNetCompiler.Updateable = "true"
+		Release.AspNetCompiler.ForceOverwrite = "true"
+		Release.AspNetCompiler.FixedNames = "false"
+		Release.AspNetCompiler.Debug = "False"
+		VWDPort = "57980"
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -53,6 +75,10 @@ Global
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Release|Any CPU.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -61,6 +87,7 @@ Global
 		{AEF60DDF-D801-4469-BC6F-F2014BD57629} = {0EF7B8A1-6A3C-4A68-93CE-763C0BA68326}
 		{D37A5685-12F1-4B29-8F80-A33A0A02F556} = {1791C78F-6130-4049-A762-C4CF961D18CC}
 		{C224788E-554D-407C-84F8-C55CBF21800C} = {F943C6EC-4058-4C96-9712-E7D04FB54867}
+		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF} = {37AB4361-77BC-4B5E-97E7-ED516104655D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1B5E01A8-9E55-4D27-B599-9E9B2A7C176E}
