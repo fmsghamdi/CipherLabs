@@ -1,28 +1,48 @@
 ﻿@model CL.ActiveEngine.Core.Models.Find.FindQuery
 <form method="post">
-    <div class="col-md-3 col-sm-6 col-xs-12 form-group has-feedback">
-        <select asp-for="SyncName" asp-items="ViewBag.SyncList" class="form-control col-md-4 col-xs-12">
-            <option value="" selected disabled>Select Sync</option>
-        </select>
-    </div>
-    <div class="col-md-3 col-sm-6 col-xs-12 form-group has-feedback">
-        @if (ViewBag.ColumnList != null)
-        {
-            <select asp-items="ViewBag.ColumnList" asp-for="ItemName" class="form-control col-md-4 col-xs-12">
-                
-            </select>
-        }
-        else
-        {
-            <select  asp-for="ItemName" class="form-control col-md-4 col-xs-12">
-                <option value="" selected disabled>Select Column</option>
-            </select>
-        }
-    </div>
-    <div class="col-md-4 col-sm-6 col-xs-12 form-group has-feedback">
-        <input type="text" asp-for="KeyWord" class="form-control col-md-4 col-xs-12" />
-        <span class="input-group-btn">
-            <button class="btn btn-primary">Find</button>
-        </span>
+    <div class="mb-7">
+        <div class="row align-items-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="row align-items-center">
+                    <div class="col-md-4 my-2 my-md-0">
+                        <div class="d-flex align-items-center">
+                            <div class="col-lg-12 col-md-9 col-sm-12">
+                                <select asp-for="SyncName" asp-items="ViewBag.SyncList" class="form-control selectpicker">
+                                    <option value="" selected disabled>Select Job</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 my-2 my-md-0">
+                        <div class="d-flex align-items-center">
+                            <div class="col-lg-12 col-md-9 col-sm-12">
+                                @if (ViewBag.ColumnList != null)
+                                {
+                                    <select asp-items="ViewBag.ColumnList" asp-for="ItemName" data-live-search="true" class="form-control selectpicker">
+                                    </select>
+                                }
+                                else
+                                {
+                                    <select asp-for="ItemName" class="form-control selectpicker" data-live-search="true">
+                                        <option value="" selected disabled>Select Column</option>
+                                    </select>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 my-2 my-md-0">
+                        <div class="input-icon">
+                            <input asp-for="KeyWord" type="text" class="form-control" placeholder="Search...">
+                            <span>
+                                <i class="flaticon2-search-1 text-muted"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xl-4 mt-5 mt-lg-0">
+                <button class="btn btn-light-primary px-6 font-weight-bold">Search</button>
+            </div>
+        </div>
     </div>
 </form>

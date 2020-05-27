@@ -3,82 +3,71 @@
     var findResult = ViewBag.FindResult as CL.ActiveEngine.Core.Models.Find.FindQuery;
     ViewData["Title"] = "Find Item";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>Search Items</h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">
-                @{
-                    await Html.RenderPartialAsync("_FindQuery", findResult);
-                }
+<div class="card card-custom">
+    <div class="card-body">
+        @{
+            await Html.RenderPartialAsync("_FindQuery", findResult);
+        }
 
-                @if (Model != null)
-                {
-                    if (Model.Count == 20)
-                    {
-                        <div class="alert alert-info" role="alert">
-                            For matter of performnace results limited to 20 item !
-                        </div>
-                    }
-                    <div>
-                        <table class="table table-striped jambo_table bulk_action">
-                            <thead>
-                                <tr>
-                                    <th>Item Name</th>
-                                    <th>Item Value</th>
-                                    <th>Created At</th>
-                                    <th>Modified At</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
+        @if (Model != null)
+        {
+            if (Model.Count == 20)
+            {
+                <div class="alert alert-info" role="alert">
+                    For matter of performnace results limited to 20 item !
+                </div>
+            }
+            <div>
+                <table class="table table-striped jambo_table bulk_action">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Item Value</th>
+                            <th>Created At</th>
+                            <th>Modified At</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
 
-                                @foreach (var item in Model)
-                                {
-                                    <tr>
-                                        <td>@item.ItemName</td>
-                                        <td>@item.ItemValue</td>
-                                        <td>@item.CreatedAt</td>
-                                        <td>@item.UpdatedAt</td>
-                                        <td> <a data-toggle="tooltip" data-placement="top" data-item-id="@item.ItemValue" data-item-sync="@item.SyncDriverID" title="More details" class="btn btn-primary more"><span class="fa fa-edit"></span></a></td>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.ItemName</td>
+                                <td>@item.ItemValue</td>
+                                <td>@item.CreatedAt</td>
+                                <td>@item.UpdatedAt</td>
+                                <td> <a data-toggle="tooltip" data-placement="top" data-item-id="@item.ItemValue" data-item-sync="@item.SyncDriverID" title="More details" class="btn btn-primary more"><span class="fa fa-edit"></span></a></td>
 
-                                    </tr>
-                                }
+                            </tr>
+                        }
 
-                            </tbody>
-                        </table>
-                        <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-lg" role="document">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="exampleModalLabel">Search results</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div id="form"></div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                    </div>
-                                </div>
-
+                    </tbody>
+                </table>
+                <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Search results</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="form"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                             </div>
                         </div>
+
                     </div>
-                }
+                </div>
             </div>
-        </div>
+        }
     </div>
 </div>
-
 @section Scripts{
-    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
-    <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $("#SyncName").change(function () {
             var id = $(this).val();
@@ -91,6 +80,9 @@
                     //Append the option to our Select element.
                     $("#ItemName").append(option);
                 });
+            }).done(function () {
+                //refresh selectpicker
+                $("#ItemName").selectpicker('refresh');
             });
         });
         $(".more").click(function () {
@@ -104,7 +96,6 @@
             });
 
         });
-        $("#ItemName").select2();
         //Create Sync Now
         $(document).ajaxComplete(function () {
             $("#syncNow").off('click').on('click', function () {
