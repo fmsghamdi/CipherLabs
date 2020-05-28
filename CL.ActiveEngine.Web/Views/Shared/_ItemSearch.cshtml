@@ -58,6 +58,10 @@
                             <div class="alert-icon"><i class="flaticon-warning"></i></div>
                             <div class="alert-text">User does not exist in Active Directory !</div>
                         </div>
+                        <a href="#" id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" class="btn btn-primary mr-3">
+                            <i class="flaticon2-refresh-1"></i> Synchronize
+                        </a>
+                        <button type="reset" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                     </div>
                 }
             }
@@ -123,11 +127,13 @@
                 }
             </div>
         }
-        @*<input id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" type="button" class="btn btn-primary" value="Sync Now" />*@
-        <a href="#" id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" class="btn btn-primary mr-3">
-            <i class="flaticon2-refresh-1"></i> Synchronize
-        </a>
-        <button type="reset" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        @if (ViewBag.ExistAD)
+        {
+            <a href="#" id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" class="btn btn-primary mr-3">
+                <i class="flaticon2-refresh-1"></i> Synchronize
+            </a>
+            <button type="reset" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        }
     </div>
     <div class="tab-pane fade" id="transactions" role="tabpanel" aria-labelledby="profile-tab">
         <table class="table table-striped jambo_table bulk_action">

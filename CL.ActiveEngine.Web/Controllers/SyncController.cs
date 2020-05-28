@@ -709,6 +709,8 @@ namespace CL.ActiveEngine.Web.Controllers
             updateDate.ColumnValue = itemList.Item3;
             //Add logs
             ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == individualSync.PrimaryKey).OrderByDescending(s => s.CreateAt).Take(20).ToListAsync();
+            //Set SyncDriver ID
+            basicData.SyncID = driver.SyncDriverID;
             return PartialView("_ItemSearch", basicData);
         }
         public async Task<Tuple<Dictionary<string, BasicData>, object, object>> GetItemAsync(SyncDriver syncDriver, string itemID)

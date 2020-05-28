@@ -114,9 +114,14 @@
             $("#syncNow").off('click').on('click', function () {
                 var syncID = $(this).data("sync-id");
                 var pk = $(this).data("item-id");
+                $(this).children('i').removeClass('flaticon2-refresh-1');
+                $(this).children('i').addClass('spinner-border spinner-border-sm');
                 $.post("/sync/syncnow", { SyncID: syncID, PrimaryKey: pk }).done(function (data) {
                     $("#item_datatable").html(data);
                     $("#datatable_modal").modal("show");
+                }).done(function () {
+                    $(this).children('i').addClass('flaticon2-refresh-1');
+                    $(this).children('i').removeClass('spinner-border spinner-border-sm');
                 });
             });
         });

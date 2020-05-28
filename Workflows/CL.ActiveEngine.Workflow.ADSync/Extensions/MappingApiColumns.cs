@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -211,7 +212,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
         }
         private static DateTime? GetValueDate(JObject item, string columnName)
         {
-            return item.GetValue(columnName, StringComparison.OrdinalIgnoreCase)?.Value<DateTime>();
+            var itemVal= item.GetValue(columnName, StringComparison.OrdinalIgnoreCase)?.Value<DateTime?>();
+            return itemVal;
         }
 
     }
