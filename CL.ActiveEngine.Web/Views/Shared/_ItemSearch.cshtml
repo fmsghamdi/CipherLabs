@@ -1,168 +1,187 @@
 ﻿@model CL.Entity.SyncAD.BasicData
 @{
+
     var logs = ViewBag.Logs as List<SyncLog>;
     int rowSeq = 1;
 }
-<div class="" role="tabpanel" data-example-id="togglable-tabs">
-    <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-        <li role="presentation" class="active">
-            <a href="#tab_content1" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Item Details</a>
-        </li>
-        <li role="presentation" class="">
-            <a href="#tab_content2" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Transactions history</a>
-        </li>
-    </ul>
-    <div id="myTabContent" class="tab-content">
-        <div role="tabpanel" class="tab-pane fade active in" id="tab_content1" aria-labelledby="home-tab">
-            <div class="row">
 
-                @if (!ViewBag.ItemValid)
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" id="home-tab" data-toggle="tab" href="#home">
+            <span class="nav-icon">
+                <i class="flaticon2-chat-1"></i>
+            </span>
+            <span class="nav-text">Item Details</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="profile-tab" data-toggle="tab" href="#transactions" aria-controls="profile">
+            <span class="nav-icon">
+                <i class="flaticon2-layers-1"></i>
+            </span>
+            <span class="nav-text">Transactions</span>
+        </a>
+    </li>
+</ul>
+<div class="tab-content mt-5" id="myTabContent">
+    <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+        <div class="row">
+            @if (!ViewBag.ItemValid)
+            {
+                <div class="col-md-6">
+                    <div class="alert alert-primary" role="alert">
+                        <strong>  Item details in Active Directory </strong>
+                    </div>
+
+                    <div class="alert alert-custom alert-outline-danger fade show mb-5" role="alert">
+                        <div class="alert-icon"><i class="flaticon-warning"></i></div>
+                        <div class="alert-text">Unable to sync data beacuse of policy error !</div>
+                    </div>
+
+
+                </div>
+            }
+            else
+            {
+                @if (ViewBag.ExistAD)
                 {
                     <div class="col-md-6">
-                        <div class="alert alert-success" role="alert">
-                            <strong>  Item details in Active Directory </strong>
+                        <div class="alert alert-primary" role="alert">
+                            Item details in Active Direcotry
                         </div>
-
-                        <strong class="text-danger">  Unable to sync data beacuse of policy error ! </strong>
-
                     </div>
                 }
                 else
                 {
-                    @if (ViewBag.ExistAD)
-                    {
-                        <div class="col-md-6">
-                            <div class="alert alert-success" role="alert">
-                                Item details in Active Direcotry
-                            </div>
-                            <input id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" type="button" class="btn btn-primary btn-block" value="Sync Now" />
-
+                    <div class="col-md-6">
+                        <div class="alert alert-custom alert-outline-warning fade show mb-5" role="alert">
+                            <div class="alert-icon"><i class="flaticon-warning"></i></div>
+                            <div class="alert-text">User does not exist in Active Directory !</div>
                         </div>
-                    }
-                    else
-                    {
-                        <div class="col-md-6">
-                            <div class="alert alert-error" role="alert">
-                                <strong>  User not exist in Active Directory ! </strong>
-                            </div>
-                            <input id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" type="button" class="btn btn-primary btn-block" value="Sync Now" />
-
-                        </div>
-                    }
-                }
-                <div class="col-md-6">
-                    <div class="alert alert-success" role="alert">
-                        Item details in DataSource
                     </div>
+                }
+            }
+            <div class="col-md-6">
+                <div class="alert alert-primary" role="alert">
+                    Item details in DataSource
                 </div>
             </div>
-            @foreach (var item in Model.Items)
-            {
-                <div class="row">
-                    <div class="col-md-6">
-                        @if (ViewBag.ExistAD)
-                        {
-                            <div class="form-group">
-                                <label>
-                                    @item.AttributeName 
-                                </label>
-                                <input type="text" readonly class="form-control" value="@item.AttributeValue" />
-                            </div>
-                        }
-                    </div>
-                    @if (!item.IsValid)
+        </div>
+        @foreach (var item in Model.Items)
+        {
+            <div class="row">
+                <div class="col-md-6">
+                    @if (ViewBag.ExistAD)
                     {
-                        System.Text.StringBuilder htmlErrors = new System.Text.StringBuilder();
-                        //Split the value
-                        var results = item.ColumnValue.ToString().Split(' ') as string[];
-                        foreach (var result in results)
-                        {
-                            if (result.Length < item.MinLengthe) //Add to list error
-                            {
-                                htmlErrors.Append($" <strong class='text-danger'>{result}</strong> ");
-
-                            }
-                            else
-                            {
-                                htmlErrors.Append($" <strong >{result}</strong> ");
-                            }
-                        }
-
-                        <div class="col-md-6 has-error">
-                            <div class="form-group">
-                                <label>
-                                    @item.ColumnName
-                                </label>
-                                <p style="border:1px solid #ae1d1d;padding:5px">@Html.Raw(htmlErrors.ToString())</p>
-
-                                <span class="text-danger">The @item.ColumnName lengths less than @item.MinLengthe </span>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>
-                                    @item.ColumnName
-                                </label>
-                                <input type="text" readonly class="form-control" value="@item.ColumnValue" />
-                            </div>
+                        <div class="form-group">
+                            <label>
+                                @item.AttributeName
+                            </label>
+                            <input type="text" readonly class="form-control" value="@item.AttributeValue" />
                         </div>
                     }
                 </div>
-            }
-        </div>
-        <div role="tabpanel" class="tab-pane fade" id="tab_content2" aria-labelledby="profile-tab">
-            <table class="table table-striped jambo_table bulk_action">
-                <thead>
-                    <tr>
-                        <th>Row</th>
+                @if (!item.IsValid)
+                {
+                    System.Text.StringBuilder htmlErrors = new System.Text.StringBuilder();
+                    //Split the value
+                    var results = item.ColumnValue.ToString().Split(' ') as string[];
+                    foreach (var result in results)
+                    {
+                        if (result.Length < item.MinLengthe) //Add to list error
+                        {
+                            htmlErrors.Append($" <strong class='text-danger'>{result}</strong> ");
 
-                        <th>Item ID</th>
-                        <th>Create At</th>
-                        <th>Item Status</th>
-                        <th>Action Type</th>
-                        <th width="35%">Message</th>
+                        }
+                        else
+                        {
+                            htmlErrors.Append($" <strong >{result}</strong> ");
+                        }
+                    }
+
+                    <div class="col-md-6 has-error">
+                        <div class="form-group">
+                            <label>
+                                @item.ColumnName
+                            </label>
+                            <p style="border:1px solid #ae1d1d;padding:5px">@Html.Raw(htmlErrors.ToString())</p>
+
+                            <span class="text-danger">The @item.ColumnName lengths less than @item.MinLengthe </span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>
+                                @item.ColumnName
+                            </label>
+                            <input type="text" readonly class="form-control" value="@item.ColumnValue" />
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @*<input id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" type="button" class="btn btn-primary" value="Sync Now" />*@
+        <a href="#" id="syncNow" data-sync-id="@Model.SyncID" data-item-id="@Model.ItemID" class="btn btn-primary mr-3">
+            <i class="flaticon2-refresh-1"></i> Synchronize
+        </a>
+        <button type="reset" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+    </div>
+    <div class="tab-pane fade" id="transactions" role="tabpanel" aria-labelledby="profile-tab">
+        <table class="table table-striped jambo_table bulk_action">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item ID</th>
+                    <th>Create At</th>
+                    <th>Item Status</th>
+                    <th>Transaction Type</th>
+                    <th width="35%">Message</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in logs)
+                {
+
+                    <tr>
+                        <td>@rowSeq</td>
+                        <td>@log.ItemID</td>
+                        <td>@log.CreateAt</td>
+                        @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
+                        {
+                            <td>Item Created</td>
+                        }
+                        else if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Update)
+                        {
+                            <td>Item Updated</td>
+                        }
+                        else
+                        {
+                            <td>Unable to sync item</td>
+                        }
+                        <td>@log.ActionType</td>
+                        @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Error)
+                        {
+                            <td>@log.Exception</td>
+                        }
+                        else
+                        {
+                            <td>@log.Message</td>
+                        }
 
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var log in logs)
-                    {
-
-                        <tr>
-                            <td>@rowSeq</td>
-                            <td>@log.ItemID</td>
-                            <td>@log.CreateAt</td>
-                            @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
-                            {
-                                <td>Item Created</td>
-                            }
-                            else if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Update)
-                            {
-                                <td>Item Updated</td>
-                            }
-                            else
-                            {
-                                <td>Unable to sync item</td>
-                            }
-                            <td>@log.ActionType</td>
-                            @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Error)
-                            {
-                                <td>@log.Exception</td>
-                            }
-                            else
-                            {
-                                <td>@log.Message</td>
-                            }
-
-                        </tr>
-                        rowSeq++;
-                    }
-                </tbody>
-            </table>
-        </div>
+                    rowSeq++;
+                }
+            </tbody>
+        </table>
     </div>
+
 </div>
+
+
+
+
 
