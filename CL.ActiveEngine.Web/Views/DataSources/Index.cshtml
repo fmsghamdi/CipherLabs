@@ -3,68 +3,86 @@
     ViewBag.Title = "DataSources";
     int seq = 1;
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>DataSources</h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">
-                <a asp-action="create" asp-controller="datasources" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New DataSource</a>
-                @if (Model.Count() > 0)
-                {
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>DataSource Name</th>
-                                <th>Description</th>
-                                <th>DataSource Type</th>
-                                <td></td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var dataSoucrs in Model)
-                            {
-                                <tr>
-                                    <th scope="row">@seq</th>
-                                    <td>@dataSoucrs.SyncName</td>
-                                    <td>@dataSoucrs.SyncDescription</td>
-                                    <td>
-                                        @if (dataSoucrs.DbType == DbType.SQLServer)
-                                        {
-                                            @:SQL Server
-                                        }
-                                        else if (dataSoucrs.DbType == DbType.SQLServer)
-                                        {
-                                            @:Oracle
-                                        }
-                                        else
-                                        {
-                                            @: Web Service
-                                        }
-                                    </td>
-                                    <td>
-                                        <a asp-action="Details" asp-route-id="@dataSoucrs.SyncID"><i class="fa fa-file-text-o"></i><strong> Details</strong> </a> |
-                                        <a href="#"><i class="fa fa-edit"></i><strong> Edit</strong> </a> |
-                                        <a class="text-danger" href="#"><i class="fa fa-trash"></i><strong> Delete</strong> </a>
-                                    </td>
-                                </tr>
 
-                                seq++;
-                            }
-                        </tbody>
-                    </table>
-                }
-                else
-                {
-                    <div class="alert alert-info" role="alert">
-                        it's lonely here, create your first DataSource by click on <strong>New DataSource</strong>
-                    </div>
-                }
-            </div>
+<!--begin::Card-->
+<div class="card card-custom gutter-b">
+        <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                DataSource
+                <span class="d-block text-muted pt-2 font-size-sm">Datasources management</span>
+            </h3>
+        </div>
+        <div class="card-toolbar">          
+            <!--begin::Button-->
+            <a  asp-action="create" asp-controller="datasources" class="btn btn-primary font-weight-bolder">
+                <span class="svg-icon svg-icon-md">
+                    <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Flatten.svg-->
+                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                            <rect x="0" y="0" width="24" height="24"></rect>
+                            <circle fill="#000000" cx="9" cy="15" r="6"></circle>
+                            <path d="M8.8012943,7.00241953 C9.83837775,5.20768121 11.7781543,4 14,4 C17.3137085,4 20,6.6862915 20,10 C20,12.2218457 18.7923188,14.1616223 16.9975805,15.1987057 C16.9991904,15.1326658 17,15.0664274 17,15 C17,10.581722 13.418278,7 9,7 C8.93357256,7 8.86733422,7.00080962 8.8012943,7.00241953 Z" fill="#000000" opacity="0.3"></path>
+                        </g>
+                    </svg>
+                    <!--end::Svg Icon-->
+                </span>New Record
+            </a>
+            <!--end::Button-->
         </div>
     </div>
-</div>
+    <div class="card-body">
+        @if (Model.Count() > 0)
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>DataSource Name</th>
+                        <th>Description</th>
+                        <th>DataSource Type</th>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var dataSoucrs in Model)
+                    {
+                        <tr>
+                            <th scope="row">@seq</th>
+                            <td>@dataSoucrs.SyncName</td>
+                            <td>@dataSoucrs.SyncDescription</td>
+                            <td>
+                                @if (dataSoucrs.DbType == DbType.SQLServer)
+                                {
+                                    @:SQL Server
+                                }
+                                else if (dataSoucrs.DbType == DbType.SQLServer)
+                                {
+                                    @:Oracle
+                                }
+                                else
+                                {
+                                    @: Web Service
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@dataSoucrs.SyncID"><i class="fa fa-file-text-o"></i><strong> Details</strong> </a> |
+                                <a href="#"><i class="fa fa-edit"></i><strong> Edit</strong> </a> |
+                                <a class="text-danger" href="#"><i class="fa fa-trash"></i><strong> Delete</strong> </a>
+                            </td>
+                        </tr>
 
+                        seq++;
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                it's lonely here, create your first DataSource by click on <strong>New DataSource</strong>
+            </div>
+        }
+    </div>
+</div>
+<!--End::Card-->

@@ -1,50 +1,47 @@
 ﻿
 @model SyncDriverViewModel
 @{
-    ViewBag.Title = "Create DataSource";
-}<style>
+    ViewBag.Title = "SYNK | Create DataSource";
+}
+<style>
     .validation-summary-valid {
         display: none;
     }
 </style>
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>Create DataSource <small></small></h2>
-                <div class="clearfix"></div>
-            </div>
-      
-                <div asp-validation-summary="All" class="alert alert-danger" role="alert">
-                </div>
-            
-            <div class="x_content">
-                <br>
 
-                <form id="dsForm" class="form-horizontal form-label-left" method="post">
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="SyncName">
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert">
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-custom gutter-b">
+            <form method="post">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-lg-2 col-form-label col-sm-12" asp-for="SyncName">
                             DataSource Name <span class="required text-danger">*</span>
                         </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                            <input type="text" asp-for="SyncName" class="form-control col-md-7 col-xs-12">
+                        <div class="col-lg-4 col-sm-12">
+                            <input type="text" asp-for="SyncName" class="form-control">
                             <span asp-validation-for="SyncName" class="text-danger"></span>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="SyncDescription">
-                            DataSource Description
+                    <div class="form-group row">
+                        <label class="col-lg-2 col-sm-12 col-form-label" asp-for="SyncDescription">
+                            Description
                         </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                            <textarea type="text" asp-for="SyncDescription" class="form-control col-md-7 col-xs-12" rows="3"></textarea>
+                        <div class="col-lg-4 col-sm-12">
+                            <textarea type="text" asp-for="SyncDescription" class="form-control" rows="3"></textarea>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="DbType">
+                    <div class="form-group row">
+                        <label class="col-lg-2 col-sm-12 col-form-label" asp-for="DbType">
                             DataSource Type <span class="required text-danger">*</span>
                         </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                            <select id="dataSource" asp-for="DbType" class="form-control col-md-7 col-xs-12">
+                        <div class="col-lg-4 col-sm-12">
+                            <select id="dataSource" asp-for="DbType" class="form-control">
                                 <option selected disabled>Select Data Source</option>
                                 <option value="1">SQL Server</option>
                                 <option value="2">Oracle</option>
@@ -54,146 +51,148 @@
                         </div>
                     </div>
 
-                    <div id="sqlBox" class="hide">
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                    <div id="sql" class="d-none">
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="ServerName">
                                 Server Name  <span class="required text-danger">*</span>
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input asp-for="ServerName" class="form-control col-md-7 col-xs-12" />
+                            <div class="col-lg-4 col-sm-12">
+                                <input asp-for="ServerName" class="form-control" />
                                 <span asp-validation-for="ServerName" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="DatabaseName">
                                 DataBase Name  <span class="required text-danger">*</span>
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input asp-for="DatabaseName" class="form-control col-md-7 col-xs-12" />
+                            <div class="col-lg-4 col-sm-12">
+                                <input asp-for="DatabaseName" class="form-control" />
                                 <span asp-validation-for="DatabaseName" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                Integrated Security
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="IntegratedSecurity">
+                                Authentication
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input name="IntegratedSecurity" checked type="checkbox" id="IntegratedSecurity" value="1" />
+                            <div class="col-lg-4 col-sm-12">
+                                <div class="col-form-label">
+                                    <label class="checkbox">
+                                        <input type="checkbox" name="IntegratedSecurity" checked id="IntegratedSecurity" value="1"> Integrated Security
+                                        <span></span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
-                        <div id="credInfo" class="hide">
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        <div id="sqlCred" class="d-none">
+                            <div class="form-group row">
+                                <label class="col-form-label col-lg-2 col-sm-12" asp-for="SQLUserName">
                                     User Name <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <input asp-for="SQLUserName" class="form-control col-md-7 col-xs-12" />
+                                <div class="col-lg-4 col-sm-12">
+                                    <input asp-for="SQLUserName" class="form-control" />
                                     <span asp-validation-for="SQLUserName" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                            <div class="form-group row">
+                                <label class="col-form-label col-lg-2 col-sm-12">
                                     Password  <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <input asp-for="SQLPassword" class="form-control col-md-7 col-xs-12" />
+                                <div class="col-lg-4 col-sm-12">
+                                    <input asp-for="SQLPassword" class="form-control" />
                                     <span asp-validation-for="SQLPassword" class="text-danger"></span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div id="oraclBox" class="hide">
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                    <div id="oralce" class="d-none">
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="OracleUserName">
                                 User Name  <span class="required text-danger">*</span>
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input asp-for="OracleUserName" class="form-control col-md-7 col-xs-12" />
+                            <div class="col-lg-4 col-sm-12">
+                                <input asp-for="OracleUserName" class="form-control" />
                                 <span asp-validation-for="OracleUserName" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="OraclePassword">
                                 Password   <span class="required text-danger">*</span>
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input asp-for="OraclePassword" class="form-control col-md-7 col-xs-12" />
+                            <div class="col-lg-4 col-sm-12">
+                                <input asp-for="OraclePassword" class="form-control" />
                                 <span asp-validation-for="OraclePassword" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="TnsConnection">
                                 Connection String  <span class="required text-danger">*</span>
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <textarea asp-for="TnsConnection" class="form-control col-md-7 col-xs-12"></textarea>
+                            <div class="col-lg-4 col-sm-12">
+                                <textarea asp-for="TnsConnection" class="form-control" rows="3"></textarea>
                                 <span asp-validation-for="TnsConnection" class="text-danger"></span>
                             </div>
                         </div>
                     </div>
-                    <div id="apiBox" class="hide">
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="BaseAddress">
+                    <div id="api" class="d-none">
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="BaseAddress">
                                 Base Address   <span class="required text-danger">*</span>
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input asp-for="BaseAddress"  class="form-control col-md-7 col-xs-12" />
+                            <div class="col-lg-4 col-sm-12">
+                                <input asp-for="BaseAddress" class="form-control" />
                                 <span asp-validation-for="BaseAddress" class="text-danger"></span>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="AuthToken">
-                                Auth token    
+                        <div class="form-group row">
+                            <label class="col-form-label col-lg-2 col-sm-12" asp-for="AuthToken">
+                                Auth token
                             </label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
-                                <input asp-for="AuthToken" class="form-control col-md-7 col-xs-12" />
+                            <div class="col-lg-4 col-sm-12">
+                                <input asp-for="AuthToken" class="form-control" />
                             </div>
                         </div>
                     </div>
-                    <div class="ln_solid"></div>
-                    <div class="form-group">
-                        <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
-                            <a asp-action="index" asp-controller="datasources" class="btn btn-primary">Cancel</a>
-                            <button type="submit" class="btn btn-success">Submit</button>
-                            <a id="test" href="#">Call</a>
-                        </div>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary mr-2">Submit</button>
+                    <a asp-action="index" asp-controller="datasources" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
+
 @section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.js"></script>
     <script>
         $("#IntegratedSecurity").click(function () {
             var isCheckd = $(this).is(':checked');
             if (!isCheckd) {
-                $("#credInfo").removeClass('hide');
+                $("#sqlCred").removeClass('d-none');
             }
             else
-                $("#credInfo").addClass('hide');
+                $("#sqlCred").addClass('d-none');
         });
         $("#dataSource").change(function () {
             var sourceType = $(this).val();
             if (sourceType == 1) {
-                $("#sqlBox").removeClass('hide');
-                $("#oraclBox").addClass('hide');
-                $("#apiBox").addClass('hide');
+                $("#sql").removeClass('d-none');
+                $("#oracle").addClass('d-none');
+                $("#api").addClass('d-none');
             }
             else if (sourceType == 2) {
-                $("#sqlBox").addClass('hide');
-                $("#apiBox").addClass('hide');
-                $("#oraclBox").removeClass('hide');
+                $("#sql").addClass('d-none');
+                $("#oracle").addClass('d-none');
+                $("#api").removeClass('d-none');
             }
             else {
-                $("#sqlBox").addClass('hide');
-                $("#oraclBox").addClass('hide');
-                $("#apiBox").removeClass('hide');
+                $("#sql").addClass('d-none');
+                $("#oracle").addClass('d-none');
+                $("#api").removeClass('d-none');
             }
-        });
-        $("#test").click(function () {
-            $.get("/DataSources/Test");
         });
 
     </script>
