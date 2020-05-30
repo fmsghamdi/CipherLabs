@@ -124,10 +124,6 @@ namespace CL.ActiveEngine.Web.Controllers
             }
         }
 
-        public async Task<IActionResult> Test()
-        {
-            //await _apiReader.ReadColumns("http://localhost:5000/metadata/Columns");
-            return View();
-        }
+        
     }
 }
