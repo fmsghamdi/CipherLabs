@@ -54028,6 +54028,9 @@ code {
         border-left-color: #212121 !important;
         right: 0; }
 
+.validation-summary-valid {
+  display: none; }
+
 .toggle-off .toggle-off-item {
   display: none !important; }
 
