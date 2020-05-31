@@ -14,7 +14,7 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a asp-action="create" asp-controller="datasources" class="btn btn-primary font-weight-bolder">
+            <a asp-action="new" asp-controller="pipelines" class="btn btn-primary font-weight-bolder">
                 <span class="svg-icon svg-icon-md">
                     <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Flatten.svg-->
                     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
@@ -31,93 +31,95 @@
         </div>
     </div>
     @*<a asp-action="new" asp-controller="pipelines" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Piepline</a>*@
-    @if (Model.Count() > 0)
-    {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Pipeline Name</th>
-                    <th>Job Name</th>
-                    <th>No Of Tasks</th>
-                    <th>Description</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var pipe in Model)
-                {
+    <div class="card-body">
+        @if (Model.Count() > 0)
+        {
+            <table class="table">
+                <thead>
                     <tr>
-                        <td>@seq</td>
-                        <td>@pipe.PipelineName</td>
-                        <td>@pipe.SyncName</td>
-                        <td>@pipe.NoOfTask</td>
-                        <td>@pipe.PipelineDescription</td>
-                        <td>
-                            <div class="dropdown dropdown-inline">
-                                <a href="javascript:;" class="btn btn-sm btn-clean btn-icon mr-2" data-toggle="dropdown">
-                                    <span class="svg-icon svg-icon-md">
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-
-                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-
-                                                <rect x="0" y="0" width="24" height="24" />
-                                                <path d="M5,8.6862915 L5,5 L8.6862915,5 L11.5857864,2.10050506 L14.4852814,5 L19,5 L19,9.51471863 L21.4852814,12 L19,14.4852814 L19,19 L14.4852814,19 L11.5857864,21.8994949 L8.6862915,19 L5,19 L5,15.3137085 L1.6862915,12 L5,8.6862915 Z M12,15 C13.6568542,15 15,13.6568542 15,12 C15,10.3431458 13.6568542,9 12,9 C10.3431458,9 9,10.3431458 9,12 C9,13.6568542 10.3431458,15 12,15 Z" fill="#000000" />
-                                            </g>
-                                        </svg>
-                                    </span>
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
-                                    <ul class="navi flex-column navi-hover py-2">
-                                        <li class="navi-header font-weight-bolder text-uppercase font-size-xs text-primary pb-2">
-                                            Choose an action:
-                                        </li>
-                                        <li class="navi-item">
-                                            <a href="#" class="navi-link">
-                                                <span class="navi-icon"><i class="flaticon-layer"></i></span>
-                                                <span class="navi-text">Edit pipeline</span>
-                                            </a>
-                                        </li>
-                                        <li class="navi-item">
-                                            <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="navi-link">
-                                                <span class="navi-icon"><i class="flaticon-list-2"></i></span>
-                                                <span class="navi-text">Edit tasks</span>
-                                            </a>
-                                        </li>
-                                    
-                                </div>
-                            </div>
-                            <span style="overflow: visible; position: relative; width: 125px;">                               
-                                <a href="#" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete pipeline">
-                                    <i class="flaticon-delete"></i>
-                                </a>
-                            </span>
-                            @*<ul class="nav navbar-right panel_toolbox text-right ">
-            <li class="dropdown">
-                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
-                <ul class="dropdown-menu" role="menu">
-                    <li>
-                        <a asp-action="edit" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Pipleine</a>
-                    </li>
-                    <li>
-                        <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Tasks</a>
-                    </li>
-                </ul>
-            </li>
-
-        </ul>*@
-                        </td>
+                        <th>#</th>
+                        <th>Pipeline Name</th>
+                        <th>Job Name</th>
+                        <th>No Of Tasks</th>
+                        <th>Description</th>
+                        <th></th>
                     </tr>
-                    seq++;
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <div class="alert alert-info" role="alert">
-            it's lonely here, create your first Pipeline by click on <strong>New Pipeline</strong>
-        </div>
-    }
+                </thead>
+                <tbody>
+                    @foreach (var pipe in Model)
+                    {
+                        <tr>
+                            <td>@seq</td>
+                            <td>@pipe.PipelineName</td>
+                            <td>@pipe.SyncName</td>
+                            <td>@pipe.NoOfTask</td>
+                            <td>@pipe.PipelineDescription</td>
+                            <td>
+                                <div class="dropdown dropdown-inline">
+                                    <a href="javascript:;" class="btn btn-sm btn-clean btn-icon mr-2" data-toggle="dropdown">
+                                        <span class="svg-icon svg-icon-md">
+                                            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+
+                                                    <rect x="0" y="0" width="24" height="24" />
+                                                    <path d="M5,8.6862915 L5,5 L8.6862915,5 L11.5857864,2.10050506 L14.4852814,5 L19,5 L19,9.51471863 L21.4852814,12 L19,14.4852814 L19,19 L14.4852814,19 L11.5857864,21.8994949 L8.6862915,19 L5,19 L5,15.3137085 L1.6862915,12 L5,8.6862915 Z M12,15 C13.6568542,15 15,13.6568542 15,12 C15,10.3431458 13.6568542,9 12,9 C10.3431458,9 9,10.3431458 9,12 C9,13.6568542 10.3431458,15 12,15 Z" fill="#000000" />
+                                                </g>
+                                            </svg>
+                                        </span>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                        <ul class="navi flex-column navi-hover py-2">
+                                            <li class="navi-header font-weight-bolder text-uppercase font-size-xs text-primary pb-2">
+                                                Choose an action:
+                                            </li>
+                                            <li class="navi-item">
+                                                <a href="#" class="navi-link">
+                                                    <span class="navi-icon"><i class="flaticon-layer"></i></span>
+                                                    <span class="navi-text">Edit pipeline</span>
+                                                </a>
+                                            </li>
+                                            <li class="navi-item">
+                                                <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="navi-link">
+                                                    <span class="navi-icon"><i class="flaticon-list-2"></i></span>
+                                                    <span class="navi-text">Edit tasks</span>
+                                                </a>
+                                            </li>
+
+                                    </div>
+                                </div>
+                                <span style="overflow: visible; position: relative; width: 125px;">
+                                    <a href="#" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete pipeline">
+                                        <i class="flaticon-delete"></i>
+                                    </a>
+                                </span>
+                                @*<ul class="nav navbar-right panel_toolbox text-right ">
+                                        <li class="dropdown">
+                                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
+                                            <ul class="dropdown-menu" role="menu">
+                                                <li>
+                                                    <a asp-action="edit" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Pipleine</a>
+                                                </li>
+                                                <li>
+                                                    <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Tasks</a>
+                                                </li>
+                                            </ul>
+                                        </li>
+
+                                    </ul>*@
+                            </td>
+                        </tr>
+                        seq++;
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                it's lonely here, create your first Pipeline by click on <strong>New Pipeline</strong>
+            </div>
+        }
+    </div>
 </div>
 <!--End::Card-->

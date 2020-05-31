@@ -75,6 +75,11 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> New(PipelineDefinition pipeline)
         {
+            if (!ModelState.IsValid)
+            {
+                await SetBagDriverAsync();
+                return View(pipeline);
+            }
             _context.PipelineDefinitions.Add(pipeline);
             //Loop to save to sync driver table
             foreach (int driverId in pipeline.DriverList)

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -30,7 +31,8 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         #endregion
         #region NotMapped
         [NotMapped]
-        public int[] DriverList { get; set; }
+        [Required(ErrorMessage ="Select at least one job.")]
+        public ICollection<int> DriverList { get; set; }
         #endregion
     }
 }

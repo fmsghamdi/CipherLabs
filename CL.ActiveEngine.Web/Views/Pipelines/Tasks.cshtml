@@ -3,93 +3,103 @@
     int seq = 1;
     ViewData["Title"] = "Tasks";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                <li class="breadcrumb-item"><a asp-action="index">Pipelines</a></li>
-                <li class="breadcrumb-item">@Model.PipelineName</li>
-                <li class="breadcrumb-item active" aria-current="page">Tasks</li>
-            </ol>
-        </nav>
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>Tasks</h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">
-                <a asp-action="newtask" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-controller="pipelines" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Task</a>
-                @if (Model.PipeLineTasks.Count() > 0)
-                {
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Pipeline Name</th>
-                                <th>Task Name</th>
-                                <th>Task Type</th>
-                                <th>Call When</th>
-                                <td></td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var pipe in Model.PipeLineTasks)
-                            {
-                                <tr>
-                                    <th scope="row">@seq</th>
-                                    <td>@Model.PipelineName</td>
-                                    <td>@pipe.TaskName</td>
-                                    <td>@pipe.TaksType</td>
-                                    <td>@pipe.CallWhen</td>
-                                    <td>
-                                        <ul class="nav navbar-right panel_toolbox text-right ">
-                                            <li class="dropdown">
-                                                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
-                                                <ul class="dropdown-menu" role="menu">
-                                                    <li>
-                                                        <a asp-action="EditTask" asp-controller="pipelines" asp-route-id="@pipe.DefinitionID" asp-route-tid="@pipe.PipelineTaskID" class="configureMap">Edit</a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-href="/pipelines/deletetask/@pipe.PipelineTaskID" data-toggle="modal" data-target="#confirm-delete" class="configureMap text-danger bg-danger">Delete</a>
-                                                    </li>
-                                                </ul>
+
+@*<a asp-action="newtask" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-controller="pipelines" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Task</a>*@
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                Pipeline tasks
+                <span class="d-block text-muted pt-2 font-size-sm">Pipelines task management</span>
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <!--begin::Button-->
+            <a asp-action="newtask" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-controller="pipelines" class="btn btn-primary font-weight-bolder">
+                <span class="svg-icon svg-icon-md">
+                    <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Flatten.svg-->
+                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                            <rect x="0" y="0" width="24" height="24"></rect>
+                            <circle fill="#000000" cx="9" cy="15" r="6"></circle>
+                            <path d="M8.8012943,7.00241953 C9.83837775,5.20768121 11.7781543,4 14,4 C17.3137085,4 20,6.6862915 20,10 C20,12.2218457 18.7923188,14.1616223 16.9975805,15.1987057 C16.9991904,15.1326658 17,15.0664274 17,15 C17,10.581722 13.418278,7 9,7 C8.93357256,7 8.86733422,7.00080962 8.8012943,7.00241953 Z" fill="#000000" opacity="0.3"></path>
+                        </g>
+                    </svg>
+                    <!--end::Svg Icon-->
+                </span>New Task
+            </a>
+            <!--end::Button-->
+        </div>
+    </div>
+    <div class="card-body">
+        @if (Model.PipeLineTasks.Count() > 0)
+        {
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Pipeline Name</th>
+                        <th>Task Name</th>
+                        <th>Task Type</th>
+                        <th>Call When</th>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pipe in Model.PipeLineTasks)
+                    {
+                        <tr>
+                            <th scope="row">@seq</th>
+                            <td>@Model.PipelineName</td>
+                            <td>@pipe.TaskName</td>
+                            <td>@pipe.TaksType</td>
+                            <td>@pipe.CallWhen</td>
+                            <td>
+                                <ul class="nav navbar-right panel_toolbox text-right ">
+                                    <li class="dropdown">
+                                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
+                                        <ul class="dropdown-menu" role="menu">
+                                            <li>
+                                                <a asp-action="EditTask" asp-controller="pipelines" asp-route-id="@pipe.DefinitionID" asp-route-tid="@pipe.PipelineTaskID" class="configureMap">Edit</a>
                                             </li>
-
+                                            <li>
+                                                <a data-href="/pipelines/deletetask/@pipe.PipelineTaskID" data-toggle="modal" data-target="#confirm-delete" class="configureMap text-danger bg-danger">Delete</a>
+                                            </li>
                                         </ul>
-                                    </td>
-                                </tr>
-                                seq++;
-                            }
-                        </tbody>
-                    </table>
-                }
-                else
-                {
-                    <div class="alert alert-info" role="alert">
-                        it's lonely here, create your first Pipeline by click on <strong>New Pipeline</strong>
+                                    </li>
+
+                                </ul>
+                            </td>
+                        </tr>
+                        seq++;
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                it's lonely here, create your first Pipeline by click on <strong>New Pipeline</strong>
+            </div>
+        }
+        <div class="modal fade" id="confirm-delete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                        <h4 class="modal-title" id="myModalLabel">Confirm Delete</h4>
                     </div>
-                }
-                <div class="modal fade" id="confirm-delete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
 
-                            <div class="modal-header">
-                                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                                <h4 class="modal-title" id="myModalLabel">Confirm Delete</h4>
-                            </div>
+                    <div class="modal-body">
+                        <p>Deleting task may lead to unexpected results !</p>
+                        <p>Do you want to proceed?</p>
+                        <p class="debug-url"></p>
+                    </div>
 
-                            <div class="modal-body">
-                                <p>Deleting task may lead to unexpected results !</p>
-                                <p>Do you want to proceed?</p>
-                                <p class="debug-url"></p>
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                                <a class="btn btn-danger btn-ok">Delete</a>
-                            </div>
-                        </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                        <a class="btn btn-danger btn-ok">Delete</a>
                     </div>
                 </div>
             </div>

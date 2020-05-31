@@ -5,7 +5,7 @@
 }
 <style>
     .validation-summary-valid {
-        display: none;
+        display: none !important;
     }
 </style>
 
@@ -19,6 +19,7 @@
         <div class="card card-custom gutter-b">
             <form method="post">
                 <div class="card-body">
+
                     <div class="form-group row">
                         <label class="col-lg-2 col-form-label col-sm-12" asp-for="SyncName">
                             DataSource Name <span class="required text-danger">*</span>
