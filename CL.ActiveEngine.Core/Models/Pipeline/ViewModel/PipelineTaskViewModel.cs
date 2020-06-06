@@ -45,7 +45,7 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Display(Name = "Secret")]
         public string Secret { get; set; }
 
-        [Required(ErrorMessage = "Set Powershell Script")]
+        //[Required(ErrorMessage = "Set Powershell Script")]
         [Display(Name = "PowerShell Script")]
         public string Script { get; set; }
 

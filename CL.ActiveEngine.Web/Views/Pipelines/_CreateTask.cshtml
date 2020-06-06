@@ -1,44 +1,35 @@
 ﻿@model PipelineTaskViewModel
 @{
-    ViewBag.Title = "New Task";
+    ViewBag.Title = "SYNK | New Task";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                <li class="breadcrumb-item"><a asp-action="index">Pipelines</a></li>
-                <li class="breadcrumb-item"><a asp-action="tasks" asp-route-id="@Model.PipelineID">@Model.PipelineName</a></li>
-                <li class="breadcrumb-item" aria-current="page">Tasks</li>
-                <li class="breadcrumb-item active" aria-current="page">New Task</li>
-                
-            </ol>
-        </nav>
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>New Task</h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">
-                <form class="form-horizontal form-label-left" asp-action="NewTask" method="post" asp-route-id="@ViewContext.RouteData.Values["id"]">
-                    @{await Html.RenderPartialAsync("_TaskForm", Model); }
-                </form>
-            </div>
+
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                Task
+                <span class="d-block text-muted pt-2 font-size-sm">New Task</span>
+            </h3>
         </div>
     </div>
+    <form asp-action="NewTask" method="post" asp-route-id="@ViewContext.RouteData.Values["id"]">
+        @{await Html.RenderPartialAsync("_TaskForm", Model); }
+    </form>
 </div>
 @section Scripts{
-    <script>
-        $("#TaskType").change(function () {
-            var taskType = $(this).val();
-            if (taskType == 1) {
-                $("#scriptBox").addClass("hide");
-                $("#payLoadBox").removeClass("hide");
-            }
-            else {
-                $("#payLoadBox").addClass("hide");
-                $("#scriptBox").removeClass("hide");
-            }
-        });
-    </script>
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
+    @*<script>
+            $("#TaskType").change(function () {
+                var taskType = $(this).val();
+                if (taskType == 1) {
+                    $("#scriptBox").addClass("hide");
+                    $("#payLoadBox").removeClass("hide");
+                }
+                else {
+                    $("#payLoadBox").addClass("hide");
+                    $("#scriptBox").removeClass("hide");
+                }
+            });
+        </script>*@
 }

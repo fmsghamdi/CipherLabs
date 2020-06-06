@@ -1,89 +1,89 @@
 ﻿@model PipelineTaskViewModel
 
-<div class="form-group">
-    <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="TaskName">
-        Task Name <span class="required text-danger">*</span>
-    </label>
-    <div class="col-md-4 col-sm-4 col-xs-12">
-        <input type="text" asp-for="TaskName" class="form-control col-md-7 col-xs-12" />
-        <span asp-validation-for="TaskName" class="text-danger"></span>
+<div class="card-body">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert">
     </div>
-</div>
-<div class="form-group">
-    <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="TaskType">
-        Task Type <span class="required text-danger">*</span>
-    </label>
-    <div class="col-md-4 col-sm-4 col-xs-12">
-        <select asp-for="TaskType" class="form-control col-md-7 col-xs-12">
-            <option value="1">Webhooks</option>
-            <option value="2">Powershell</option>
-        </select>
-        <span asp-validation-for="TaskType"></span>
-    </div>
-</div>
-<div id="payLoadBox">
-    <div class="form-group">
-        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="PayLoad">
-            Payload URL <span class="required text-danger">*</span>
+    <div class="form-group row">
+        <label class="col-form-label col-lg-2 col-sm-12" asp-for="TaskName">
+            Task Name <span class="required text-danger">*</span>
         </label>
-        <div class="col-md-4 col-sm-4 col-xs-12">
-            <input type="text" asp-for="PayLoad" class="form-control col-md-7 col-xs-12" />
-            <span asp-validation-for="PayLoad" class="text-danger"></span>
+        <div class="col-lg-4 col-sm-12">
+            <input type="text" asp-for="TaskName" class="form-control" />
+            <span asp-validation-for="TaskName" class="text-danger"></span>
         </div>
     </div>
-    <div class="form-group">
-        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="ContentType">
-            Content Type <span class="required text-danger">*</span>
+    @*<div class="form-group rounded">
+            <label class="col-form-label col-lg-2 col-sm-12" asp-for="TaskType">
+                Task Type <span class="required text-danger">*</span>
+            </label>
+            <div class="col-lg-4 col-sm-12">
+                <select asp-for="TaskType" class="form-control">
+                    <option value="1">Webhooks</option>
+                    <option value="2">Powershell</option>
+                </select>
+                <span asp-validation-for="TaskType"></span>
+            </div>
+        </div>*@
+    <div id="payLoadBox">
+        <div class="form-group row">
+            <label class="col-form-label col-lg-2 col-sm-12" asp-for="PayLoad">
+                Payload URL <span class="required text-danger">*</span>
+            </label>
+            <div class="col-lg-4 col-sm-12">
+                <input type="text" asp-for="PayLoad" class="form-control" />
+                <span asp-validation-for="PayLoad" class="text-danger"></span>
+            </div>
+        </div>
+        @*<div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="ContentType">
+                    Content Type <span class="required text-danger">*</span>
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <select asp-for="ContentType" class="form-control">
+                        <option selected="selected" value="1">application/x-www-form-urlencoded</option>
+                        <option value="2">application/json</option>
+                    </select>
+                    <span asp-validation-for="ContentType"></span>
+                </div>
+            </div>*@
+        <div class="form-group row">
+            <label class="col-form-label col-lg-2 col-sm-12" asp-for="Secret">
+                Secret <span class="required text-danger"> </span>
+            </label>
+            <div class="col-lg-4 col-sm-12">
+                <input type="text" asp-for="Secret" class="form-control" />
+
+            </div>
+        </div>
+    </div>
+    @*<div id="scriptBox">
+            <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="Script">
+                    Script <span class="required text-danger">*</span>
+                </label>
+                <div class="col-md-4 col-sm-4 col-xs-12">
+                    <input type="text" asp-for="Script" class="form-control col-md-7 col-xs-12" />
+                    <span asp-validation-for="Script" class="text-danger"></span>
+                </div>
+            </div>
+        </div>*@
+    <div class="form-group row">
+        <label class="col-form-label col-lg-2 col-sm-12" asp-for="CallWhen">
+            Call When <span class="required text-danger">*</span>
         </label>
-        <div class="col-md-4 col-sm-4 col-xs-12">
-            <select asp-for="ContentType" class="form-control col-md-7 col-xs-12">
-                <option  selected="selected" value="1">application/x-www-form-urlencoded</option>
-                <option value="2">application/json</option>
+        <div class="col-lg-4 col-sm-12">
+            <select asp-for="CallWhen" class="form-control selectpicker">
+                <option value="" selected disabled>Select Action</option>
+                <option value="1">Inserting</option>
+                <option value="2">Inserted</option>
+                <option value="3">Updating</option>
+                <option value="4">Updated</option>
             </select>
-            <span asp-validation-for="ContentType"></span>
-        </div>
-    </div>
-    <div class="form-group">
-        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="Secret">
-            Secret <span class="required text-danger"> </span>
-        </label>
-        <div class="col-md-4 col-sm-4 col-xs-12">
-            <input type="text" asp-for="Secret" class="form-control col-md-7 col-xs-12" />
-
+            <span asp-validation-for="CallWhen" class="text-danger"></span>
         </div>
     </div>
 </div>
-<div id="scriptBox" class="hide">
-    <div class="form-group">
-        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="Script">
-            Script <span class="required text-danger">*</span>
-        </label>
-        <div class="col-md-4 col-sm-4 col-xs-12">
-            <input type="text" asp-for="Script" class="form-control col-md-7 col-xs-12" />
-            <span asp-validation-for="Script" class="text-danger"></span>
-        </div>
-    </div>
+<div class="card-footer">
+    <button type="submit" class="btn btn-primary mr-3">Submit</button>
+    <a asp-action="tasks" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-controller="pipelines" class="btn btn-secondary">Cancel</a>
 </div>
-<div class="form-group">
-    <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="CallWhen">
-        Call When <span class="required text-danger">*</span>
-    </label>
-    <div class="col-md-4 col-sm-4 col-xs-12">
-        <select asp-for="CallWhen" class="form-control col-md-7 col-xs-12">
-            <option selected disabled>Select Action</option>
-            <option value="1">Inserting</option>
-            <option value="2">Inserted</option>
-            <option value="3">Updating</option>
-            <option value="4">Updated</option>
-        </select>
-        <span asp-validation-for="CallWhen" class="text-danger"></span>
-    </div>
-</div>
-<div class="ln_solid"></div>
-<div class="form-group">
-    <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
-        <a asp-action="tasks" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-controller="pipelines" class="btn btn-primary">Cancel</a>
-        <button type="submit" class="btn btn-success">Submit</button>
-    </div>
-</div>
-

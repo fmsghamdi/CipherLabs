@@ -123,16 +123,18 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> NewTask(int id, PipelineTaskViewModel pipeLineTaskViewModel)
         {
+            if (!ModelState.IsValid)
+                return View("_CreateTask",pipeLineTaskViewModel);
             //Mapping to pipeline taks
             PipelineTask pipeLineTask = new PipelineTask();
             pipeLineTask.DefinitionID = id;
             pipeLineTask.CallWhen = pipeLineTaskViewModel.CallWhen;
-            pipeLineTask.ContentType = pipeLineTaskViewModel.ContentType;
+            pipeLineTask.ContentType = ContentTypeOptions.Json; // pipeLineTaskViewModel.ContentType;
             pipeLineTask.PayLoad = pipeLineTaskViewModel.PayLoad;
             pipeLineTask.Script = pipeLineTaskViewModel.Script;
             pipeLineTask.Secret = pipeLineTaskViewModel.Secret;
             //pipeLineTask.SyncID = pipeLineTaskViewModel.SyncID;
-            pipeLineTask.TaksType = pipeLineTaskViewModel.TaskType;
+            pipeLineTask.TaksType = TaskTypeOptions.WebHooks;// pipeLineTaskViewModel.TaskType;
             pipeLineTask.TaskName = pipeLineTaskViewModel.TaskName;
             _context.PipeLineTasks.Add(pipeLineTask);
             await _context.SaveChangesAsync();
@@ -232,6 +234,8 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(int id,PipelineDefinition definition)
         {
+            if (!ModelState.IsValid)
+                return View(definition);
             var pipeDriverList =await _context.PipelineDefinitionDrivers
                 .Where(d => d.PipelineDefinitionID == id)
                 .ToListAsync();

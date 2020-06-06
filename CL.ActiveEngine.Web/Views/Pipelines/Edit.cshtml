@@ -1,66 +1,58 @@
 ﻿@model PipelineDefinition
 @{
-    ViewBag.Title = "New Pipline";
+    ViewBag.Title = "SYNK | Edit Pipline";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                <li class="breadcrumb-item"><a asp-action="index">Pipelines</a></li>
-                <li class="breadcrumb-item active" aria-current="page">New Pipeline</li>
-            </ol>
-        </nav>
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>New Pipeline</h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">
-                <form class="form-horizontal form-label-left" asp-action="Edit" method="post">
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="PipelineName">
-                            Definition Name <span class="required text-danger">*</span>
-                        </label>
-                        <div class="col-md-4 col-sm-4 col-xs-12">
-                            <input type="text" asp-for="PipelineName" class="form-control col-md-7 col-xs-12" />
-                            <span asp-validation-for="PipelineName" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="DriverList">
-                            Synchronization Name <span class="required text-danger">*</span>
-                        </label>
-                        <div class="col-md-4 col-sm-4 col-xs-12">
-                            <select asp-for="DriverList" multiple="multiple" asp-items="ViewBag.DriverList" class="form-control col-md-7 col-xs-12">
-                            </select>
-                            <span asp-validation-for="DriverList" class="text-danger"></span>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" asp-for="PipeLineDescription">
-                            Description
-                        </label>
-                        <div class="col-md-4 col-sm-4 col-xs-12">
-                            <textarea asp-for="PipeLineDescription" class="form-control col-md-7 col-xs-12"></textarea>
-                        </div>
-                    </div>
-                    <div class="ln_solid"></div>
-                    <div class="form-group">
-                        <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
-                            <a asp-action="index" asp-controller="pipelines" class="btn btn-primary">Cancel</a>
-                            <button type="submit" class="btn btn-success">Submit</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+<div class=" card card-custom gutter-b">
+    <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                Pipelines
+                <span class="d-block text-muted pt-2 font-size-sm">Edit pipeline</span>
+            </h3>
         </div>
     </div>
+    <form asp-action="Edit" method="post">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert">
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="PipelineName">
+                    Pipeline Name <span class="required text-danger">*</span>
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <input type="text" asp-for="PipelineName" class="form-control" />
+                    <span asp-validation-for="PipelineName" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="DriverList">
+                    Job Name <span class="required text-danger">*</span>
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <select asp-for="DriverList" multiple="multiple" asp-items="ViewBag.DriverList" class="form-control">
+                    </select>
+                    <span asp-validation-for="DriverList" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="PipeLineDescription">
+                    Description
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <textarea asp-for="PipeLineDescription" class="form-control"></textarea>
+                </div>
+            </div>
+        </div>
+      
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary mr-3">Submit</button>
+            <a asp-action="index" asp-controller="pipelines" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
 </div>
 @section Scripts{
-    <link href="~/vendors/select2/dist/css/select2.css" rel="stylesheet" />
-    <script src="~/vendors/select2/dist/js/select2.js"></script>
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
     <script>
         $("#TaskType").change(function () {
             var taskType = $(this).val();
@@ -74,9 +66,9 @@
             }
         });
         $("#DriverList").select2({
-              width: '100%',
-             placeholder: 'Select synchronization',
-              allowClear: true
+            width: '100%',
+            placeholder: 'Select one or more job',
+            allowClear: true
         });
 
     </script>

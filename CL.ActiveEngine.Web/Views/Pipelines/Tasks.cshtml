@@ -1,7 +1,7 @@
 ﻿@model PipelineDefinition
 @{
     int seq = 1;
-    ViewData["Title"] = "Tasks";
+    ViewData["Title"] = "SYNK | Tasks";
 }
 
 @*<a asp-action="newtask" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-controller="pipelines" class="btn btn-dark"><i class="fa fa-plus-square-o"></i> New Task</a>*@
@@ -110,8 +110,6 @@
     <script>
         $('#confirm-delete').on('show.bs.modal', function (e) {
             $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
-
-
         });
     </script>
 }
