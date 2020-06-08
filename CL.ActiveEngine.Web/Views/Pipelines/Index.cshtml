@@ -83,28 +83,14 @@
                                                     <span class="navi-text">Edit tasks</span>
                                                 </a>
                                             </li>
-                                            </ul>
+                                        </ul>
                                     </div>
                                 </div>
                                 <span style="overflow: visible; position: relative; width: 125px;">
-                                    <a href="#" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete pipeline">
+                                    <a data-href="/pipelines/delete/@pipe.PipelineID" data-toggle="modal" data-target="#confirm-delete" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete pipeline">
                                         <i class="flaticon-delete text-danger"></i>
                                     </a>
                                 </span>
-                                @*<ul class="nav navbar-right panel_toolbox text-right ">
-                                        <li class="dropdown">
-                                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
-                                            <ul class="dropdown-menu" role="menu">
-                                                <li>
-                                                    <a asp-action="edit" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Pipleine</a>
-                                                </li>
-                                                <li>
-                                                    <a asp-action="tasks" asp-controller="pipelines" asp-route-id="@pipe.PipelineID" class="configureMap">Edit Tasks</a>
-                                                </li>
-                                            </ul>
-                                        </li>
-
-                                    </ul>*@
                             </td>
                         </tr>
                         seq++;
@@ -114,10 +100,39 @@
         }
         else
         {
-            <div class="alert alert-info" role="alert">
-                it's lonely here, create your first Pipeline by click on <strong>New Pipeline</strong>
+            <div class="alert alert-custom alert-secondary" role="alert">
+                <div class="alert-icon"><i class="flaticon-questions-circular-button"></i></div>
+                <div class="alert-text">it's lonely here, create your first Pipeline by click on <strong>New Pipeline</strong></div>
             </div>
         }
+        <div class="modal fade" id="confirm-delete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="myModalLabel">Delete Pipeline</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>Are you sure ! This action cannot be undo</p>
+                        <p>Do you want to proceed?</p>
+                        <p class="debug-url"></p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light-dark" data-dismiss="modal">Cancel</button>
+                        <a class="btn btn-light-danger btn-ok">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 <!--End::Card-->
+@section Scripts{
+    <script>
+        $('#confirm-delete').on('show.bs.modal', function (e) {
+            $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+        });
+    </script>
+}

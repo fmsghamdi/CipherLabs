@@ -100,7 +100,8 @@ namespace CL.ActiveEngine.Web.Controllers
             await SetBagDriverAsync();
             return View();
         }
-
+        #endregion
+        #region Tasks
         public async Task<IActionResult> Tasks(int id)
         {
             //Load all pipeline definition tasks
@@ -124,7 +125,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> NewTask(int id, PipelineTaskViewModel pipeLineTaskViewModel)
         {
             if (!ModelState.IsValid)
-                return View("_CreateTask",pipeLineTaskViewModel);
+                return View("_CreateTask", pipeLineTaskViewModel);
             //Mapping to pipeline taks
             PipelineTask pipeLineTask = new PipelineTask();
             pipeLineTask.DefinitionID = id;
@@ -172,7 +173,8 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> EditTask(int id, int tid, PipelineTaskViewModel pipeLineTaskViewModel)
         {
             //Load task
-
+            if (!ModelState.IsValid)
+                return View("_EditTask", pipeLineTaskViewModel);
             PipelineTask pipeLineTask = await _context.PipeLineTasks
                 .Where(t => t.PipelineTaskID == tid).FirstOrDefaultAsync();
             pipeLineTask.DefinitionID = id;
@@ -232,35 +234,51 @@ namespace CL.ActiveEngine.Web.Controllers
             return View(definition);
         }
         [HttpPost]
-        public async Task<IActionResult> Edit(int id,PipelineDefinition definition)
+        public async Task<IActionResult> Edit(int id, PipelineDefinition definition)
         {
             if (!ModelState.IsValid)
                 return View(definition);
-            var pipeDriverList =await _context.PipelineDefinitionDrivers
+            var pipeDriverList = await _context.PipelineDefinitionDrivers
                 .Where(d => d.PipelineDefinitionID == id)
                 .ToListAsync();
             //Delete unwanted sync
-            foreach(var pipe in pipeDriverList)
+            foreach (var pipe in pipeDriverList)
             {
                 if (!definition.DriverList.Contains(pipe.SyncDriverID))
                     _context.Entry(pipe).State = EntityState.Deleted;
             }
             //insert new sync
 
-            foreach(var sync in definition.DriverList)
+            foreach (var sync in definition.DriverList)
             {
-                if(pipeDriverList.Where(p=>p.SyncDriverID==sync).Count()==0) //new 
+                if (pipeDriverList.Where(p => p.SyncDriverID == sync).Count() == 0) //new 
                 {
                     _context.PipelineDefinitionDrivers.Add(new PipelineDefinitionDriver
                     {
                         CreatedAt = DateTime.Now,
                         PipelineDefinitionID = id,
                         SyncDriverID = sync
-                    }); 
+                    });
                 }
             }
+            //Update definition
+            var defDb = await _context.PipelineDefinitions.Where(p => p.PipelineDefinitionID == 3).FirstOrDefaultAsync();
+                defDb.PipeLineDescription = definition.PipeLineDescription;
+            defDb.PipelineName = definition.PipelineName;
+            _context.Entry(defDb).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return RedirectToAction("index", "Pipelines");
+        }
+        #endregion
+        #region DeletePipeline
+        public async Task<IActionResult> Delete(int id)
+        {
+            //Get Pipeline
+            var pipeline = await _context.PipelineDefinitions
+                .Where(p => p.PipelineDefinitionID == id).FirstOrDefaultAsync();
+            _context.Entry(pipeline).State = EntityState.Deleted;
+            _context.SaveChanges();
+            return RedirectToAction("index", "pipelines");
         }
         #endregion
     }
