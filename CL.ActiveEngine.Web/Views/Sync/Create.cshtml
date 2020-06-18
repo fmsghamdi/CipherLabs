@@ -1,63 +1,141 @@
 ﻿@model SyncDriverViewModel
-@{ 
+@{
     ViewBag.Title = "Create Job";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2></h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">               
-                <div id="wizard" class="form_wizard wizard_horizontal">
-                    <ul class="wizard_steps anchor">
-                        <li>
-                            <a class="selected" isdone="1">
-                                <span class="step_no">1</span>
-                                <span class="step_descr">
-                                    Step 1<br>
-                                    <small>Create Job</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done" isdone="1">
-                                <span class="step_no">2</span>
-                                <span class="step_descr">
-                                    Step 2<br>
-                                    <small>Mapping Columns</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done" isdone="1">
-                                <span class="step_no">3</span>
-                                <span class="step_descr">
-                                    Step 3<br>
-                                    <small>Job Settings</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done" isdone="1">
-                                <span class="step_no">4</span>
-                                <span class="step_descr">
-                                    Step 4<br>
-                                    <small>Password Settings</small>
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                    <form asp-action="create" method="post" class="form-horizontal form-label-left">
-                        @{ await Html.RenderPartialAsync("_SelectDataSource", Model);}
-                        <div class="actionBar">                       
-                            <button class="buttonNext btn btn-success">Next</button>
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <!--begin: Wizard-->
+        <div class="wizard wizard-3" id="kt_wizard_v3" data-wizard-state="first" data-wizard-clickable="true">
+            <!--begin: Wizard Nav-->
+            <div class="wizard-nav">
+                <div class="wizard-steps px-8 py-8 px-lg-15 py-lg-3">
+                    <!--begin::Wizard Step 1 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>1.</span> Setup Location
+                            </h3>
+                            <div class="wizard-bar"></div>
                         </div>
-                    </form>
+                    </div>
+                    <!--end::Wizard Step 1 Nav-->
+                    <!--begin::Wizard Step 2 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>2.</span> Enter Details
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 2 Nav-->
+                    <!--begin::Wizard Step 3 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>3.</span> Select Services
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 3 Nav-->
+                    <!--begin::Wizard Step 4 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>4.</span> Delivery Address
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 4 Nav-->
+                    <!--begin::Wizard Step 5 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>5</span> Review and Submit
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 5 Nav-->
                 </div>
-                
             </div>
+            <!--end: Wizard Nav-->
+            <!--begin: Wizard Body-->
+            <div class="row justify-content-center py-10 px-8 py-lg-12 px-lg-10">
+                <div class="col-xl-12 col-xxl-7">
+                    <!--begin: Wizard Form-->
+                    <form method="post" asp-action="create" class="form fv-plugins-bootstrap fv-plugins-framework" id="kt_form">
+                        <!--begin: Wizard Step 1-->
+                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                            <h4 class="mb-10 font-weight-bold text-dark">Setup Your Job details</h4>
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Job Name</label>
+                                        @*<input type="text" class="form-control" name="address1" placeholder="Address Line 1" value="Address Line 1">*@
+                                        <input asp-for="SyncName" class="form-control" />
+                                        <span asp-validation-for="SyncName" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please enter job name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end::Input-->
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group">
+                                        <label>Job Description</label>
+                                        <textarea rows="3" asp-for="SyncDescription" class="form-control"></textarea>
+                                        <span class="form-text text-muted">Please enter job description.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>DataSource</label>
+                                        <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+
+                        </div>
+                        <!--end: Wizard Step 1-->
+                        <!--begin: Wizard Actions-->
+                        <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                            <div class="mr-2">
+                                <button type="button" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-prev">
+                                    Previous
+                                </button>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-submit">
+                                    Submit
+                                </button>
+                                <button  class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                        <!--end: Wizard Actions-->
+                        <div></div><div></div><div></div><div></div>
+                    </form>
+                    <!--end: Wizard Form-->
+                </div>
+            </div>
+            <!--end: Wizard Body-->
         </div>
+        <!--end: Wizard-->
     </div>
 </div>
+

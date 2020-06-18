@@ -1,9 +1,10 @@
 ﻿@model SyncMapping
 @{
-    string hideFixedValue = "hide";
-    string hideDbValue = "hide";
-    string hideAdValue = "hide";
-    string hideBoxValue = "hide";
+    string hideFixedValue = "d-none";
+    string hideDbValue = "d-none";
+    string hideAdValue = "d-none";
+    string hideBoxValue = "d-none";
+    bool showTable = ViewBag.ShowTables;
     if (Model.ValueType.HasValue)
     {
         if (Model.ValueType == SyncMappingValueOptions.FixedValue)
@@ -20,85 +21,121 @@
         }
     }
 }
-<div class="form-group">
-    <label asp-for="TableName">
-        Map From  <span class="required">*</span>
-    </label>
-    <input type="text" asp-for="TableName" readonly class="form-control" />
-    <input type="hidden" asp-for="MapID" />
-</div>
-<div class="form-group">
-    <label asp-for="ItemName">
-        Item Name  <span class="required">*</span>
-    </label>
-    @if (!string.IsNullOrEmpty(Model.ItemName))
-    {
-        <input type="text" asp-for="ItemName" placeholder="Item Name" readonly class="form-control" />
-    }
-    else
-    {
-        <input type="text" asp-for="ItemName" placeholder="Item Name" class="form-control" />
-    }
-    <span asp-validation-for="ItemName" class="text-danger"></span>
-</div>
-<div class="form-group">
-    <label>
-        Select Value Type  <span class="required">*</span>
-    </label>
-    <select asp-for="ValueType" class="form-control">
-        <option selected disabled>Select Value Type</option>
-        <option value="1">Fixed Value</option>
-        <option value="2">Database Value</option>
-    </select>
-    <span asp-validation-for="ValueType" class="text-danger"></span>
-</div>
-<div class="form-group @hideBoxValue" id="valueBox">
-    <label>
-        Value  <span class="required">*</span>
-    </label>
-
-    <input type="text" asp-for="FixedValue" required placeholder="Fixed Value" class="@hideFixedValue  form-control" />
-    <span asp-validation-for="FixedValue" class="text-danger"></span>
-
-    <div class="@hideDbValue" id="dbBox">
-        <select id="dbCols" asp-for="DbColumnName" asp-items="ViewBag.ColumnList" multiple="multiple" required class="form-control"></select>
-        <span asp-validation-for="DbColumnName" class="text-danger"></span>
+@if (showTable)
+{
+    <div class="form-group row">
+        <label class="col-form-label col-lg-2 col-sm-12">
+            View List  <span class="required text-danger">*</span>
+        </label>
+        <div class="col-lg-4 col-sm-12">
+            <select asp-for="TableName" data-sync-name="@ViewContext.RouteData.Values["id"]" asp-items="ViewBag.TableList" class="form-control">
+                <option selected disabled value="">Select View</option>
+            </select>
+            <span asp-validation-for="TableName" class="text-danger"></span>
+        </div>
     </div>
-
-</div>
-<div class="form-group " id="adBox">
-    <label asp-for="AdAttributeName">
-        Active Directory Attribute <span class="required">*</span>
+}
+else
+{
+    <div class="form-group row">
+        <label class="col-form-label col-lg-2 col-sm-12" asp-for="TableName">
+            Map From View
+        </label>
+        <div class="col-lg-4 col-sm-12">
+            <input type="text" asp-for="TableName" readonly class="form-control" />
+            <input type="hidden" asp-for="MapID" />
+        </div>
+    </div>
+}
+<div class="form-group row">
+    <label class="col-form-label col-lg-2 col-sm-12" asp-for="ItemName">
+        Item Name  <span class="required text-danger">*</span>
     </label>
+    <div class="col-lg-4 col-sm-12">
+        @if (!string.IsNullOrEmpty(Model.ItemName))
+        {
+            <input type="text" asp-for="ItemName" placeholder="Item Name" readonly class="form-control" />
+        }
+        else
+        {
+            <input type="text" asp-for="ItemName" placeholder="Item Name" class="form-control" />
+        }
+        <span asp-validation-for="ItemName" class="text-danger"></span>
+    </div>
+</div>
+<div class="form-group row">
+    <label class=" col-form-label col-lg-2 col-sm-12">
+        Select Value Type  <span class="required text-danger">*</span>
+    </label>
+    <div class="col-lg-4 col-sm-12">
+        <select asp-for="ValueType" class="form-control">
+            <option selected disabled>Select Value Type</option>
+            <option value="1">Fixed Value</option>
+            <option value="2">Database Value</option>
+        </select>
+        <span asp-validation-for="ValueType" class="text-danger"></span>
+    </div>
+</div>
+<div class="form-group row @hideBoxValue" id="valueBox">
+    <label class="col-form-label col-lg-2 col-sm-12">
+        Set value  <span class="required text-danger">*</span>
+    </label>
+    <div class="col-lg-4 col-sm-12">
+        <input type="text" asp-for="FixedValue" required placeholder="Fixed Value" class="@hideFixedValue  form-control" />
+        <span asp-validation-for="FixedValue" class="text-danger"></span>
 
-    <select id="ad" asp-for="AdAttributeName" asp-items="ViewBag.AttributeList" class="ad-attribute form-control  hide">
-        <option selected disabled>Select Attribute</option>
-    </select>
-    <span asp-validation-for="AdAttributeName" class="text-danger"></span>
+        <div class="@hideDbValue" id="dbBox">
+            <select id="dbCols" asp-for="DbColumnName" asp-items="ViewBag.ColumnList" multiple="multiple" required class="form-control"></select>
+            <span asp-validation-for="DbColumnName" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+<div class="form-group row" id="adBox">
+    <label class="col-form-label col-lg-2 col-sm-12" asp-for="AdAttributeName">
+        Active Directory Attribute <span class="required text-danger">*</span>
+    </label>
+    <div class="col-lg-4 col-sm-12">
+        <select id="ad" asp-for="AdAttributeName" asp-items="ViewBag.AttributeList" class="ad-attribute form-control hide">
+            <option selected disabled>Select Attribute</option>
+        </select>
+        <span asp-validation-for="AdAttributeName" class="text-danger"></span>
+    </div>
 </div>
 
-<div class="form-group">
-    <label asp-for="Prefix">
+<div class="form-group row">
+    <label class="col-form-label col-lg-2 col-sm-12" asp-for="Prefix">
         Prefix
     </label>
-    <input type="text" id="prefixValue" asp-for="Prefix" placeholder="Prefix" class="form-control" />
+    <div class="col-lg-4 col-sm-12">
+        <input type="text" id="prefixValue" asp-for="Prefix" placeholder="Prefix" class="form-control" />
+    </div>
 </div>
-<div class="form-group">
-    <label asp-for="PostFix">
+<div class="form-group row">
+    <label class="col-form-label col-lg-2 col-sm-12" asp-for="PostFix">
         Postfix
     </label>
-    <input type="text" id="postfixValue" asp-for="PostFix" placeholder="Postfix" class="form-control" />
+    <div class="col-lg-4 col-sm-12">
+        <input type="text" id="postfixValue" asp-for="PostFix" placeholder="Postfix" class="form-control" />
+    </div>
 </div>
-<div class="form-group">
-    <label asp-for="MinLength">
+<div class="form-group row">
+    <label class="col-form-label col-lg-2 col-sm-12" asp-for="MinLength">
         Min Length
     </label>
-    <input type="text" id="minLength" placeholder="Minimum Length" class="form-control" />
+    <div class="col-lg-4 col-sm-12">
+        <input type="text" id="minLength" placeholder="Minimum Length" class="form-control" />
+    </div>
 </div>
-<div class="form-group">
-    <label asp-for="TitleCase">
+<div class="form-group row">
+    <label class="col-form-label col-lg-2 col-sm-12" asp-for="TitleCase">
         Title Case
     </label>
-    <input type="radio" name="TitleCase" /> Yes
-    <input type="radio" name="TitleCase" /> No
+    <div class="col-lg-4 col-sm-12">
+        <input type="radio" name="TitleCase" /> Yes
+        <input type="radio" name="TitleCase" /> No
+    </div>
+</div>
+<div>
+    <button type="submit" class="btn btn-primary mr-2">Submit</button>
+    <button type="button" id="cancel_form" class="btn btn-secondary">Cancel</button>
 </div>

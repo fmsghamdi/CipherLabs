@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics;
 
 namespace CL.ActiveEngine.Core.Models.Synchronize
@@ -33,6 +34,11 @@ namespace CL.ActiveEngine.Core.Models.Synchronize
       
         public string BaseAddress { get; set; }
         public string SecureToken { get; set; }
+        #endregion
+        #region ForeignKey
+        //[ForeignKey("SyncDriver")]
+        //public int SyncDriverID { get; set; }
+        //public SyncDriver SyncDriver { get; set; }
         #endregion
     }
 }

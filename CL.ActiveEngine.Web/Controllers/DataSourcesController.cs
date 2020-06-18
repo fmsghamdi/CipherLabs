@@ -95,6 +95,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 ModelState.Remove("TnsConnection");
                 ModelState.Remove("OracleUserName");
                 ModelState.Remove("OraclePassword");
+                modelState.Remove("BaseAddress");
                 if (isIntegrated.HasValue)
                     if (isIntegrated == 1)
                     {
@@ -111,6 +112,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 ModelState.Remove("SQLUserName");
                 ModelState.Remove("ServerName");
                 ModelState.Remove("DatabaseName");
+                modelState.Remove("BaseAddress");
             }
             else
             {

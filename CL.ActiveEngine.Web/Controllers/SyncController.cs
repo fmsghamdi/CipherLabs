@@ -76,24 +76,10 @@ namespace CL.ActiveEngine.Web.Controllers
         #region Mapping
         public async Task<IActionResult> Mapping(int id)
         {
-            //1- Load driver based on id and its data source
-            var driver = await _context.SyncDrivers.Include(d => d.SyncDataSource)
-                .Where(d => d.SyncDriverID == id)
-                .FirstOrDefaultAsync();
-            if (!string.IsNullOrEmpty(driver.TableName)) //Check if mapping configured or not
-            {
-                ViewBag.ShowTables = false;
-                ViewBag.TableName = driver.TableName;
-                ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
-                //Load All SynMapping items
-                var syncMapping = await _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == id).ToListAsync();
-                ViewBag.MappingList = syncMapping;
-            }
-            else
-            {
-                ViewBag.ShowTables = true;
-                await LoadDataSourceData(driver);
-            }
+            var syncMapping = await _context.ColumnAttributeMappings
+                   .Where(s => s.SyncDriverID == id).ToListAsync();
+            ViewBag.MappingList = syncMapping;
+
             return View();
         }
 
@@ -139,23 +125,52 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
         }
 
-        public async Task<IActionResult> GetColumns(int id, string t)
+        public async Task<IActionResult> GetColumns(int id)
         {
-            await SetLookupBag(id, t);
-            return PartialView("_MappingColumns", new SyncMapping { TableName = t });
+
+            var tableName = await SetLookupBag(id, null);
+            return PartialView("_MappingColumns", new SyncMapping { TableName = tableName });
         }
 
-        private async Task SetLookupBag(int id, string t)
+        private async Task<string> SetLookupBag(int id, string tableName)
         {
-            await LoadTabeColumns(id, t);
+            //1-set 
+            //1- Load driver based on id and its data source
+
+            var driver = await _context.SyncDrivers
+                .Include(d => d.SyncDataSource)
+                .Where(d => d.SyncDriverID == id)
+                .FirstOrDefaultAsync();
+            //var driver = dataSource.SyncDriver;
+            if (!string.IsNullOrEmpty(driver.TableName)) //Check if mapping configured or not
+            {
+                tableName = driver.TableName;
+                ViewBag.ShowTables = false;
+                ViewBag.TableName = driver.TableName;
+                ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
+                await ViewColumnsBag(driver.SyncDataSource, driver.TableName);
+            }
+            else
+            {
+                ViewBag.ShowTables = true;
+                await LoadDataSourceData(driver);
+            }
+
             //Load Active Directory Attribute
             ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(), "AttributeName", "AttributeName");
+            //return tableName 
+            return tableName;
         }
 
-        private async Task LoadTabeColumns(int dataSourceID, string tableName)
+        private async Task ViewColumnsBag(SyncDataSource syncDataSource, string tableName)
+        {
+            List<DbColumn> columnList = await GetViewColumns(syncDataSource, tableName);
+            ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
+        }
+
+        private async Task<List<DbColumn>> GetViewColumns(SyncDataSource syncDataSource, string tableName)
         {
             List<DbColumn> columnList = new List<DbColumn>();
-            var syncDataSource = await _context.SyncDataSources.FindAsync(dataSourceID);
             //check datasource type
             if (syncDataSource.DbType == DbType.API)
             {
@@ -197,7 +212,8 @@ namespace CL.ActiveEngine.Web.Controllers
                     }
                 }
             }
-            ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
+
+            return columnList;
         }
 
         [HttpPost]
@@ -284,7 +300,7 @@ namespace CL.ActiveEngine.Web.Controllers
                      DbColumnName = c.ColumnName.Split(',')
                  })
                 .FirstOrDefaultAsync();
-            await SetLookupBag(dataSource.SyncDataSourceID, dataSource.TableName);
+            await SetLookupBag(mapdata.SyncDriverID, dataSource.TableName);
 
             return PartialView("_MappingColumns", mapData);
         }
@@ -818,6 +834,19 @@ namespace CL.ActiveEngine.Web.Controllers
 
                 }
             }
+        }
+        #endregion
+        #region API
+        [HttpPost]
+        public async Task<IActionResult> Columns(int id, string viewName)
+        {
+            //Load DataSource
+            var dataSource = await _context.SyncDrivers
+                 .Where(s => s.SyncDriverID == id)
+                 .Include(s => s.SyncDataSource)
+                 .Select(s => s.SyncDataSource).FirstOrDefaultAsync();
+            var columnList = await GetViewColumns(dataSource, viewName);
+            return Json(columnList.Select(c => new { c.ColumnName }));
         }
         #endregion
     }
