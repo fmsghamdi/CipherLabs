@@ -1,97 +1,104 @@
 ﻿@model SyncSettingViewModel
 @{
-    ViewData["Title"] = "Job Settings";
+    ViewData["Title"] = "SYNK | Job Settings";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>Sync Settings</h2>
-                <div class="clearfix"></div>
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <!--begin: Wizard-->
+        <div class="wizard wizard-3" id="kt_wizard_v3" data-wizard-state="first" data-wizard-clickable="true">
+            <!--begin: Wizard Nav-->
+            <div class="wizard-nav">
+                <div class="wizard-steps px-8 py-8 px-lg-15 py-lg-3">
+                    <!--begin::Wizard Step 1 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>1.</span> Setup Location
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 1 Nav-->
+                    <!--begin::Wizard Step 2 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>2.</span> Mapping settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 2 Nav-->
+                    <!--begin::Wizard Step 3 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>3.</span> Job Settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 3 Nav-->
+                    <!--begin::Wizard Step 4 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>4.</span> Password Settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 4 Nav-->
+                </div>
             </div>
-            <div class="x_content">
-                <!--  Wizard -->
-                <div id="syncWizard" class="form_wizard wizard_horizontal">
-                    <ul class="wizard_steps">
-                        <li>
-                            <a class="done">
-                                <span class="step_no">1</span>
-                                <span class="step_descr">
-                                    Step 1<br />
-                                    <small>Create Job</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done">
-                                <span class="step_no">2</span>
-                                <span class="step_descr">
-                                    Step 2<br />
-                                    <small>Mapping Columns</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="selected">
-                                <span class="step_no">3</span>
-                                <span class="step_descr">
-                                    Step 3<br />
-                                    <small>Job Settings</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done">
-                                <span class="step_no">4</span>
-                                <span class="step_descr">
-                                    Step 4<br />
-                                    <small>Password Settings</small>
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                    <form id="settingForm" method="post" class="form-horizontal form-label-left" asp-route-id="@ViewBag.SyncID">
-                        <div id="step-1">
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Primary Key Column <span class="required text-danger">*</span>
+            <!--end: Wizard Nav-->
+            <!--begin: Wizard Body-->
+            <div class="row justify-content-center py-10 px-8 py-lg-12 px-lg-10">
+                <div class="col-xl-12 col-xxl-7">
+                    <!--begin: Wizard Form-->
+                    <form method="post" asp-action="settings" class="form fv-plugins-bootstrap fv-plugins-framework" id="kt_form">
+                        <!--begin: Wizard Step 1-->
+                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                            <div class="form-group row">
+                                <label asp-for="PKName" class="col-form-label col-lg-2 col-sm-12">
+                                    Primary Key  <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control col-md-7 col-xs-12">
-                                        <option selected disabled>Select Primary Key</option>
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="PKName" asp-items="ViewBag.PkList" class="form-control selectpicker">
+                                        <option selected disabled value="">Select primary key</option>
                                     </select>
                                     <span asp-validation-for="PKName" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Creation Column <span class="required text-danger">*</span>
+                            <div class="form-group row">
+                                <label asp-for="OrderByName" class="col-form-label col-lg-2 col-sm-12">
+                                    Data creation  <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" 
-                                            class="form-control col-md-7 col-xs-12">
-                                        <option selected disabled>Select Creation Column</option>
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="OrderByName" asp-items="ViewBag.DateTimeList" class="form-control selectpicker">
+                                        <option selected disabled value="">Select creation column</option>
                                     </select>
                                     <span asp-validation-for="OrderByName" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Modification Column <span class="required text-danger">*</span>
+
+                            <div class="form-group row">
+                                <label asp-for="UpdateChecker" class="col-form-label col-lg-2 col-sm-12">
+                                    Data modification   <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control col-md-7 col-xs-12">
-                                        <option selected disabled>Select Modification column</option>
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="UpdateChecker" asp-items="ViewBag.DateTimeList" class="form-control selectpicker">
+                                        <option selected disabled value="">Select modification column</option>
                                     </select>
                                     <span asp-validation-for="UpdateChecker" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Scheduling <span class="required text-danger">*</span>
+                            <div class="form-group row">
+                                <label asp-for="Scheduling" class="col-form-label col-lg-2 col-sm-12">
+                                    Scheduling    <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="Scheduling" class="form-control col-md-7 col-xs-12">
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="Scheduling" class="form-control selectpicker">
                                         <option selected disabled>Select Scheduling</option>
                                         <option value="1">Daily</option>
                                         <option value="2">Weekly</option>
@@ -100,23 +107,23 @@
                                     <span asp-validation-for="Scheduling" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                                    Select OU <span class="required text-danger">*</span>
+                            <div class="form-group row">
+                                <label asp-for="OUName" class="col-form-label col-lg-2 col-sm-12">
+                                    Organization unit    <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control col-md-7 col-xs-12">
-                                        <option selected disabled>Select OU</option>
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control">
+                                        <option selected disabled>Select organization unit</option>
                                     </select>
                                     <span asp-validation-for="OUName" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                            <div class="form-group row">
+                                <label asp-for="RunAt" class="col-form-label col-lg-2 col-sm-12">
                                     Run At <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <select asp-for="RunAt" class="form-control col-md-7 col-xs-12">
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="RunAt" class="form-control selectpicker">
                                         <option disabled selected>Select Run At</option>
                                         <option value="00:00">12:00 AM</option>
                                         <option value="00:30">12:30 AM</option>
@@ -170,12 +177,12 @@
                                     <span asp-validation-for="RunAt" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
+                            <div class="form-group row">
+                                <label asp-for="ConstraintOption" class="col-form-label col-lg-2 col-sm-12">
                                     Constraint violation condition <span class="required text-danger">*</span>
                                 </label>
-                                <div class="col-md-6 col-sm-3 col-xs-12">
-                                    <select asp-for="ConstraintOption" id="constraintOption" class="form-control col-md-7 col-xs-12">
+                                <div class="col-lg-6 col-sm-12">
+                                    <select asp-for="ConstraintOption" class="form-control selectpicker">
                                         <option selected value="" disabled>Select Constraint Condition</option>
                                         <option value="1">Prevent user creation</option>
                                         <option value="2">Trim user attribute</option>
@@ -183,16 +190,33 @@
                                     <span asp-validation-for="ConstraintOption" class="text-danger"></span>
                                 </div>
                             </div>
+                            <div>
+                                <button type="submit" class="btn btn-primary mr-2">Save</button>                                
+                            </div>
                         </div>
-                        <div class="text-right">
-                            <a asp-action="mapping" asp-route-id="@ViewContext.RouteData.Values["id"]" class="buttonPrevious btn btn-primary">Previous</a>
-                            <input type="submit" data-sync-id="@ViewBag.SyncID" id="saveSetting" class="btn btn-success" value="Save" />
-
+                        <!--end: Wizard Step 1-->
+                        <!--begin: Wizard Actions-->
+                        <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                            <div class="mr-2">
+                                <a asp-action="mapping" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Previous
+                                </a>
+                            </div>
+                            <div>
+                                <a  asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Next
+                                </a>
+                            </div>
                         </div>
+                        <!--end: Wizard Actions-->
+                        <div></div><div></div><div></div><div></div>
                     </form>
+                    <!--end: Wizard Form-->
                 </div>
             </div>
+            <!--end: Wizard Body-->
         </div>
+        <!--end: Wizard-->
     </div>
 </div>
 @section Scripts{
@@ -200,6 +224,6 @@
     <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $("#OUName").select2();
-        //$("#PKName").select2();
+            //$("#PKName").select2();
     </script>
 }
