@@ -8,6 +8,7 @@ using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Core.ViewModel.Deprovision;
+using CL.ActiveEngine.Core.ViewModel.Driver;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Extensions;
@@ -52,7 +53,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var driverList = await _context.SyncDrivers.Include(s => s.SyncDataSource).ToListAsync();
             return View(driverList);
         }
-        #region Create
+        #region Create/Edit
         public async Task<IActionResult> Create()
         {
             //Load DataSource Bag
@@ -71,6 +72,33 @@ namespace CL.ActiveEngine.Web.Controllers
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
             return RedirectToAction("mapping", "sync", new { id = driver.SyncDriverID });
+        }
+        public async Task<IActionResult> EditSync(int id)
+        {
+            //Load driver
+            var driver = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).Select
+                (s => new SyncEditViewModel
+                {
+                    SyncDescription = s.SyncDescription,
+                    SyncID = s.SyncDriverID,
+                    SyncName = s.SyncName
+                }).FirstOrDefaultAsync();
+            return View(driver);
+        }
+        [HttpPost]
+        public async Task<IActionResult> EditSync(SyncEditViewModel syncEdit, int id)
+        {
+            if (!ModelState.IsValid)
+                return View(syncEdit);
+            //Load driver
+            var driver = await _context.SyncDrivers.Where(s => s.SyncDriverID == id)
+                .FirstOrDefaultAsync();
+            driver.SyncDescription = syncEdit.SyncDescription;
+            driver.SyncName = syncEdit.SyncName;
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("mapping", "sync", new { id });
+         
         }
         #endregion
         #region Mapping

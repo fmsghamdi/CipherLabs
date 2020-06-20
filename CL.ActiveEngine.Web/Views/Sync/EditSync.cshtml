@@ -1,0 +1,118 @@
+﻿@model CL.ActiveEngine.Core.ViewModel.Driver.SyncEditViewModel
+@{
+    ViewBag.Title = "SYNK | Edit Job";
+}
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <!--begin: Wizard-->
+        <div class="wizard wizard-3" id="kt_wizard_v3" data-wizard-state="first" data-wizard-clickable="false">
+            <!--begin: Wizard Nav-->
+            <div class="wizard-nav">
+                <div class="wizard-steps px-8 py-8 px-lg-15 py-lg-3">
+                    <!--begin::Wizard Step 1 Nav-->
+                    <div class="wizard-step"  data-wizard-state="current">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>1.</span> Job info
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 1 Nav-->
+                    <!--begin::Wizard Step 2 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>2.</span> Mapping settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 2 Nav-->
+                    <!--begin::Wizard Step 3 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>3.</span> Job Settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 3 Nav-->
+                    <!--begin::Wizard Step 4 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>4.</span> Password Settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 4 Nav-->
+                </div>
+            </div>
+            <!--end: Wizard Nav-->
+            <!--begin: Wizard Body-->
+            <div class="row justify-content-center py-10 px-8 py-lg-12 px-lg-10">
+                <div class="col-xl-12 col-xxl-7">
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert">
+                    </div>
+                    <!--begin: Wizard Form-->
+                    <form method="post" asp-route-id="@ViewContext.RouteData.Values["id"]" asp-action="editsync" class="form fv-plugins-bootstrap fv-plugins-framework" id="kt_form">
+                        <!--begin: Wizard Step 1-->
+                        <div class="pb-5">
+                            <!--begin::Input-->
+                            <div class="form-group row">
+                                <label asp-for="SyncName" class="col-form-label col-lg-2 col-sm-12">
+                                    Job Name
+                                    <span class="text-danger"> *</span>
+                                </label>
+                                <div class="col-lg-5 col-sm-12">
+                                    <input asp-for="SyncName" placeholder="Enter job name" class="form-control" />
+                                    <span asp-validation-for="SyncName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!--end::Input-->
+                            <!--begin::Input-->
+                            <div class="form-group row">
+                                <label asp-for="SyncDescription" class="col-form-label col-lg-2 col-sm-12">Job Description</label>
+                                <div class="col-lg-5 col-sm-12">
+                                    <textarea rows="3" asp-for="SyncDescription" class="form-control"></textarea>
+                                </div>
+                            </div>
+                            <div class="row col col-lg-2">
+                                <button type="submit" class="btn btn-primary btn-block mr-2">Save</button>
+                            </div>
+                        </div>
+                        <!--end: Wizard Step 1-->
+                        <!--begin: Wizard Actions-->
+                        <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                            <div class="mr-2">
+                                <button type="button" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-prev">
+                                    Previous
+                                </button>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-submit">
+                                    Submit
+                                </button>
+                                <button class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                        <!--end: Wizard Actions-->
+                        <div></div><div></div><div></div><div></div>
+                    </form>
+                    <!--end: Wizard Form-->
+                </div>
+            </div>
+            <!--end: Wizard Body-->
+        </div>
+        <!--end: Wizard-->
+    </div>
+</div>
+@section Scripts{ 
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.js"></script>
+}
