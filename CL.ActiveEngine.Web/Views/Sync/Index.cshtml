@@ -57,7 +57,7 @@
     <div class=" card-body">
         @if (Model.Count() > 0)
         {
-            <table class="table table-striped">
+            <table class="table">
                 <thead>
                     <tr>
                         <th scope="col">Job Name</th>
@@ -77,46 +77,65 @@
                             <td>@sync.SyncDataSource.DataSourceName</td>
                             <td>@sync.LastRun</td>
                             <td>@sync.SyncStatus</td>
+
                             <td>
-                                <ul class="nav navbar-right panel_toolbox text-right ">
-                                    @if (sync.SyncType == SyncType.Provesioning)
-                                    {
-                                        <li class="dropdown">
-                                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
-                                            <ul class="dropdown-menu" role="menu">
-                                                <li>
-                                                    <a asp-action="maptoid" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Job Name</a>
+                                @if (sync.SyncType == SyncType.Provesioning)
+                                {
+                                    <div class="dropdown dropdown-inline">
+                                        <a href="javascript:;" class="btn btn-sm btn-clean btn-icon mr-2" data-toggle="dropdown">
+                                            <span class="svg-icon svg-icon-md">
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24" />
+                                                        <path d="M5,8.6862915 L5,5 L8.6862915,5 L11.5857864,2.10050506 L14.4852814,5 L19,5 L19,9.51471863 L21.4852814,12 L19,14.4852814 L19,19 L14.4852814,19 L11.5857864,21.8994949 L8.6862915,19 L5,19 L5,15.3137085 L1.6862915,12 L5,8.6862915 Z M12,15 C13.6568542,15 15,13.6568542 15,12 C15,10.3431458 13.6568542,9 12,9 C10.3431458,9 9,10.3431458 9,12 C9,13.6568542 10.3431458,15 12,15 Z" fill="#000000" />
+                                                    </g>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-md dropdown-menu-sm dropdown-menu-right">
+                                            <ul class="navi flex-column navi-hover py-2">
+                                                <li class="navi-header font-weight-bolder text-uppercase font-size-xs text-primary pb-2">
+                                                    Choose an action:
                                                 </li>
-                                                <li>
-                                                    <a asp-action="mapping" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Mapping</a>
+                                                <li class="navi-item">
+                                                    <a asp-action="editsync" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="navi-link">
+                                                        <span class="navi-icon"><i class="flaticon-book"></i></span>
+                                                        <span class="navi-text">Edit job details</span>
+                                                    </a>
                                                 </li>
-                                                <li>
-                                                    <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Job Setting</a>
+                                                <li class="navi-item">
+                                                    <a asp-action="mapping" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="navi-link">
+                                                        <span class="navi-icon"><i class="flaticon-interface-8"></i></span>
+                                                        <span class="navi-text">Manage mapping</span>
+                                                    </a>
                                                 </li>
-                                                <li>
-                                                    <a asp-action="passwordsetting" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Password Setting</a>
+                                                <li class="navi-item">
+                                                    <a asp-action="settings" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="navi-link">
+                                                        <span class="navi-icon"><i class="flaticon2-sheet"></i></span>
+                                                        <span class="navi-text">Edit job settings</span>
+                                                    </a>
                                                 </li>
-                                                <li>
-                                                    <a asp-action="mode" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Run Mode</a>
+                                                <li class="navi-item">
+                                                    <a asp-action="passwordsetting" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="navi-link">
+                                                        <span class="navi-icon"><i class="la la-key"></i></span>
+                                                        <span class="navi-text">Edit password settings</span>
+                                                    </a>
                                                 </li>
+
                                             </ul>
-                                        </li>
-                                    }
-                                    else
-                                    {
-                                        <li class="dropdown">
-                                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="fa fa-lg fa-gear"></i> </a>
-                                            <ul class="dropdown-menu" role="menu">
-                                                <li>
-                                                    <a asp-action="maptoid" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureMap" data-sync-id="@sync.SyncDriverID">Edit Job Name</a>
-                                                </li>
-                                                <li>
-                                                    <a asp-action="DeprvSetting" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="configureSync" data-sync-id="@sync.SyncDriverID">Edit Deprovisioning Setting</a>
-                                                </li>
-                                            </ul>
-                                        </li>
-                                    }
-                                </ul>
+                                        </div>
+                                    </div>
+                                    <span style="overflow: visible; position: relative; width: 125px;">
+                                        <a asp-action="mode" asp-controller="sync" asp-route-id="@sync.SyncDriverID" class="btn btn-sm btn-clean btn-icon mr-2" title="Edit run mode">
+                                            <i class="la la-clock"></i>
+                                        </a>
+                                    </span>
+                                    <span style="overflow: visible; position: relative; width: 125px;">
+                                        <a href="#" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete job">
+                                            <i class="flaticon-delete text-danger"></i>
+                                        </a>
+                                    </span>
+                                }
                             </td>
                         </tr>
                     }

@@ -554,6 +554,9 @@ namespace CL.ActiveEngine.Web.Controllers
         [HttpPost]
         public IActionResult Mode(SyncModeSetting modeSetting)
         {
+            //Check first mode type
+            if (modeSetting.ModeType == 1)
+                ModelState.Remove("StartFrom");
             if (!ModelState.IsValid)
                 return View(modeSetting);
             //Check if there is exist job
@@ -585,7 +588,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         //Compare the date
                         if (DateTime.Compare(modeSetting.EndTo.Value, modeSetting.StartFrom.Value) < 0)// Mean value of end larger then start
                         {
-                            ModelState.AddModelError("EndTo", "The To date must be larger than From date ");
+                            ModelState.AddModelError("", "End date must be larger than From date ");
                             return View(modeSetting);
                         }
                         endDate = modeSetting.EndTo;

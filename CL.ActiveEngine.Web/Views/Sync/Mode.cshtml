@@ -1,105 +1,101 @@
 ﻿@model SyncModeSetting
 @{
-    ViewData["Title"] = "Run Mode";
-    string hidePartial = "hide";
+    ViewData["Title"] = "SYNK | Run Mode";
+    string hidePartial = "d-none";
     if (Model != null && Model.ModeType == 2) //Partial sync
     {
         hidePartial = "";
     }
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2>Edit Sync Mode</h2>
-                <div class="clearfix"></div>
+<div class="card card-custom gutter-b">
+
+
+    <form method="post">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert">
             </div>
-            <div class="x_content">
-                <form method="post" class="form-horizontal form-label-left input_mask">
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12">Sync Name</label>
-                        <div class="col-md-4 col-sm-9 col-xs-12">
-                            <input type="hidden" asp-for="SyncID" />
-                            <input type="text" asp-for="SyncName" readonly class="form-control"  placeholder="@Model.SyncName">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12">Sync Mode <span class="required text-danger">*</span></label>
-                        <div class="col-md-4 col-sm-9 col-xs-12">
-                            <select id="mode" asp-for="ModeType" class="form-control col-md-7 col-xs-12">
-                                <option selected disabled>Select Sync Mode</option>
-                                <option value="1">Full Sync</option>
-                                <option value="2">Partial Sync</option>
-                            </select>
-                            <span asp-validation-for="ModeType" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div id="picker" class="form-group @hidePartial">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12">
-                            From
+            <div class="form-group row ">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="SyncName">Sync name</label>
+                <div class="col-lg-4 col-sm-12">
+                    <input type="hidden" asp-for="SyncID" />
+                    <input type="text" asp-for="SyncName" readonly class="form-control" placeholder="@Model.SyncName">
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12">Sync mode <span class="required text-danger">*</span></label>
+                <div class="col-lg-4 col-sm-12">
+                    <select id="mode" asp-for="ModeType" class="form-control selectpicker">
+                        <option selected disabled>Select Sync Mode</option>
+                        <option value="1">Full Sync</option>
+                        <option value="2">Partial Sync</option>
+                    </select>
+                    <span asp-validation-for="ModeType" class="text-danger"></span>
+                </div>
+            </div>
+            <div id="picker" class="form-group row @hidePartial">
+                <label class="col-form-label col-lg-2 col-sm-12">
+                    Start date <span class="required text-danger">*</span>
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <input asp-for="StartFrom" id="startFrom" class="form-control" placeholder="select start date" type="text">
+                    <span asp-validation-for="StartFrom" class="text-danger"></span>
+                </div>
+            </div>
+            <div id="pickerTo" class="form-group row @hidePartial">
+                <label class="col-form-label col-lg-2 col-sm-12">
+                    End date
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <input asp-for="EndTo" id="endTo" class="form-control" placeholder="select end date" type="text">
+                    <span asp-validation-for="EndTo" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="RunNow">
+                    Run Now
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <span class="switch switch-sm switch-icon">
+                        <label>
+                            <input type="checkbox" asp-for="RunNow">
+                            <span></span>
                         </label>
-                        <div class="col-md-4 col-sm-9 col-xs-12">
-                            <input asp-for="StartFrom" id="startFrom" class="date-picker form-control col-md-7 col-xs-12" type="text">
-                        </div>
-                    </div>
-                    <div id="pickerTo" class="form-group @hidePartial">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12">
-                            To
-                        </label>
-                        <div class="col-md-4 col-sm-9 col-xs-12">
-                            <input asp-for="EndTo" id="endTo" class="date-picker form-control col-md-7 col-xs-12" type="text">
-                            <span asp-validation-for="EndTo" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="control-label col-md-3 col-sm-3 col-xs-12" for="first-name">
-                            Run Now
-                        </label>
-                        <div class="col-md-6 col-sm-6 col-xs-12">
-                            <input asp-for="RunNow" type="checkbox">
-                        </div>
-                    </div>
-                    <div class="ln_solid"></div>
-                    <div class="form-group">
-                        <div class="col-md-9 col-sm-9 col-xs-12 col-md-offset-3">
-                            <a asp-action="index" asp-controller="sync" class="btn btn-primary">Cancel</a>
-                            <button type="submit" class="btn btn-success">Submit</button>
-                        </div>
-                    </div>
-                </form>
+                    </span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary mr-2">Submit</button>
+                <a class="btn btn-secondary" asp-action="index" asp-controller="sync">Cancel</a>
             </div>
         </div>
-    </div>
+    </form>
+
 </div>
 @section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
     <script>
         //Empty Value init
-       
-        $('#startFrom').daterangepicker({
-            autoUpdateInput: false,
-            singleDatePicker: true,
-            singleClasses: "picker_1"
-        }, function (chosen_date) {
-            $('#startFrom').val(chosen_date.format('YYYY-MM-DD'));
+
+        $('#startFrom').datepicker({
+            todayBtn: "linked",
+            orientation: "bottom auto"
         });
 
-        $('#endTo').daterangepicker({
-            autoUpdateInput: false,
-            singleDatePicker: true,
-            singleClasses: "picker_1"
-        }, function (chosen_date) {
-            $('#endTo').val(chosen_date.format('YYYY-MM-DD'));
+        $('#endTo').datepicker({
+            todayBtn: "linked",
+            orientation: "bottom auto"
         });
 
         $("#mode").change(function () {
             var modeType = $(this).val();
             if (modeType == 1) {
-                $("#picker").addClass("hide");
-                $("#pickerTo").addClass("hide");
+                $("#picker").addClass("d-none");
+                $("#pickerTo").addClass("d-none");
             }
             else {
-                $("#picker").removeClass("hide");
-                $("#pickerTo").removeClass("hide");
+                $("#picker").removeClass("d-none");
+                $("#pickerTo").removeClass("d-none");
             }
         });
     </script>
