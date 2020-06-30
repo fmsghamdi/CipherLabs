@@ -32,42 +32,55 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             var data = await _context.TransactionSummaries.ToListAsync();
             //Create DateTimeList
-            var dateList = new List<DateTime>();
-            var actionList = new List<ActionTypeOption>
+            //var dateList = new List<DateTime>();
+            //var actionList = new List<ActionTypeOption>
+            //{
+            //    ActionTypeOption.Create,
+            //    ActionTypeOption.Update,
+            //    ActionTypeOption.Error,
+            //    ActionTypeOption.Constraint,
+            //    ActionTypeOption.Policy
+            //};
+            var transactions = new List<TransactionSummary>();
+            var dataByDate = data.GroupBy(d => d.MyDay);
+            foreach(var dd in dataByDate)
             {
-                ActionTypeOption.Create,
-                ActionTypeOption.Update,
-                ActionTypeOption.Error,
-                ActionTypeOption.Constraint,
-                ActionTypeOption.Policy
-            };
-
-            for (int i = 6; i >= 0; i--)
-            {
-
-                dateList.Add(DateTime.Now.AddDays(i * -1));
+                var total = dd.Where(d => d.ActionType == ActionTypeOption.Create).Count();
+                var totalUpdate = dd.Where(d => d.ActionType == ActionTypeOption.Update).Count();
+                var totalErrors = dd.Where(d => d.ActionType == ActionTypeOption.Error
+                || d.ActionType == ActionTypeOption.Constraint 
+                || d.ActionType == ActionTypeOption.Pipeline
+                || d.ActionType == ActionTypeOption.Policy).Count();
+                transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Create, TotalTransaction = total, MyDay = dd.Key });
+                transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Update, TotalTransaction = totalUpdate, MyDay = dd.Key });
+                transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Error, TotalTransaction = totalErrors, MyDay = dd.Key });
             }
-            var allTransaction = new List<TrnsactionChart>();
-            dateList.ForEach(date =>
-            {
-                var result = data.Where(d => d.MyDay.Date == date.Date);
-                TrnsactionChart chart = new TrnsactionChart();
-                chart.DateLabel = date.Date;
-                chart.TrnsactionNumbers = new List<TrnsactionNumber>();
-                foreach (var action in actionList)
-                {
-                    var actionData = result.Where(a => a.ActionType == action).Select(a => new TrnsactionNumber { ActionType = a.ActionType, Total = a.TotalTransaction }).FirstOrDefault();
-                    if (actionData != null)
-                        chart.TrnsactionNumbers.Add(actionData);
-                    else
-                        chart.TrnsactionNumbers.Add(new TrnsactionNumber { ActionType = action, Total = 0 });
+            //for (int i = 6; i >= 0; i--)
+            //{
 
-                }
-                allTransaction.Add(chart);
-            });
-            ViewBag.WeeklySummary = allTransaction;
+            //    dateList.Add(DateTime.Now.AddDays(i * -1));
+            //}
+            //var allTransaction = new List<TrnsactionChart>();
+            //dateList.ForEach(date =>
+            //{
+            //    var result = data.Where(d => d.MyDay.Date == date.Date);
+            //    TrnsactionChart chart = new TrnsactionChart();
+            //    chart.DateLabel = date.Date;
+            //    chart.TrnsactionNumbers = new List<TrnsactionNumber>();
+            //    foreach (var action in actionList)
+            //    {
+            //        var actionData = result.Where(a => a.ActionType == action).Select(a => new TrnsactionNumber { ActionType = a.ActionType, Total = a.TotalTransaction }).FirstOrDefault();
+            //        if (actionData != null)
+            //            chart.TrnsactionNumbers.Add(actionData);
+            //        else
+            //            chart.TrnsactionNumbers.Add(new TrnsactionNumber { ActionType = action, Total = 0 });
 
-         
+            //    }
+            //    allTransaction.Add(chart);
+            //});
+            ViewBag.WeeklySummary = transactions;
+
+
         }
 
         private async Task SetDashboardBag()

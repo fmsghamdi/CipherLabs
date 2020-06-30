@@ -9,8 +9,8 @@ namespace CL.ActiveEngine.Core.Models.Analytics
 {
     public class TransactionSummary
     {
-        public ActionTypeOption ActionType { get; set; }
+        public ActionTypeOption? ActionType { get; set; }
         public DateTime MyDay { get; set; }
-        public int TotalTransaction { get; set; }
+        public int? TotalTransaction { get; set; }
     }
 }
