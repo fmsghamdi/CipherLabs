@@ -198,11 +198,12 @@ namespace CL.ActiveEngine.Web.Controllers
             //Total Update
             ViewBag.Update = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).CountAsync();
             //Total Error
-            ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error).CountAsync();
+            ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error
+            || s.ActionType==ActionTypeOption.Policy || s.ActionType==ActionTypeOption.Constraint).CountAsync();
             //Total constraint violation
-            ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
-            //Total Policy violation
-            ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
+            //ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
+            ////Total Policy violation
+            //ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
             var syncList = await _context.SyncDrivers.Select(s => new { s.SyncDriverID, s.SyncName }).ToListAsync();
             ViewBag.SyncList = new SelectList(syncList, "SyncDriverID", "SyncName");
             //Set Find builder
