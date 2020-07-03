@@ -45,12 +45,12 @@ namespace CL.ActiveEngine.Web.Controllers
             var dataByDate = data.GroupBy(d => d.MyDay);
             foreach(var dd in dataByDate)
             {
-                var total = dd.Where(d => d.ActionType == ActionTypeOption.Create).Count();
-                var totalUpdate = dd.Where(d => d.ActionType == ActionTypeOption.Update).Count();
+                var total = dd.Where(d => d.ActionType == ActionTypeOption.Create).Select(t => t.TotalTransaction).FirstOrDefault();
+                var totalUpdate = dd.Where(d => d.ActionType == ActionTypeOption.Update).Select(t => t.TotalTransaction).FirstOrDefault();
                 var totalErrors = dd.Where(d => d.ActionType == ActionTypeOption.Error
                 || d.ActionType == ActionTypeOption.Constraint 
                 || d.ActionType == ActionTypeOption.Pipeline
-                || d.ActionType == ActionTypeOption.Policy).Count();
+                || d.ActionType == ActionTypeOption.Policy).Select(t => t.TotalTransaction).FirstOrDefault();
                 transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Create, TotalTransaction = total, MyDay = dd.Key });
                 transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Update, TotalTransaction = totalUpdate, MyDay = dd.Key });
                 transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Error, TotalTransaction = totalErrors, MyDay = dd.Key });
@@ -91,19 +91,20 @@ namespace CL.ActiveEngine.Web.Controllers
             var successUser = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create || s.ActionType == ActionTypeOption.Update).CountAsync();
             ViewBag.Success = successUser;
             //faileds
-            var failedUsers = await _context.SyncLogs.Where(s => s.ActionType >= ActionTypeOption.Error && s.ActionType <= ActionTypeOption.Constraint).CountAsync();
-            ViewBag.Failed = failedUsers;
+            //var failedUsers = await _context.SyncLogs.Where(s => s.ActionType >= ActionTypeOption.Error && s.ActionType <= ActionTypeOption.Constraint).CountAsync();
+            //ViewBag.Failed = failedUsers;
 
             //Total Create
             ViewBag.Create = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Create).CountAsync();
             //Total Update
             ViewBag.Update = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).CountAsync();
             //Total Error
-            ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error).CountAsync();
+            ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error
+            ||s.ActionType==ActionTypeOption.Constraint || s.ActionType==ActionTypeOption.Policy).CountAsync();
             //Total constraint violation
-            ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
-            //Total Policy violation
-            ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
+            //ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
+            ////Total Policy violation
+            //ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
         }
 
         public IActionResult Privacy()

@@ -1,14 +1,17 @@
 ﻿@{
     ViewBag.Title = "Synk - Dashboard";
-    var create = Math.Ceiling((double)ViewBag.Create / ViewBag.TotalUser * 100);
-    var update = Math.Ceiling((double)ViewBag.Update / ViewBag.TotalUser * 100);
-    var error = Math.Ceiling((double)ViewBag.Error / ViewBag.TotalUser * 100);
-    var constraint = Math.Ceiling((double)ViewBag.Constraint / ViewBag.TotalUser * 100);
-    var policy = Math.Ceiling((double)ViewBag.Policy / ViewBag.TotalUser * 100);
-    var totalError = error + constraint + policy;
+    int totalUser = (int)ViewBag.TotalUser;
+    var finalTotalUser = totalUser == 0 ? 1 : totalUser; //Alwsy to void zero divid by
+    var totalCreate = ViewBag.Create;
+    var totalUpdate = ViewBag.Update;
+    var totalError = ViewBag.Error;// + ViewBag.Constrain + ViewBag.Policy;
+    var createCentage = Math.Ceiling((double)totalCreate / finalTotalUser * 100);
+    var updateCentage = Math.Ceiling((double)totalUpdate/ finalTotalUser * 100);
+    var errorCentage = Math.Ceiling((double)totalError / finalTotalUser * 100);
     var weeklySummary = ViewBag.WeeklySummary as List<CL.ActiveEngine.Core.Models.Analytics.TransactionSummary>;
     var summaryByDate = weeklySummary.GroupBy(s => s.MyDay);
     var weeklyTransaction=weeklySummary.Select(s => s.TotalTransaction).Sum();
+
     //    var labelSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.DateLabel.ToShortDateString()).ToArray()));
     //    var createSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
     //    .Where(a => a.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
@@ -103,7 +106,7 @@
                             </svg>
                             <!--end::Svg Icon-->
                         </span>
-                        <div class="text-dark font-weight-bolder font-size-h2 mt-3">23</div>
+                        <div class="text-dark font-weight-bolder font-size-h2 mt-3">@finalTotalUser</div>
                         <a href="#" class="text-dark text-hover-primary font-weight-bold font-size-lg mt-1">Total transactions</a>
                     </div>
                 </div>
@@ -127,7 +130,7 @@
                             </svg>
                             <!--end::Svg Icon-->
                         </span>
-                        <div class="text-light font-weight-bolder font-size-h2 mt-3">19</div>
+                        <div class="text-light font-weight-bolder font-size-h2 mt-3">@totalCreate</div>
                         <a href="#" class="text-light text-hover-dark font-weight-bold font-size-lg mt-1">Create</a>
                     </div>
                 </div>
@@ -171,7 +174,7 @@
                     </svg>
                     <!--end::Svg Icon-->
                 </span>
-                <div class="text-light font-weight-bolder font-size-h2 mt-3">@update</div>
+                <div class="text-light font-weight-bolder font-size-h2 mt-3">@totalUpdate</div>
                 <a href="#" class="text-light text-hover-dark font-weight-bold font-size-lg mt-1">Update</a>
             </div>
         </div>
@@ -212,15 +215,15 @@
             {
                 if(trans.ActionType==CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
                 {
-                    @:creates.push(@trans.TotalTransaction);
+                    @:creates.push(@(trans.TotalTransaction??0));
                 }
                 if (trans.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Update)
                 {
-                      @:updates.push(@trans.TotalTransaction);
+                      @:updates.push(@(trans.TotalTransaction??0));
                 }
                 if (trans.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Error)
                 {
-                      @:errors.push(@trans.TotalTransaction);
+                      @:errors.push(@(trans.TotalTransaction??0));
                 }
             }
         }
@@ -280,7 +283,7 @@
 
         //Ratio graph
         var options = {
-            series: [@update, @create, @totalError],
+            series: [@updateCentage, @createCentage, @totalError],
             chart: {
                 width: 380,
                 type: 'pie',
@@ -305,7 +308,7 @@
         var options = {
             colors: ['#14cc6a', '#27b9f2', '#ff9c08'],
             series: [{
-                data: [@create, @update, @error]
+                data: [@totalCreate, @totalUpdate, @totalError]
             }],
             chart: {
                 type: 'bar',
