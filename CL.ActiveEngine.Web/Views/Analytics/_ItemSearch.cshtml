@@ -2,10 +2,10 @@
 @{
     var pageNo = Context.Request.Query["page"];
 }
-<form asp-action="search" method="get" class="form-horizontal">
-    <div class="row form-group">
-        <div class="col-md-3 col-sm-12">
-            <select class="form-control" asp-for="Type">
+<form asp-action="search" method="get" class="mb-15">
+    <div class="row mb-6">
+        <div class="col-lg-3 mb-lg-0 mb-6">
+            <select class="form-control selectpicker" asp-for="Type">
                 <option value="0">Select Action Type</option>
                 <option value="1">All</option>
                 <option value="2">Create</option>
@@ -15,39 +15,49 @@
                 <option value="6">Constraint</option>
             </select>
         </div>
-        <div class="col-md-3 col-sm-12">
-            <select class="form-control" asp-items="ViewBag.SyncList" asp-for="SyncDriverID">
+        <div class="col-lg-3 mb-lg-0 mb-6">
+            <select class="form-control selectpicker" asp-items="ViewBag.SyncList" asp-for="SyncDriverID">
                 <option value="0">Select Sync Name</option>
             </select>
         </div>
-        <div class="col-md-3 col-sm-12">
-            <select class="form-control" asp-for="PageSize">
+        <div class="col-lg-3 mb-lg-0 mb-6">
+            <select class="form-control selectpicker" asp-for="PageSize">
                 <option value="0">Select Page Size</option>
                 <option>100</option>
                 <option value="50">50</option>
                 <option value="25">25</option>
             </select>
-        </div>
-        <div class="col-md-3 col-sm-12">
-            <select class="form-control" asp-for="OrderBy">
+        </div>        
+    </div>
+    <div class="row form-group">
+        <div class="col-lg-3 mb-lg-0 mb-6">
+            <select class="form-control selectpicker" asp-for="OrderBy">
                 <option>Select Order</option>
                 <option value="1">Descending Order</option>
                 <option value="2">Ascending Order</option>
             </select>
         </div>
-    </div>
-    <div class="row form-group">
-        <div class="col-md-3 col-sm-12">
-            <select class="form-control" asp-for="Date">
+        <div class="col-lg-3 mb-lg-0 mb-6">
+            <select class="form-control selectpicker" asp-for="Date">
                 <option value="0">Select Date</option>
                 <option value="1">Last Day</option>
                 <option value="2">Last Week</option>
                 <option value="3">Last Month</option>
             </select>
         </div>
-        <div class="col-md-2 col-sm-12">
-            <button class="btn btn-primary">Search</button>
-            <a asp-action="index" class="btn btn-default">Clear</a>
+        <div class="col-lg-3 mb-lg-0 mb-6">
+            <button class="btn btn-primary">
+                <span>
+                    <i class="la la-search"></i>
+                    <span>Search</span>
+                </span>
+            </button>&nbsp;&nbsp;
+            <a class="btn btn-secondary" asp-action="index">
+                <span>
+                    <i class="la la-close"></i>
+                    <span>Reset</span>
+                </span>
+            </a>           
         </div>
     </div>
 </form>
