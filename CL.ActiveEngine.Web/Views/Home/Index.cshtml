@@ -9,7 +9,7 @@
     var updateCentage = Math.Ceiling((double)totalUpdate/ finalTotalUser * 100);
     var errorCentage = Math.Ceiling((double)totalError / finalTotalUser * 100);
     var weeklySummary = ViewBag.WeeklySummary as List<CL.ActiveEngine.Core.Models.Analytics.TransactionSummary>;
-    var summaryByDate = weeklySummary.GroupBy(s => s.MyDay);
+    var summaryByDate = weeklySummary.OrderBy(t=>t.MyDay).GroupBy(s => s.MyDay);
     var weeklyTransaction=weeklySummary.Select(s => s.TotalTransaction).Sum();
 
     //    var labelSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.DateLabel.ToShortDateString()).ToArray()));

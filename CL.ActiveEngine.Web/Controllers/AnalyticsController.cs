@@ -60,7 +60,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Export()
         {
             //Load all SyncLogs
-            var logs =await _context.SyncLogs
+            var logs = await _context.SyncLogs
                 .Include(s => s.SyncTransaction)
                 .ThenInclude(s => s.SyncDriver)
                 .ToListAsync();
@@ -119,7 +119,19 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             if (type == ActionTypeOption.Create || type == ActionTypeOption.Update || type == ActionTypeOption.Error)
             {
-                var item = await _context.SyncLogs.Where(s => s.SyncLogID == id).FirstOrDefaultAsync();
+                //Joint transaction with Driver id
+                var item = await _context.SyncLogs.Where(s => s.SyncLogID == id)
+                    .Include(s => s.SyncTransaction.SyncDriver)
+                    .Select(s => new ItemDetail
+                    {
+                        ActionType = s.ActionType,
+                        CreatedAt = s.CreateAt,
+                        JobName = s.SyncTransaction.SyncDriver.SyncName,
+                        LogID = s.SyncLogID,
+                        ADItems = s.Data != null ? JsonConvert.DeserializeObject<Dictionary<string, string>>(s.Data) : null,
+                        Exception = s.Exception
+                    })
+                    .FirstOrDefaultAsync();
                 if (type == ActionTypeOption.Error)
                 {
                     //declare dictionary
@@ -128,8 +140,10 @@ namespace CL.ActiveEngine.Web.Controllers
                     return PartialView("_ItemDetails", errorData);
                 }
 
-                var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.Data);
-                return PartialView("_ItemDetails", data);
+                //var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.Data);
+                ////Mappint to item detail class
+                //ItemDetail detail = new ItemDetail();
+                return PartialView("_ItemCreate", item);
             }
 
             //Get transaction ID
@@ -199,7 +213,7 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.Update = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).CountAsync();
             //Total Error
             ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error
-            || s.ActionType==ActionTypeOption.Policy || s.ActionType==ActionTypeOption.Constraint).CountAsync();
+            || s.ActionType == ActionTypeOption.Policy || s.ActionType == ActionTypeOption.Constraint).CountAsync();
             //Total constraint violation
             //ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
             ////Total Policy violation

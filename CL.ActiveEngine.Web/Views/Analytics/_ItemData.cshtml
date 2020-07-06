@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<TransactionGrid>
+@using CL.ActiveEngine.Core.Data.Automation;
 @{
     ViewBag.Title = "SYNK - Analytics";
     int rowSeq = 1;
@@ -122,132 +123,139 @@
     </div>
     <div class="card-body">
         @{ await Html.RenderPartialAsync("_ItemSearch", findBuilder);}
-        <div class="row">
-            <div class="col-md-12 col-sm-4 col-xs-12">
-                <div class="x_content">                  
-                    <table class="table table-striped jambo_table bulk_action">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Name</th>
-                                <th>Item ID</th>
-                                <th>Create At</th>
-                                <th>Item Status</th>
-                                <th>Action Type</th>
-                                <th width="35%">Message</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var log in Model)
-                            {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th scope="col">Name</th>
+                    <th>Item ID</th>
+                    <th>Create At</th>
+                    <th>Item Status</th>
+                    <th>Action Type</th>
+                    <th>Message</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model)
+                {
 
-                                <tr>
-                                    <td>@rowSeq</td>
-                                    <td>@log.SyncName</td>
-                                    <td>@log.ItemID</td>
-                                    <td>@log.CreateAt</td>
-                                    @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Create)
-                                    {
-                                        <td>Item Created</td>
-                                    }
-                                    else if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Update)
-                                    {
-                                        <td>Item Updated</td>
-                                    }
-                                    else
-                                    {
-                                        <td>Unable to sync item</td>
-                                    }
-                                    <td>@log.ActionType</td>
-                                    @if (log.ActionType == CL.ActiveEngine.Core.Data.Automation.ActionTypeOption.Error)
-                                    {
-                                        <td>@log.Exception</td>
-                                    }
-                                    else
-                                    {
-                                        <td>@log.Message</td>
-                                    }
-                                    <td>
-                                        <a data-toggle="tooltip" data-placement="top" data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" title="More details" class="btn btn-primary edit"><span class="fa fa-edit"></span></a>
-                                    </td>
-                                </tr>
-                                rowSeq++;
+                    <tr>
+                        <td>@rowSeq</td>
+                        <td>@log.SyncName</td>
+                        <td>@log.ItemID</td>
+                        <td>@log.CreateAt</td>
+                        @if (log.ActionType == ActionTypeOption.Create)
+                        {
+                            <td>Item Created</td>
+                        }
+                        else if (log.ActionType == ActionTypeOption.Update)
+                        {
+                            <td>Item Updated</td>
+                        }
+                        else
+                        {
+                            <td>Unable to sync item</td>
+                        }
+                        <td>
+                            @if (log.ActionType == ActionTypeOption.Create)
+                            {
+                                <span class="label label-lg font-weight-bold label-light-success label-inline">Create</span>
                             }
-                        </tbody>
-                    </table>
-                    <nav class="text-center">
-                        <ul class="pagination">
+                            @if (log.ActionType == ActionTypeOption.Update)
+                            {
+                                <span class="label label-lg font-weight-bold label-light-primary label-inline">Update</span>
+                            }
+                        </td>
+                        @if (log.ActionType == ActionTypeOption.Error)
+                        {
+                            <td>@log.Exception</td>
+                        }
+                        else
+                        {
+                            <td>@log.Message</td>
+                        }
+                        <td>
+                            @*<a data-toggle="tooltip" data-placement="top" data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" title="More details" class="btn btn-primary edit"><span class="fa fa-edit"></span></a>*@
+                            <span style="overflow: visible; position: relative; width: 125px;">
+                                <a data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" class="more btn btn-sm btn-clean btn-icon mr-2" title="More details">
+                                    <i class="flaticon2-document"></i>
+                                </a>
+                            </span>
+                        </td>
+                    </tr>
+                    rowSeq++;
+                }
+            </tbody>
+        </table>
+        <nav class="text-center">
+            <ul class="pagination">
 
-                            @if (currentPage == 1)
-                            {
-                                <li class="page-item disabled">
-                                    <a class="page-link" tabindex="-1">First</a>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="page-item">
-                                    <a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-syncdriverid="@driverID" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="1">First</a>
-                                </li>
-                            }
-                            @for (int i = ViewBag.StartIndex; i < number; i++)
-                            {
+                @if (currentPage == 1)
+                {
+                    <li class="page-item disabled">
+                        <a class="page-link" tabindex="-1">First</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-syncdriverid="@driverID" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="1">First</a>
+                    </li>
+                }
+                @for (int i = ViewBag.StartIndex; i < number; i++)
+                {
 
-                                if (i == currentPage)
-                                {
-                                    <li class="page-item active">
-                                        <a class="page-link" href="#">@i <span class="sr-only">(current)</span></a>
-                                    </li>
-                                }
-                                else
-                                {
-                                    <li class="page-item"><a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-syncdriverid="@driverID" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
-                                }
-                            }
-                            @if (currentPage != lastPage)
-                            {
-                                <li class="page-item">
-                                    <a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-pagesize="@pageSize" asp-route-syncdriverid="@driverID" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="page-item disabled">
-                                    <a class="page-link">Last</a>
-                                </li>
-                            }
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-            <!--Modal-->
-            <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    >
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Item Details</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div id="form"></div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        </div>
+                    if (i == currentPage)
+                    {
+                        <li class="page-item active">
+                            <a class="page-link" href="#">@i <span class="sr-only">(current)</span></a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item"><a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-syncdriverid="@driverID" asp-route-pagesize="@pageSize" asp-route-orderby="@orderBy" asp-route-page="@i">@i</a></li>
+                    }
+                }
+                @if (currentPage != lastPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-route-type="@type" asp-route-date="@date" asp-route-pagesize="@pageSize" asp-route-syncdriverid="@driverID" asp-route-orderby="@orderBy" asp-route-page="@lastPage">Last</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <a class="page-link">Last</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+        <!--Modal-->
+        <div class="modal fade" id="exampleModal" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Transaction details</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
                     </div>
-
+                    <div class="modal-body">
+                        <div id="form"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
                 </div>
+
             </div>
         </div>
     </div>
-    </div>
+</div>
 @section Scripts{
     <script>
-        $(".edit").click(function () {
+        $(".more").click(function () {
 
             var itemId = $(this).data("item-id");
             var actionId = $(this).data("action-id");
