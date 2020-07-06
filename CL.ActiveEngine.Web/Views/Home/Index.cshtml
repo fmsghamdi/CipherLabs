@@ -6,11 +6,11 @@
     var totalUpdate = ViewBag.Update;
     var totalError = ViewBag.Error;// + ViewBag.Constrain + ViewBag.Policy;
     var createCentage = Math.Ceiling((double)totalCreate / finalTotalUser * 100);
-    var updateCentage = Math.Ceiling((double)totalUpdate/ finalTotalUser * 100);
+    var updateCentage = Math.Ceiling((double)totalUpdate / finalTotalUser * 100);
     var errorCentage = Math.Ceiling((double)totalError / finalTotalUser * 100);
     var weeklySummary = ViewBag.WeeklySummary as List<CL.ActiveEngine.Core.Models.Analytics.TransactionSummary>;
-    var summaryByDate = weeklySummary.OrderBy(t=>t.MyDay).GroupBy(s => s.MyDay);
-    var weeklyTransaction=weeklySummary.Select(s => s.TotalTransaction).Sum();
+    var summaryByDate = weeklySummary.OrderBy(t => t.MyDay).GroupBy(s => s.MyDay);
+    var weeklyTransaction = weeklySummary.Select(s => s.TotalTransaction).Sum();
 
     //    var labelSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.DateLabel.ToShortDateString()).ToArray()));
     //    var createSet = Html.Raw(Json.Serialize(weeklySummary.Select(s => s.TrnsactionNumbers
@@ -46,7 +46,7 @@
                         <div class="font-weight-bolder">Weekly Transaction</div>
                         <div class="font-size-sm text-muted mt-2">@weeklyTransaction</div>
                     </div>
-                </div>                
+                </div>
             </div>
             <!--end::Header-->
             <!--begin::Body-->
@@ -71,9 +71,9 @@
             <div class="card-header border-0 pt-5">
                 <div class="card-title">
                     <div class="card-label">
-                        <div class="font-weight-bolder">Transactions rate</div>                        
+                        <div class="font-weight-bolder">Transactions rate</div>
                     </div>
-                </div>                
+                </div>
             </div>
             <!--end::Header-->
             <!--begin::Body-->
@@ -82,7 +82,7 @@
                 <div id="kt_tiles_widget_1_chart" data-color="info" style="height: 150px; min-height: 150px;">
 
                 </div>
-                <!--end::Chart-->               
+                <!--end::Chart-->
                 <div class="resize-triggers"><div class="expand-trigger"><div style="width: 414px; height: 477px;"></div></div><div class="contract-trigger"></div></div>
             </div>
             <!--end::Body-->
@@ -112,7 +112,6 @@
                 </div>
                 <!--end::Tiles Widget 2-->
                 <!--begin::Tiles Widget 3-->
-               
                 <!--end::Tiles Widget 3-->
             </div>
             <div class="col-xl-6">
@@ -134,7 +133,7 @@
                         <a href="#" class="text-light text-hover-dark font-weight-bold font-size-lg mt-1">Create</a>
                     </div>
                 </div>
-                <!--end::Tiles Widget 4-->            
+                <!--end::Tiles Widget 4-->
             </div>
         </div>
         <!--begin::Mixed Widget 20-->
@@ -145,8 +144,8 @@
                 <div class="flex-grow-1 card-spacer pb-0">
                     <div class="d-flex justify-content-between align-items-center flex-wrap">
                         <div class="mr-2">
-                            <a href="#" class="text-dark-75 text-hover-primary font-weight-bolder font-size-h2">Transaction details</a>                     
-                        </div>                        
+                            <a href="#" class="text-dark-75 text-hover-primary font-weight-bolder font-size-h2">Transaction details</a>
+                        </div>
                     </div>
                 </div>
                 <!--end::Stats-->
@@ -283,12 +282,12 @@
 
         //Ratio graph
         var options = {
-            series: [@updateCentage, @createCentage, @totalError],
+            series: [@totalCreate, @totalUpdate, @totalError],
             chart: {
                 width: 380,
                 type: 'pie',
             },
-            labels: ['Update', 'Create', 'Error'],            
+            labels: ['Update', 'Create', 'Error'],
             legend: {
                 position: 'bottom'
             },
@@ -304,6 +303,7 @@
 
         var chart = new ApexCharts(document.querySelector("#kt_tiles_widget_1_chart"), options);
         chart.render();
+
         //Area Charts
         var options = {
             colors: ['#14cc6a', '#27b9f2', '#ff9c08'],
@@ -321,7 +321,10 @@
                 }
             },
             dataLabels: {
-                enabled: false               
+                enabled: true
+            },
+            legend: {
+             show:false
             },
             xaxis: {
                 categories: ['Create', 'Update','Error'],
