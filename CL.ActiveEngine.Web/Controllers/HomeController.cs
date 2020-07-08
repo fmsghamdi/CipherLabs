@@ -10,6 +10,9 @@ using System.IO;
 using Microsoft.EntityFrameworkCore;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models.Analytics;
+using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Information;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -43,12 +46,12 @@ namespace CL.ActiveEngine.Web.Controllers
             //};
             var transactions = new List<TransactionSummary>();
             var dataByDate = data.GroupBy(d => d.MyDay);
-            foreach(var dd in dataByDate)
+            foreach (var dd in dataByDate)
             {
                 var total = dd.Where(d => d.ActionType == ActionTypeOption.Create).Select(t => t.TotalTransaction).FirstOrDefault();
                 var totalUpdate = dd.Where(d => d.ActionType == ActionTypeOption.Update).Select(t => t.TotalTransaction).FirstOrDefault();
                 var totalErrors = dd.Where(d => d.ActionType == ActionTypeOption.Error
-                || d.ActionType == ActionTypeOption.Constraint 
+                || d.ActionType == ActionTypeOption.Constraint
                 || d.ActionType == ActionTypeOption.Pipeline
                 || d.ActionType == ActionTypeOption.Policy).Select(t => t.TotalTransaction).FirstOrDefault();
                 transactions.Add(new TransactionSummary { ActionType = ActionTypeOption.Create, TotalTransaction = total, MyDay = dd.Key });
@@ -100,13 +103,50 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.Update = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).CountAsync();
             //Total Error
             ViewBag.Error = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Error
-            ||s.ActionType==ActionTypeOption.Constraint || s.ActionType==ActionTypeOption.Policy).CountAsync();
+            || s.ActionType == ActionTypeOption.Constraint || s.ActionType == ActionTypeOption.Policy).CountAsync();
             //Total constraint violation
             //ViewBag.Constraint = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Constraint).CountAsync();
             ////Total Policy violation
             //ViewBag.Policy = await _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Policy).CountAsync();
         }
-
+        //public IActionResult Migrate()
+        //{
+        //    var updateItem = _context.SyncLogs.Where(s => s.ActionType == ActionTypeOption.Update).FirstOrDefault();
+        //    var dict = JsonConvert.DeserializeObject<Dictionary<string, string>>(updateItem.Data);
+        //    var newDict = new Dictionary<string, string>();
+        //    List<ItemUpdateDetail> details = new List<ItemUpdateDetail>();
+        //    List<ItemUpdateDetail> updatedDetails = new List<ItemUpdateDetail>();
+        //    string value;
+        //    foreach (var item in dict)
+        //    {
+        //        var detail = new ItemUpdateDetail();
+        //        if (item.Key.Contains("Old"))
+        //        {
+        //            value = item.Key.Replace("Old", "").Trim();
+        //            detail.OldValue = item.Value;
+        //        }
+        //        else
+        //        {
+        //            value = item.Key.Replace("New", "").Trim();
+        //            detail.NewValue = item.Value;
+        //        }
+        //        detail.AttributeName = value;
+        //        details.Add(detail);
+               
+        //    }
+        //    var detailGrouped = details.GroupBy(s => s.AttributeName);
+        //    foreach(var gg in detailGrouped)
+        //    {
+        //        var myKey = gg.Key;
+        //        var oldValue = gg.Where(g => g.NewValue == null).Select(g=>g.OldValue).FirstOrDefault();
+        //        var newValue = gg.Where(g => g.OldValue == null).Select(g=>g.NewValue).FirstOrDefault();
+        //        var itemUpdate = new ItemUpdateDetail();
+        //        itemUpdate.AttributeName = myKey;
+        //        itemUpdate.OldValue = oldValue;
+        //        itemUpdate.NewValue = newValue;
+        //    }
+        //    return View();
+        //}
         public IActionResult Privacy()
         {
             return View();
@@ -117,5 +157,17 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+    }
+    public class ItemUpdateDetail
+    {
+        public string AttributeName { get; set; }
+        public string OldValue { get; set; }
+        public string NewValue { get; set; }
+    }
+    public class ValueDiff
+    {
+        public string OldValue { get; set; }
+        public string NewValue { get; set; }
     }
 }

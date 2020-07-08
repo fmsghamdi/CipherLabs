@@ -135,19 +135,26 @@ namespace CL.ActiveEngine.Web.Controllers
                 if (type == ActionTypeOption.Error)
                 {
                     //declare dictionary
-                    var errorData = new Dictionary<string, string>();
-                    errorData.Add("Error Description", item.Exception);
-                    return PartialView("_ItemDetails", errorData);
+                    //var errorData = new Dictionary<string, string>();
+                    //errorData.Add("Error Description", item.Exception);
+                    return PartialView("_ItemError", item);
                 }
 
                 //var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(item.Data);
                 ////Mappint to item detail class
                 //ItemDetail detail = new ItemDetail();
-                return PartialView("_ItemCreate", item);
-            }
+                if (item.ActionType == ActionTypeOption.Create)
+                    return PartialView("_ItemCreate", item);
+                if (item.ActionType == ActionTypeOption.Update)
+                {
+                    //Need to improve the query
+                    return PartialView("_ItemUpdate", item);
+                }
 
+            }
+            //Item Policy
             //Get transaction ID
-            var itemDetail = await _context.SyncLogs.Where(s => s.SyncLogID == id).Select(s => new { s.SyncTransactionID, s.ItemID }).FirstOrDefaultAsync();
+            var itemDetail = await _context.SyncLogs.Where(s => s.SyncLogID == id).Select(s => new {s.SyncLogID, s.SyncTransactionID, s.ItemID }).FirstOrDefaultAsync();
             //Get Driver id
             var driverId = await _context.SyncTransactions.Where(s => s.SyncTransactionID == itemDetail.SyncTransactionID).Select(s => s.SyncDriverID).FirstOrDefaultAsync();
             //Load driver
@@ -192,7 +199,13 @@ namespace CL.ActiveEngine.Web.Controllers
                         items.Add(columnName.ItemName, dataItem);
                 }
             }
-            return PartialView("_ItemPolicy", items);
+            var policyDetail = new ItemDetail();
+            policyDetail.ActionType = ActionTypeOption.Policy;
+            policyDetail.JobName = driver.SyncName;
+            policyDetail.LogID = itemDetail.SyncLogID;
+            policyDetail.PolicyItems = items;
+
+            return PartialView("_ItemPolicy", policyDetail);
         }
         #endregion
         #region Dashboard
@@ -248,10 +261,20 @@ namespace CL.ActiveEngine.Web.Controllers
             //Check type
             if (find.Type > ActionTypeOption.NoAction)
             {
-                Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == find.Type;
-                //Count the total
-                //totalCount = await _context.SyncLogs.Where(actionType).CountAsync();
-                logReport = logReport.Where(actionType);
+                if (find.Type == ActionTypeOption.Error || find.Type == ActionTypeOption.Constraint
+                    || find.Type == ActionTypeOption.Policy || find.Type == ActionTypeOption.Pipeline)
+                {
+                    Expression<Func<SyncLog, bool>> actionType = a => (a.ActionType == ActionTypeOption.Error || a.ActionType == ActionTypeOption.Constraint
+                    || a.ActionType == ActionTypeOption.Policy);
+                    logReport = logReport.Where(actionType);
+                }
+                else
+                {
+                    Expression<Func<SyncLog, bool>> actionType = a => a.ActionType == find.Type;
+                    logReport = logReport.Where(actionType);
+                }
+              
+              
             }
             //Check driver
             if (find.SyncDriverID > 0)

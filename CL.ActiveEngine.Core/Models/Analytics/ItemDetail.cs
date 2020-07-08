@@ -16,6 +16,9 @@ namespace CL.ActiveEngine.Core.Models.Analytics
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "Its DTO Class")]
         public Dictionary<string, string> ADItems { get; set; }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "Its DTO class")]
+        public Dictionary<string,List<PolicyItem>> PolicyItems { get; set; }
         public string Exception { get; set; }
     }
 }

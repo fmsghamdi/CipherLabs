@@ -1,0 +1,39 @@
+﻿@model ItemDetail
+<div>
+    <div class="align-items-center justify-content-between mb-2">
+        <span class="font-weight-bold mr-2">Item Type :</span>
+        <span class="label label-lg font-weight-bold label-light-danger label-inline">Error</span>
+    </div>
+
+</div>
+<div>
+    <div class="align-items-center justify-content-between mb-2">
+        <span class="font-weight-bold mr-2">Job Name :</span>
+        <span class="label label-lg font-weight-bold  label-inline">@Model.JobName</span>
+    </div>
+
+</div>
+<div>
+    <div class="d-flex align-items-center justify-content-start mb-2">
+        <span class="font-weight-bold mr-2">Log ID :</span>
+        <span class="label label-lg font-weight-bold  label-inline">@Model.LogID</span>
+    </div>
+
+</div>
+<div>
+    <div class="d-flex align-items-center justify-content-start mb-2">
+        <span class="font-weight-bold mr-2">Transaction date:</span>
+        <span class="label label-lg font-weight-bold  label-inline">@Model.CreatedAt</span>
+    </div>
+</div>
+<div class="py-5">
+    <div class="d-flex align-items-center justify-content-between">
+        <h4 class="card-label">Error details</h4>
+    </div>
+</div>
+<div class="alert alert-custom alert-outline-danger fade show mb-5 py-5" role="alert">
+    <div class="alert-icon">
+        <i class="flaticon-warning"></i>
+    </div>
+    <div class="alert-text">@Model.Exception!</div>
+</div>

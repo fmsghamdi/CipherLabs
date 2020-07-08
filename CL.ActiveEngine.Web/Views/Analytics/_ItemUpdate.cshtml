@@ -1,0 +1,58 @@
+﻿@model ItemDetail
+<div>
+    <div class="align-items-center justify-content-between mb-2">
+        <span class="font-weight-bold mr-2">Item Type :</span>
+        <span class="label label-lg font-weight-bold label-light-primary label-inline">Update</span>
+    </div>
+
+</div>
+<div>
+    <div class="align-items-center justify-content-between mb-2">
+        <span class="font-weight-bold mr-2">Job Name :</span>
+        <span class="label label-lg font-weight-bold  label-inline">@Model.JobName</span>
+    </div>
+
+</div>
+<div>
+    <div class="d-flex align-items-center justify-content-start mb-2">
+        <span class="font-weight-bold mr-2">Log ID :</span>
+        <span class="label label-lg font-weight-bold  label-inline">@Model.LogID</span>
+    </div>
+
+</div>
+<div>
+    <div class="d-flex align-items-center justify-content-start mb-2">
+        <span class="font-weight-bold mr-2">Transaction date:</span>
+        <span class="label label-lg font-weight-bold  label-inline">@Model.CreatedAt</span>
+    </div>
+
+</div>
+<div class="py-5">
+    <div class="d-flex align-items-center justify-content-between">
+        <h3 class="font-weight-bold mr-2">Active directory details :</h3>
+    </div>
+    <table class="table table-bordered">
+        <thead >
+            <tr>
+                <td>Active Directory Attribute</td>
+                <td>Active Directory Value</td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ADItems)
+            {
+                <tr>
+                    <td> @item.Key</td>
+                    @if (item.Key.Contains("Old"))
+                    {
+                        <td><span class="text-danger" style="text-decoration:line-through">@item.Value</span></td>
+                    }
+                    else
+                    {
+                        <td><span class="text-success">@item.Value</span></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
