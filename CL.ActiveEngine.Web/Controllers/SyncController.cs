@@ -98,7 +98,14 @@ namespace CL.ActiveEngine.Web.Controllers
             _context.Entry(driver).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return RedirectToAction("mapping", "sync", new { id });
-         
+
+        }
+        public async Task<IActionResult> DeleteJob(int id)
+        {
+            var currentSync = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
+            _context.Entry(currentSync).State = EntityState.Deleted;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("index", "sync");
         }
         #endregion
         #region Mapping

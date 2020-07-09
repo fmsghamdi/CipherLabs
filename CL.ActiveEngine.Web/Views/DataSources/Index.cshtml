@@ -65,12 +65,12 @@
                                     @: Web Service
                                 }
                             </td>
-                            <td>                                
+                            <td>
                                 <span style="overflow: visible; position: relative; width: 125px;">
                                     <a asp-action="Edit" asp-route-id="@dataSoucrs.SyncID" class="btn btn-sm btn-clean btn-icon mr-2" title="Edit datasource">
                                         <i class="flaticon-edit"></i>
                                     </a>
-                                    <a  asp-action="Delete"  asp-route-id="@dataSoucrs.SyncID"  class="btn btn-sm btn-clean btn-icon mr-2" title="Delete datasource">
+                                    <a data-href="/datasources/delete/2" data-toggle="modal" data-target="#confirm-delete" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete Datasource">
                                         <i class="flaticon-delete text-danger"></i>
                                     </a>
                                 </span>
@@ -88,6 +88,34 @@
                 it's lonely here, create your first DataSource by click on <strong>New DataSource</strong>
             </div>
         }
+        <div class="modal fade" id="confirm-delete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="myModalLabel">Delete DataSource</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>Are you sure ! This action cannot be undo</p>
+                        <p>Do you want to proceed?</p>
+                        <p class="debug-url"></p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light-dark" data-dismiss="modal">Cancel</button>
+                        <a class="btn btn-light-danger btn-ok">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 <!--End::Card-->
+@section Scripts{
+    <script>
+        $('#confirm-delete').on('show.bs.modal', function (e) {
+            $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+        });
+    </script>
+}

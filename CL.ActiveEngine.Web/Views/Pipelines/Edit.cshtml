@@ -19,7 +19,7 @@
                 <label class="col-form-label col-lg-2 col-sm-12" asp-for="PipelineName">
                     Pipeline Name <span class="required text-danger">*</span>
                 </label>
-                <div class="col-lg-4 col-sm-12">
+                <div class="col-lg-6 col-sm-12">
                     <input type="text" asp-for="PipelineName" class="form-control" />
                     <span asp-validation-for="PipelineName" class="text-danger"></span>
                 </div>
@@ -28,7 +28,7 @@
                 <label class="col-form-label col-lg-2 col-sm-12" asp-for="DriverList">
                     Job Name <span class="required text-danger">*</span>
                 </label>
-                <div class="col-lg-4 col-sm-12">
+                <div class="col-lg-6 col-sm-12">
                     <select asp-for="DriverList" multiple="multiple" asp-items="ViewBag.DriverList" class="form-control">
                     </select>
                     <span asp-validation-for="DriverList" class="text-danger"></span>
@@ -38,7 +38,7 @@
                 <label class="col-form-label col-lg-2 col-sm-12" asp-for="PipeLineDescription">
                     Description
                 </label>
-                <div class="col-lg-4 col-sm-12">
+                <div class="col-lg-6 col-sm-12">
                     <textarea asp-for="PipeLineDescription" class="form-control"></textarea>
                 </div>
             </div>

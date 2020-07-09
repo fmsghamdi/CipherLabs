@@ -7,6 +7,7 @@ using CL.ActiveEngine.Core.ViewModel.DataSource;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -39,6 +40,14 @@ namespace CL.ActiveEngine.Web.Controllers
             //Load datasource
             var dataSource = await _context.SyncDataSources.FindAsync(id);
             return View(dataSource);
+        }
+        public async Task<IActionResult> Delete(int id)
+        {
+            //Load datasource
+            var dataSource =await  _context.SyncDataSources.Where(d => d.SyncDataSourceID == id).FirstOrDefaultAsync();
+            _context.Entry(dataSource).State = EntityState.Deleted;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("index");
         }
         public async Task<IActionResult> Edit(int id)
         {
