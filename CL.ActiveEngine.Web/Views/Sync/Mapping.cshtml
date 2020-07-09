@@ -52,7 +52,7 @@
                 </div>
             </div>
             <!--end: Wizard Nav-->
-            <div class="row justify-content-center px-5">
+            <div class="row  px-5">
                 <div class="col-xl-12 col-xxl-7">
                     <div class="d-flex align-items-center">
                         <!--begin::Button-->
@@ -87,8 +87,8 @@
                 </div>
             </div>
             <!--begin: Wizard Body-->
-            <div class="row justify-content-center  py-5 px-8 py-lg-5 px-lg-10">
-                <div class="col-xl-12 col-xxl-7">
+            <div class="row  py-5 px-8 py-lg-5 px-lg-10">
+                <div class="col-xl-12">
                     <!--begin: Wizard Form-->
                     <form method="post" asp-action="addmapping" asp-route-id="@syncID" class="form fv-plugins-bootstrap fv-plugins-framework" id="mapping_form">
                         <!--begin: Wizard Step 1-->
@@ -164,12 +164,12 @@
                         <!--begin: Wizard Actions-->
                         <div class="d-flex justify-content-between border-top mt-5 pt-10">
                             <div class="mr-2">
-                                <a  asp-action="editsync" asp-route-id="@syncID" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4">
+                                <a asp-action="editsync" asp-route-id="@syncID" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4">
                                     Previous
                                 </a>
                             </div>
                             <div>
-                                <a asp-action="settings" asp-route-id="@syncID"  class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                <a asp-action="settings" asp-route-id="@syncID" class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
                                     Next
                                 </a>
                             </div>
@@ -201,16 +201,18 @@
             //Show modal
             $("#exampleModal").modal("show");
         });
-        $("#add_map").click(function () {           
+        $("#add_map").click(function () {
             var syncID = $(this).data('sync-name');
-        //Hide this
+            //Hide this
             $(this).addClass("d-none");
             //Show Back
             $("#cancel_map").removeClass("d-none");
             //Hide map list
             $("#list_map").addClass("d-none");
             //Fetch coloumns
-            $.get("/sync/getcolumns/" + syncID , function (data) {
+            $.get("/sync/getcolumns/" + syncID, function (data) {
+
+            }).done(function (data) {
                 $("#map_form").html(data);
             });
 
@@ -231,6 +233,8 @@
             //Hide map list
             $("#list_map").addClass("d-none");
             $.get("/sync/edit/" + mapID, function (data) {
+
+            }).done(function (data) {
                 $("#map_form").html(data);
             });
 
@@ -245,10 +249,10 @@
             $("#TableName").on('change', function () {
                 var viewName = $(this).val();
                 var id = $(this).data("sync-name");
-                $.post("/sync/columns/" + id, { viewName: viewName }, function (data) {                  
+                $.post("/sync/columns/" + id, { viewName: viewName }, function (data) {
                     $("#dbCols").empty();
-                       // .append('<option selected="selected" disabled value="">إختر نوع القالب</option>');
-                    $.each(data, function (key, model) {                      
+                    // .append('<option selected="selected" disabled value="">إختر نوع القالب</option>');
+                    $.each(data, function (key, model) {
                         //Use the Option() constructor to create a new HTMLOptionElement.
                         var option = new Option(model.columnName, model.columnName);
                         //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.

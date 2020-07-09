@@ -26,7 +26,7 @@
                         </g>
                     </svg>
                     <!--end::Svg Icon-->
-                </span>New Record
+                </span>New DataSource
             </a>
             <!--end::Button-->
         </div>
@@ -56,7 +56,7 @@
                                 {
                                     @:SQL Server
                                 }
-                                else if (dataSoucrs.DbType == DbType.SQLServer)
+                                else if (dataSoucrs.DbType == DbType.Oracle)
                                 {
                                     @:Oracle
                                 }
@@ -67,10 +67,10 @@
                             </td>
                             <td>                                
                                 <span style="overflow: visible; position: relative; width: 125px;">
-                                    <a href="#" class="btn btn-sm btn-clean btn-icon mr-2" title="Edit datasource">
+                                    <a asp-action="Edit" asp-route-id="@dataSoucrs.SyncID" class="btn btn-sm btn-clean btn-icon mr-2" title="Edit datasource">
                                         <i class="flaticon-edit"></i>
                                     </a>
-                                    <a href="#" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete datasource">
+                                    <a  asp-action="Delete"  asp-route-id="@dataSoucrs.SyncID"  class="btn btn-sm btn-clean btn-icon mr-2" title="Delete datasource">
                                         <i class="flaticon-delete text-danger"></i>
                                     </a>
                                 </span>

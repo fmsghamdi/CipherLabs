@@ -36,6 +36,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 .Include(s => s.SyncTransaction)
                 .ThenInclude(s => s.SyncDriver)
                 .OrderByDescending(s => s.CreateAt)
+                .Where(s=>s.ActionType!=ActionTypeOption.Pipeline)
                 .Select(s => new TransactionGrid
                 {
                     SyncName = s.SyncTransaction.SyncDriver.SyncName,

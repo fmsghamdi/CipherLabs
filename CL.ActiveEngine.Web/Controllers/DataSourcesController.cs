@@ -3,8 +3,10 @@ using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.ViewModel;
+using CL.ActiveEngine.Core.ViewModel.DataSource;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -14,7 +16,7 @@ namespace CL.ActiveEngine.Web.Controllers
     {
         private readonly ActiveContext _context;
         private readonly IApiReaderService _apiReader;
-        public DataSourcesController(ActiveContext context,IApiReaderService apiReader)
+        public DataSourcesController(ActiveContext context, IApiReaderService apiReader)
         {
             _context = context;
             _apiReader = apiReader;
@@ -37,6 +39,26 @@ namespace CL.ActiveEngine.Web.Controllers
             //Load datasource
             var dataSource = await _context.SyncDataSources.FindAsync(id);
             return View(dataSource);
+        }
+        public async Task<IActionResult> Edit(int id)
+        {
+            var datasource = await _context.SyncDataSources.Select(d => new EditDataSourceViewModel
+            {
+                DataSourceID = d.SyncDataSourceID,
+                DataSourceName = d.DataSourceName,
+                DataSourceDescription = d.Description
+            }).Where(d => d.DataSourceID == id).FirstOrDefaultAsync();
+            return View(datasource);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id,EditDataSourceViewModel editDataSource)
+        {
+            var dataSource =await _context.SyncDataSources.Where(s => s.SyncDataSourceID == id).FirstOrDefaultAsync();
+            dataSource.DataSourceName = editDataSource.DataSourceName;
+            dataSource.Description = editDataSource.DataSourceDescription;
+            _context.Entry(dataSource).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("index");
         }
         public IActionResult Create()
         {
@@ -65,7 +87,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 dataSource.Description = syncDriver.SyncDescription;
                 _context.SyncDataSources.Add(dataSource);
             }
-            else if(syncDriver.DbType==DbType.Oracle)
+            else if (syncDriver.DbType == DbType.Oracle)
             {
 
                 dataSource = new SyncDataSource();
@@ -106,7 +128,7 @@ namespace CL.ActiveEngine.Web.Controllers
 
                     }
             }
-            else if(dbType==DbType.Oracle)
+            else if (dbType == DbType.Oracle)
             {
                 ModelState.Remove("SQLPassword");
                 ModelState.Remove("SQLUserName");
@@ -126,6 +148,6 @@ namespace CL.ActiveEngine.Web.Controllers
             }
         }
 
-        
+
     }
 }
