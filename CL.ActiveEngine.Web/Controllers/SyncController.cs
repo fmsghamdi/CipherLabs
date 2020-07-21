@@ -495,7 +495,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 reader.Close();
             }
             var ouList = GetActiveDirectoryOu();
-            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName");
+            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName",syncData.OUName);
             //Set SyncId Bag
             ViewBag.SyncID = syncData.SyncDriverID;
             ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
