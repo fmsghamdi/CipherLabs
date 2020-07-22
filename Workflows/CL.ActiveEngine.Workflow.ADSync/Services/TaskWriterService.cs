@@ -244,7 +244,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             taskInfo.hasError = true;
                             taskInfo.TaskID = task.TaskID;
                             taskInfo.Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10);
-                            _taskResult.ADItem = _taskResult.ADItem;
+                            _taskResult.TaskInfromation.Add(taskInfo);
 
                         }
                     }
