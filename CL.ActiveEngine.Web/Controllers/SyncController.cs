@@ -200,7 +200,7 @@ namespace CL.ActiveEngine.Web.Controllers
         private async Task ViewColumnsBag(SyncDataSource syncDataSource, string tableName)
         {
             List<DbColumn> columnList = await GetViewColumns(syncDataSource, tableName);
-            ViewBag.ColumnList = new SelectList(columnList, "ColumnName", "ColumnName");
+            ViewBag.ColumnList = new SelectList(columnList.OrderBy(c=>c.ColumnName).ToList(), "ColumnName", "ColumnName");
         }
 
         private async Task<List<DbColumn>> GetViewColumns(SyncDataSource syncDataSource, string tableName)
@@ -419,7 +419,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     using (var command = connection.CreateCommand())
                     {
-                        command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaOnlyNumberView;
+                        command.CommandText = DbFactory.CreateSchemaView(syncData.SyncDataSource.DbType).SchemaColumnView;
                         var parameter = command.CreateParameter();
                         parameter.ParameterName = DbFactory.CreateDbParameter(syncData.SyncDataSource.DbType).TableName;
                         parameter.Value = syncData.TableName;

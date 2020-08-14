@@ -44,7 +44,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         public async Task StartProcessingAsync()
         {
             //get domain settings
-            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
+            var domain = await _context.DomainSettings.OrderBy(c=>c.JoinDate).FirstOrDefaultAsync();
             //Load Driver Only one right now
             //Define Password generator
             var generator = PasswordFactory.CreatePasswordGenerator();
@@ -258,16 +258,19 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 existedSync.SyncStarted = DateTime.Now;
                 //return (existedSync, totalRows);
             }
-            existedSync = await _context.SyncTransactions.Where(s => s.SyncDriverID == driver.SyncDriverID
-                && s.SyncStarted != null && s.SyncFinished == null).AsNoTracking().FirstOrDefaultAsync();
-            if (existedSync != null)
+            else
             {
-                if (existedSync.SyncMode == SyncMode.Full)
-                    isFullSync = true;   //totalRows = await TotalRowsAsync(connection, driver.TableName);
-                else
-                    //Get update counts
-                    isFullSync = false;  //totalRows = await TotalRowsUpdateAsync(connection, driver);
-                //return (existedSync, totalRows);
+                existedSync = await _context.SyncTransactions.Where(s => s.SyncDriverID == driver.SyncDriverID
+                    && s.SyncStarted != null && s.SyncFinished == null).AsNoTracking().FirstOrDefaultAsync();
+                if (existedSync != null)
+                {
+                    if (existedSync.SyncMode == SyncMode.Full)
+                        isFullSync = true;   //totalRows = await TotalRowsAsync(connection, driver.TableName);
+                    else
+                        //Get update counts
+                        isFullSync = false;  //totalRows = await TotalRowsUpdateAsync(connection, driver);
+                                             //return (existedSync, totalRows);
+                }
             }
             if (existedSync == null)
                 return (null, 0);

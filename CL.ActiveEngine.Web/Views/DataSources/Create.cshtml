@@ -106,7 +106,7 @@
                         </div>
                     </div>
 
-                    <div id="oralce" class="d-none">
+                    <div id="oracle" class="d-none">
                         <div class="form-group row">
                             <label class="col-form-label col-lg-2 col-sm-12" asp-for="OracleUserName">
                                 User Name  <span class="required text-danger">*</span>
@@ -179,17 +179,17 @@
         });
         $("#dataSource").change(function () {
             var sourceType = $(this).val();
-            if (sourceType == 1) {
+            if (sourceType == 1) { //Sql
                 $("#sql").removeClass('d-none');
                 $("#oracle").addClass('d-none');
                 $("#api").addClass('d-none');
             }
-            else if (sourceType == 2) {
+            else if (sourceType == 2) { //oracle
                 $("#sql").addClass('d-none');
-                $("#oracle").addClass('d-none');
-                $("#api").removeClass('d-none');
+                $("#oracle").removeClass('d-none');
+                $("#api").addClass('d-none');
             }
-            else {
+            else { //web service
                 $("#sql").addClass('d-none');
                 $("#oracle").addClass('d-none');
                 $("#api").removeClass('d-none');

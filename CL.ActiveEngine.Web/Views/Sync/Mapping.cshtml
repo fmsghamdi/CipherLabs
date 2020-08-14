@@ -245,6 +245,16 @@
             //Form Validation
             $.validator.unobtrusive.parse("#mapping_form");
 
+            //Prevent order of tags
+            $("select").on("select2:select", function (evt) {
+                var element = evt.params.data.element;
+                var $element = $(element);
+
+                $element.detach();
+                $(this).append($element);
+                $(this).trigger("change");
+            });
+
             //Get columns
             $("#TableName").on('change', function () {
                 var viewName = $(this).val();
@@ -298,7 +308,7 @@
                 width: '100%',
                 placeholder: 'Select Column',
                 allowClear: true
-            });
+            });          
             $("#cancel_form").click(function () {
                 //Hide this
                 $("#cancel_map").addClass("d-none");
