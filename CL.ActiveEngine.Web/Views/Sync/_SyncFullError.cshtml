@@ -1,4 +1,6 @@
-﻿
+﻿@{ 
+    ViewData["Title"] = "SYNK | Sync error";
+}
 <div class="alert alert-custom alert-white alert-shadow gutter-b" role="alert">
     <div class="alert-icon">
         <span class="svg-icon svg-icon-danger svg-icon-2x">
@@ -23,7 +25,7 @@
         </div>
     </div>
     <div class="card-body">
-        <a asp-action="run" asp-controller="sync" title="Run now" class="btn btn-outline-warning btn-lg"><i class="flaticon2-rocket-1"></i> Run now</a>
+        <a asp-action="run" asp-controller="sync" asp-route-id="@ViewContext.RouteData.Values["id"]" title="Run now" class="btn btn-outline-warning btn-lg"><i class="flaticon2-rocket-1"></i> Run now</a>
         <a asp-action="index" asp-controller="sync" title="Back" class="btn btn-outline-primary "><i class="flaticon-reply"></i> Back</a>       
     </div>
 </div>

@@ -22,6 +22,6 @@
         </div>
     </div>
     <div class="card-body">
-        <a asp-action="index" asp-controller="sync" title="Back" class="btn btn-outline-primary "><i class="flaticon-reply"></i> Back</a>
+        <a asp-action="index" asp-controller="sync" asp-route-id="@ViewContext.RouteData.Values["id"]" title="Back" class="btn btn-outline-primary "><i class="flaticon-reply"></i> Back</a>
     </div>
 </div>

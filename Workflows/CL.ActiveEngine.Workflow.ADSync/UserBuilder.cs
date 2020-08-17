@@ -394,7 +394,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                         .Where(i => i.AttributeName.ToLower() != "cn"
                                         && i.AttributeName.ToLower() != "employeeid"
                                         && i.AttributeName.ToLower() != "userprincipalname"
-                                        && i.AttributeName.ToLower() != "mail"
+                                          && i.AttributeName.ToLower() != "mail"
                                         ).ToList();
                                 }
                                 //reset user update
@@ -405,8 +405,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     if (!string.IsNullOrWhiteSpace(item.ItemValue))
                                         if (item.AttributeName.ToLower() != "cn"
                                             && item.AttributeName.ToLower() != "employeeid"
-                                            && item.AttributeName.ToLower() != "userPrincipalName"
-                                            && item.AttributeName.ToLower() != "mail")
+                                            && item.AttributeName.ToLower() != "userprincipalname"
+                                            && item.AttributeName.ToLower() != "mail"
+                                            )
                                         {
 
                                             if (userEntry.Properties[item.AttributeName].Value == null) //mean we need to update the value

@@ -276,8 +276,7 @@
             $("#ValueType").change(function () {
                 var value = $(this).val();
                 if (value == 1) {
-                    $("#valueBox").removeClass('d-none');
-                    $("#adBox").removeClass('d-none');
+                    $("#valueBox").removeClass('d-none');                  
                     $("#ad").removeClass('d-none');
                     $("#FixedValue").removeClass('d-none');
                     $("#dbBox").addClass('d-none');
@@ -285,16 +284,14 @@
                 }
                 else if (value == 2) {
 
-                    $("#valueBox").removeClass('d-none');
-                    $("#adBox").removeClass('d-none');
+                    $("#valueBox").removeClass('d-none');                  
                     $("#ad").removeClass('d-none');
                     $("#dbBox").removeClass('d-none');
                     $("#ad").removeClass('d-none');
                     $("#FixedValue").addClass('d-none');
                 }
                 else {
-                    $("#valueBox").addClass('d-none');
-                    $("#adBox").addClass('d-none');
+                    $("#valueBox").addClass('d-none');                  
                     $("#FixedValue").addClass('d-none');
                     $("#dbBox").addClass('d-none');
                     $("#ad").addClass('d-none');
