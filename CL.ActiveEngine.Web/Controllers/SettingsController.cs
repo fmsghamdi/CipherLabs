@@ -26,9 +26,9 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             //Check if domain configured or not
             var domain = await _context.DomainSettings.FirstOrDefaultAsync();
-            if (domain == null)
+         //   if (domain == null)
                 return View();
-            return View("_DomainIndex", domain);
+            //return View("_DomainIndex", domain);
         }
         [HttpPost]
         public async Task<IActionResult> Domain(DomainSetting domainSetting)
