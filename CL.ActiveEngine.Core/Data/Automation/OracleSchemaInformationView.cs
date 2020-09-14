@@ -26,7 +26,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string PaginationView => @"SELECT {0},{1}, {2}
                                             FROM (SELECT t.*,
-                                            ROW_NUMBER () OVER (ORDER BY t.{3} ASC)
+                                            ROW_NUMBER () OVER (ORDER BY t.{0} ASC)
                                             line_number
                                             FROM {4} t)
                                             WHERE line_number BETWEEN :skip AND :take
@@ -36,7 +36,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string UpdatePaginationView => @"SELECT {0},{1}, {2}
                                             FROM (SELECT t.*,
-                                            ROW_NUMBER () OVER (ORDER BY t.{3} ASC)
+                                            ROW_NUMBER () OVER (ORDER BY t.{0} ASC)
                                             line_number
                                             FROM {4} t where  (t.{5} >= :lastRun or t.{6}>=:lastRun))
                                             WHERE line_number BETWEEN :skip AND :take
@@ -52,7 +52,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string BetweenPaginationView => @"SELECT {0},{1}, {2}
                                             FROM (SELECT t.*,
-                                            ROW_NUMBER () OVER (ORDER BY t.{3} ASC)
+                                            ROW_NUMBER () OVER (ORDER BY t.{0} ASC)
                                             line_number
                                             FROM {4} t where  (t.{5} between @toRun and @fromRun) or (t.{6} between @toRun and @fromRun))                                                            
                                             WHERE line_number BETWEEN :skip AND :take

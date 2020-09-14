@@ -42,7 +42,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             var parmaDb = oracleCommand.CreateParameter();
             parmaDb.ParameterName = parmNameList.LastRun;
             parmaDb.DbType = System.Data.DbType.DateTime;
-            parmaDb.Value = setting.LastRun.Value.AddDays(-7); //Reset the Value to 1 week later
+            parmaDb.Value = setting.LastRun.Value.AddDays(-30); //Reset the Value to 1 week later
             AddParameter(parmaDb);
             
             //:take and :skip does not inculude in the list of parmlist
@@ -62,7 +62,8 @@ namespace CL.ActiveEngine.Core.Package.Pagination
 
         private (int skip, int take) CalculateTakeAndSkip(int currentPage, int pageSize)
         {
-            int skip = 0, take = 0;
+            int skip;
+            int take;
             if (currentPage == 0)
             {
                 skip = currentPage * pageSize;
