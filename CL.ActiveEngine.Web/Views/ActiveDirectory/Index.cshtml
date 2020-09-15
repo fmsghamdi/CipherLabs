@@ -39,6 +39,7 @@
                         <tr>
                             <th>#</th>
                             <th>Domain Name</th>        
+                            <th>Account Name</th>        
                             <th>Joined Date</th>                        
                             <th></th>
                         </tr>
@@ -49,15 +50,15 @@
                             <tr>
                                 <td>@seq</td>
                                 <td>@pipe.DomainName</td>
-                                @*<td>@pipe.SyncName</td>*@
+                                <td>@pipe.DelegationAccountName</td>
                                 <td>@pipe.JoinDate</td>                             
                                 <td>
                                     
                                     <span style="overflow: visible; position: relative; width: 125px;">
-                                        <a asp-action="Edit" asp-route-id="@pipe.DomainName" class="btn btn-sm btn-clean btn-icon mr-2" title="Edit domain">
+                                        <a asp-action="Edit" asp-route-id="@pipe.DomainSettingID" class="btn btn-sm btn-clean btn-icon mr-2" title="Edit domain">
                                             <i class="flaticon-edit"></i>
                                         </a>
-                                        <a data-href="/pipelines/delete/@pipe.DomainName" data-toggle="modal" data-target="#confirm-delete" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete pipeline">
+                                        <a data-href="/activedirectory/delete/@pipe.DomainSettingID" data-toggle="modal" data-target="#confirm-delete" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete pipeline">
                                             <i class="flaticon-delete text-danger"></i>
                                         </a>
                                     </span>
@@ -79,7 +80,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h4 class="modal-title" id="myModalLabel">Delete Pipeline</h4>
+                            <h4 class="modal-title" id="myModalLabel">Delete Domain</h4>
                             <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                         </div>
 

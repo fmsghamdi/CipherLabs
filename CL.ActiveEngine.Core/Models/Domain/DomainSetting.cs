@@ -9,7 +9,8 @@ namespace CL.ActiveEngine.Core.Models.Domain
 {
     public class DomainSetting
     {
-        [Key]
+        public int  DomainSettingID { get; set; }
+        
         [Required(ErrorMessage ="Enter domain name")]
         public string DomainName { get; set; }
         [Required(ErrorMessage ="Enter account name")]

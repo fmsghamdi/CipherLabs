@@ -52,8 +52,9 @@ namespace CL.ActiveEngine.Core.Migrations
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Domain.DomainSetting", b =>
                 {
-                    b.Property<string>("DomainName")
-                        .ValueGeneratedOnAdd();
+                    b.Property<int>("DomainSettingID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("DelegationAccountName")
                         .IsRequired();
@@ -61,9 +62,12 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<string>("DelegationPassword")
                         .IsRequired();
 
+                    b.Property<string>("DomainName")
+                        .IsRequired();
+
                     b.Property<DateTime>("JoinDate");
 
-                    b.HasKey("DomainName");
+                    b.HasKey("DomainSettingID");
 
                     b.ToTable("DomainSettings");
                 });

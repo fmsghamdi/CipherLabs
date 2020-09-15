@@ -46,7 +46,8 @@ namespace CL.ActiveEngine.Web.Controllers
             if (await IsJobRunningAsync())
                 return View("_DomainError");
             //Load Domian if exist
-            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
+            var domain = await _context.DomainSettings.Where(d=>d.DomainName==domainSetting.DomainName.ToLower())
+                .FirstOrDefaultAsync();
             if (domain == null)
             {
                 domainSetting.JoinDate = DateTime.Now;
@@ -54,28 +55,67 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             else
             {
-
-                domain.DomainName = domainSetting.DomainName;
-                domain.DelegationAccountName = domainSetting.DelegationAccountName;
-                domain.DelegationPassword = domainSetting.DelegationPassword;
-                domain.JoinDate = DateTime.Now;
-                _context.Entry(domain).State = EntityState.Modified;
+                ModelState.AddModelError("", "Domain already exist!.");
+                return View(domainSetting);
             }
             await _context.SaveChangesAsync();
-            return RedirectToAction("Domain", "Settings");
+            return RedirectToAction("index", "activedirectory");
         }
-        public async Task<IActionResult> Edit(string id)
+        public async Task<IActionResult> Edit(int id)
         {
+            
             //Load domain from domain settings table
             var domain =await _context.DomainSettings
-                .Where(d => d.DomainName == id.ToLower())
+                .Where(d => d.DomainSettingID == id)
                 .FirstOrDefaultAsync();
             return View(domain);
         }
         [HttpPost]
-        public IActionResult Edit(int id, DomainSetting domainSetting)
+        public async Task<IActionResult> Edit(int id, DomainSetting domainSetting)
         {
-            
+            if (!ModelState.IsValid)
+                return View(domainSetting);
+
+            //first validate domain
+            var isDomainValid = ValidateDomain(domainSetting);
+            if (!isDomainValid)
+            {
+                ModelState.AddModelError("", "Unable to connect to active directory !");
+                return View(domainSetting);
+            }
+
+            if (await IsJobRunningAsync())
+                return View("_DomainError");
+            //Load Domian if exist
+            var domain = await _context.DomainSettings.Where(d => d.DomainSettingID==id)
+                .FirstOrDefaultAsync();
+            if (domain == null)
+            {
+                ModelState.AddModelError("", "Domain not exist!.");
+                return View(domainSetting);
+            }
+            else
+            {
+                domain.DomainName = domainSetting.DomainName;
+                domain.DelegationAccountName = domainSetting.DelegationAccountName;
+                domain.DelegationPassword = domainSetting.DelegationPassword;
+                _context.Entry(domain).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return RedirectToAction("index", "activedirectory");
+            }
+        
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            //Load domain
+            var domain =await _context.DomainSettings
+                .Where(d => d.DomainSettingID == id)
+                .FirstOrDefaultAsync();
+            if (domain == null)
+                return View("_DomainError");
+            _context.Entry(domain).State = EntityState.Deleted;
+            await _context.SaveChangesAsync();
             return View();
         }
         public async Task<bool> IsJobRunningAsync()
@@ -110,7 +150,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 return BadRequest("Unable to connect to Active Directory !");
 
             }
-            catch (Exception ex)
+            catch 
             {
                 return BadRequest("Unable to connect to Active Directory !");
             }
