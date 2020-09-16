@@ -1,0 +1,27 @@
+﻿@model OfficeGraph
+@{
+    ViewBag.Title = "SYNK | New App";
+}
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                Office graph app
+                <span class="d-block text-muted pt-2 font-size-sm">New App</span>
+            </h3>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @{ await Html.RenderPartialAsync("_AppForm", Model);}
+        <div class="card-footer">
+            <button type="submit" id="join_domain" class="btn btn-primary mr-2">Create</button>
+            <a asp-action="index" asp-controller="pipelines" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>    
+}

@@ -1,0 +1,45 @@
+﻿@model OfficeGraph
+@{
+    ViewBag.Title = "SYNK | Office Apps";
+}
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                Office graph app
+                <span class="d-block text-muted pt-2 font-size-sm">Edit app</span>
+            </h3>
+        </div>
+    </div>
+
+    <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+        @{ await Html.RenderPartialAsync("_AppForm", Model);}
+        <div class="card-footer">
+            <button type="submit" id="join_domain" class="btn btn-primary mr-2">Edit</button>
+            <a asp-action="index" asp-controller="pipelines" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        $("#connect").click(function () {
+            var domainName = $("#DomainName").val();
+            var accountName = $("#DelegationAccountName").val();
+            var password = $("#DelegationPassword").val();
+            $.post("/activedirectory/validate/", {
+                domainName: domainName,
+                delegationAccountName: accountName,
+                delegationPassword: password
+            }, function () {
+                alert("Active Directory connected successfully.")
+                $("#join_domain").prop("disabled", false);
+            }).fail(function (data) {
+                alert(data.responseText);
+            });
+            ;
+        });
+    </script>
+}

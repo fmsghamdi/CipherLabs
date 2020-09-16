@@ -72,6 +72,36 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("DomainSettings");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Domain.OfficeGraph", b =>
+                {
+                    b.Property<int>("OfficeGraphID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AppDescription")
+                        .HasMaxLength(500);
+
+                    b.Property<string>("AppName")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<string>("ClientID")
+                        .IsRequired()
+                        .HasMaxLength(150);
+
+                    b.Property<string>("ClientSecret")
+                        .IsRequired()
+                        .HasMaxLength(150);
+
+                    b.Property<string>("TenantID")
+                        .IsRequired()
+                        .HasMaxLength(150);
+
+                    b.HasKey("OfficeGraphID");
+
+                    b.ToTable("OfficeGraph");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
                     b.Property<int>("PipelineDefinitionID")

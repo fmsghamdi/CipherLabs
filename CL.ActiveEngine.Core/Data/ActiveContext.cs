@@ -24,6 +24,7 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<SyncTimer> SyncTimers { get; set; }
         public DbSet<SyncDataSource> SyncDataSources { get; set; }
         public DbSet<DomainSetting> DomainSettings { get; set; }
+        public DbSet<OfficeGraph> OfficeGraphs { get; set; }
         #region PipeLines
         public DbSet<PipelineTask> PipeLineTasks { get; set; }
         public DbSet<PipelineDefinition> PipelineDefinitions { get; set; }
@@ -46,6 +47,7 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<PipelineDefinition>().ToTable(nameof(PipelineDefinition));
             modelBuilder.Entity<PipelineTaskOutput>().ToTable(nameof(PipelineTaskOutput));
             modelBuilder.Entity<PipelineTaskQueue>().ToTable(nameof(PipelineTaskQueue));
+            modelBuilder.Entity<OfficeGraph>().ToTable(nameof(OfficeGraph));
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
         }
