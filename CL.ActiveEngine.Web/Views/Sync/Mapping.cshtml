@@ -276,7 +276,7 @@
             $("#ValueType").change(function () {
                 var value = $(this).val();
                 if (value == 1) {
-                    $("#valueBox").removeClass('d-none');                  
+                    $("#valueBox").removeClass('d-none');
                     $("#ad").removeClass('d-none');
                     $("#FixedValue").removeClass('d-none');
                     $("#dbBox").addClass('d-none');
@@ -284,14 +284,14 @@
                 }
                 else if (value == 2) {
 
-                    $("#valueBox").removeClass('d-none');                  
+                    $("#valueBox").removeClass('d-none');
                     $("#ad").removeClass('d-none');
                     $("#dbBox").removeClass('d-none');
                     $("#ad").removeClass('d-none');
                     $("#FixedValue").addClass('d-none');
                 }
                 else {
-                    $("#valueBox").addClass('d-none');                  
+                    $("#valueBox").addClass('d-none');
                     $("#FixedValue").addClass('d-none');
                     $("#dbBox").addClass('d-none');
                     $("#ad").addClass('d-none');
@@ -301,11 +301,15 @@
             $("#ad").select2({
                 width: '100%'
             });
+            $("#TableName").select2({
+                width: '100%'
+            });
+            
             $("#dbCols").select2({
                 width: '100%',
                 placeholder: 'Select Column',
                 allowClear: true
-            });          
+            });
             $("#cancel_form").click(function () {
                 //Hide this
                 $("#cancel_map").addClass("d-none");

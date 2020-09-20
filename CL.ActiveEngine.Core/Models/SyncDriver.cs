@@ -25,11 +25,8 @@ namespace CL.ActiveEngine.Core.Models
         public string Password { get; set; }
         public ConstraintOption? ConstraintOption { get; set; }
         public SyncType? SyncType { get; set; }
-        #region Office365
-        //public string ClientID { get; set; }
-        //public string TenantID { get; set; }
-        //public string ClientSecret { get; set; }
-        #endregion
+        public DomainSourceOption? DomainSourceType { get; set; }
+        public int? DomainSourceID { get; set; }
         #region ForeignKey
         [ForeignKey("SyncDataSource")]
         public int? DataSourceID { get; set; }

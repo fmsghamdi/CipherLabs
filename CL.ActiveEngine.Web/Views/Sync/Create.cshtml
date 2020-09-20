@@ -1,6 +1,6 @@
 ﻿@model SyncDriverViewModel
 @{
-    ViewBag.Title = "Create Job";
+    ViewBag.Title = "SYNK | Create Job";
 }
 <div class="card card-custom">
     <div class="card-body p-0">
@@ -103,12 +103,58 @@
                                         <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control">
                                             <option selected disabled>Select Data Source</option>
                                         </select>
+                                        <span asp-validation-for="SyncID" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please select datasource name.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
                                     <!--end::Select-->
                                 </div>
                             </div>
-
+                            <div class="form-group">
+                                <label>Domain source type</label>
+                                <div class="radio-inline">
+                                    <label class="radio radio-square">
+                                        <input type="radio" id="ad_type" asp-for="DomainSourceType" value="1">
+                                        <span></span>Active Directory
+                                    </label>
+                                    <label class="radio radio-square">
+                                        <input type="radio" id="office_type" asp-for="DomainSourceType" value="2">
+                                        <span></span>Office 365
+                                    </label>
+                                </div>
+                                <span asp-validation-for="DomainSourceType" class="text-danger"></span>
+                                <span class="form-text text-muted">Select domain source type</span>
+                            </div>
+                            <div class="row d-none" id="ad_box">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Active Directory</label>
+                                        <select asp-for="ADDomainID" asp-items="ViewBag.DomainList" required class="form-control">
+                                            <option selected disabled>Select AD domain</option>
+                                        </select>
+                                        <span asp-validation-for="ADDomainID" class="text-danger"></span>
+                                        <span class="form-text text-muted">select AD domain.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row d-none" id="office_box">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Office Apps</label>
+                                        <select asp-for="OfficeAppID" asp-items="ViewBag.OfficeAppList" required class="form-control">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <span asp-validation-for="OfficeAppID" class="text-danger"></span>
+                                        <span class="form-text text-muted">Select office app.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
                         </div>
                         <!--end: Wizard Step 1-->
                         <!--begin: Wizard Actions-->
@@ -122,7 +168,7 @@
                                 <button type="button" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-submit">
                                     Submit
                                 </button>
-                                <button  class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                <button class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
                                     Next
                                 </button>
                             </div>
@@ -138,4 +184,17 @@
         <!--end: Wizard-->
     </div>
 </div>
-
+@section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        $("#ad_type").click(function () {
+            $("#office_box").addClass("d-none");
+            $("#ad_box").removeClass("d-none");
+        });
+        $("#office_type").click(function () {
+            $("#ad_box").addClass("d-none");
+            $("#office_box").removeClass("d-none");
+        });
+    </script>
+}

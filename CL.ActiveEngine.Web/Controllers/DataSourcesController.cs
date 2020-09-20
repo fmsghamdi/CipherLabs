@@ -47,7 +47,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var dataSource =await  _context.SyncDataSources.Where(d => d.SyncDataSourceID == id).FirstOrDefaultAsync();
             _context.Entry(dataSource).State = EntityState.Deleted;
             await _context.SaveChangesAsync();
-            return RedirectToAction("index");
+            return RedirectToAction("index","datasources");
         }
         public async Task<IActionResult> Edit(int id)
         {
@@ -104,6 +104,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 dataSource.TnsConnection = syncDriver.TnsConnection;
                 dataSource.UserName = syncDriver.OracleUserName;
                 dataSource.Password = syncDriver.OraclePassword;
+                dataSource.DbType = syncDriver.DbType;
                 _context.SyncDataSources.Add(dataSource);
             }
             else
@@ -112,7 +113,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 dataSource.DataSourceName = syncDriver.SyncName;
                 dataSource.BaseAddress = syncDriver.BaseAddress;
                 dataSource.SecureToken = syncDriver.AuthToken;
-                dataSource.DbType = DbType.API;
+                dataSource.DbType = syncDriver.DbType;
                 _context.SyncDataSources.Add(dataSource);
             }
             await _context.SaveChangesAsync();

@@ -10,6 +10,7 @@ using CL.ActiveEngine.Core.ViewModel;
 using CL.ActiveEngine.Core.ViewModel.Deprovision;
 using CL.ActiveEngine.Core.ViewModel.Driver;
 using CL.ActiveEngine.Web.Models;
+using CL.ActiveEngine.Web.Services;
 using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services;
@@ -62,13 +63,18 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         [HttpPost]
         public async Task<IActionResult> Create(SyncDriverViewModel syncDriver)
-        {
+        {  
             //Create new sync
             SyncDriver driver = new SyncDriver();
             driver.SyncName = syncDriver.SyncName;
             driver.SyncDescription = syncDriver.SyncDescription;
             driver.DataSourceID = syncDriver.SyncID;
             driver.SyncType = SyncType.Provesioning;
+            driver.DomainSourceType = syncDriver.DomainSourceType;
+            if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
+                driver.DomainSourceID = syncDriver.ADDomainID;
+            else
+                driver.DomainSourceID = syncDriver.OfficeAppID;
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
             return RedirectToAction("mapping", "sync", new { id = driver.SyncDriverID });
@@ -192,7 +198,8 @@ namespace CL.ActiveEngine.Web.Controllers
             }
 
             //Load Active Directory Attribute
-            ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(), "AttributeName", "AttributeName");
+            ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(driver.DomainSourceType.Value,driver.DomainSourceID.Value)
+                , "AttributeName", "AttributeName");
             //return tableName 
             return tableName;
         }
@@ -494,8 +501,17 @@ namespace CL.ActiveEngine.Web.Controllers
                 command.Dispose();
                 reader.Close();
             }
-            var ouList = GetActiveDirectoryOu();
-            ViewBag.OUList = new SelectList(ouList, "OUName", "OUName",syncData.OUName);
+            //check if domain source
+            if (syncData.DomainSourceType == DomainSourceOption.ActiveDirectory)
+            {
+                var ouList = GetActiveDirectoryOu();
+                ViewBag.OUList = new SelectList(ouList, "OUName", "OUName", syncData.OUName);
+            }
+            else
+            {
+                var emptyOu=Enumerable.Empty<ADOrganizationUnit>();
+                ViewBag.OUList = new SelectList(emptyOu, "OUName", "OUName");
+            }
             //Set SyncId Bag
             ViewBag.SyncID = syncData.SyncDriverID;
             ViewBag.DateTimeList = new SelectList(dateTimeList, "DateTimeName", "DateTimeName");
@@ -631,28 +647,42 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             var dataSources = await _context.SyncDataSources.Select(s => new { s.DataSourceName, s.SyncDataSourceID }).ToListAsync(); ;
             ViewBag.DataSource = new SelectList(dataSources, "SyncDataSourceID", "DataSourceName");
+            //Set Domain controller list
+            var domainList = await _context.DomainSettings.Select(s => new { s.DomainSettingID, s.DomainName }).ToListAsync();
+            ViewBag.DomainList = new SelectList( domainList, "DomainSettingID", "DomainName");
+            //Set Office 365 list
+            var officeApps = await _context.OfficeGraphs.Select(s => new { s.OfficeGraphID, s.AppName }).ToListAsync();
+            ViewBag.OfficeAppList = new SelectList(officeApps, "OfficeGraphID", "AppName");
         }
-        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync()
+        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync(DomainSourceOption option ,int domainSourceId)
         {
-            //Load Delegation Account
-            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
-            var attributeList = new List<ActiveDirecotryAttribute>();
-            var context = new DirectoryContext(DirectoryContextType.Forest,
-                domain.DomainName,
-                domain.DelegationAccountName,
-                domain.DelegationPassword);
-
-            using (var schema = ActiveDirectorySchema.GetSchema(context))
+            List<ActiveDirecotryAttribute> attributeList;
+            if (option == DomainSourceOption.ActiveDirectory)
             {
-                var schemalist = schema;
-                var userClass = schema.FindClass("user");
-                foreach (ActiveDirectorySchemaProperty property in userClass.GetAllProperties())
+                //Load Delegation Account
+                var domain = await _context.DomainSettings.Where(d=>d.DomainSettingID==domainSourceId).FirstOrDefaultAsync();
+                  attributeList = new List<ActiveDirecotryAttribute>();
+                var context = new DirectoryContext(DirectoryContextType.Forest,
+                    domain.DomainName,
+                    domain.DelegationAccountName,
+                    domain.DelegationPassword);
+
+                using (var schema = ActiveDirectorySchema.GetSchema(context))
                 {
-                    attributeList.Add(new ActiveDirecotryAttribute
+                    var schemalist = schema;
+                    var userClass = schema.FindClass("user");
+                    foreach (ActiveDirectorySchemaProperty property in userClass.GetAllProperties())
                     {
-                        AttributeName = property.Name
-                    });
+                        attributeList.Add(new ActiveDirecotryAttribute
+                        {
+                            AttributeName = property.Name
+                        });
+                    }
                 }
+            }
+            else
+            {
+                attributeList = OfficeAttributeService.AttributeItems();
             }
             return attributeList;
         }

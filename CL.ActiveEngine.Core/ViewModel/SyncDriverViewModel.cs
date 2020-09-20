@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Synchronize;
 using System.ComponentModel.DataAnnotations;
 
 
@@ -8,19 +9,26 @@ namespace CL.ActiveEngine.Core.ViewModel
 /// </summary>
     public class SyncDriverViewModel
     {
+        [Required(ErrorMessage ="Select DataSource")]
         public int SyncID { get; set; }
         [Required(ErrorMessage = "Seclect DataSource type")]
         [Display(Name = "DataSource Type")]
         public DbType DbType { get; set; }
 
-        [Required(ErrorMessage = "Set DataSource name")]
-        [Display(Name = "DataSource Name")]
+        [Required(ErrorMessage = "Set Job name")]
+        [Display(Name = "Job Name")]
         public string SyncName { get; set; }
 
         [Display(Name = "Description")]
         public string SyncDescription { get; set; }
 
         public string TableName { get; set; }
+        [Required(ErrorMessage ="Set Domain source type")]
+        public DomainSourceOption DomainSourceType { get; set; }
+        [Required(ErrorMessage ="Select AD domain")]
+        public int ADDomainID{ get; set; }
+        [Required(ErrorMessage ="Select Office app")]
+        public int OfficeAppID { get; set; }
         #region  SQLServer
 
         [Required(ErrorMessage = "Set server name")]

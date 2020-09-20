@@ -243,6 +243,10 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<int>("DbType");
 
+                    b.Property<int?>("DomainSourceID");
+
+                    b.Property<int?>("DomainSourceType");
+
                     b.Property<DateTime?>("LastRun");
 
                     b.Property<string>("OUName");
