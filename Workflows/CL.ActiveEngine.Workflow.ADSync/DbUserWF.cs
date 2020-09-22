@@ -4,6 +4,7 @@ using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Package.Pagination;
 using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services;
@@ -43,8 +44,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         }
         public async Task StartProcessingAsync()
         {
-            //get domain settings
-            var domain = await _context.DomainSettings.OrderBy(c=>c.JoinDate).FirstOrDefaultAsync();
+          
             //Load Driver Only one right now
             //Define Password generator
             var generator = PasswordFactory.CreatePasswordGenerator();
@@ -166,11 +166,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     {
                         //var user = mapperList.Where(k => k.Key == "4400231").ToDictionary(x => x.Key, x => x.Value);
                         //if (user.Count > 0)
-                        await userBbuilder.CreateUserAsync(driver.OUName, mapperList,
-                            _context, transaction,
-                            driver.ConstraintOption.Value, _taskService,
-                            _taskQueue, _service, domain.DomainName,
-                            domain.DelegationAccountName, domain.DelegationPassword);
+                        if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
+                        {
+                            await userBbuilder.CreateUserAsync(driver.OUName, mapperList,
+                                _context, transaction,
+                                driver.ConstraintOption.Value, _taskService,
+                                _taskQueue, _service, domain.DomainName,
+                                domain.DelegationAccountName, domain.DelegationPassword);
+                        }
+                        else
+                        {
+
+                        }
                     }
                     await UpdateSyncTransactionAsync(transaction, currentPage);
                 }
