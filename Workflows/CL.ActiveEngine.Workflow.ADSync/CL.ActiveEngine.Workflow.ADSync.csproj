@@ -139,6 +139,7 @@
     <Compile Include="Extensions\MappingApiColumns.cs" />
     <Compile Include="InputValidation.cs" />
     <Compile Include="ItemMap.cs" />
+    <Compile Include="OfficeUserBuilder.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Queues\BackgroundTaskQueue.cs" />
     <Compile Include="Queues\IBackgroundTaskQueue.cs" />

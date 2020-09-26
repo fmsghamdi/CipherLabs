@@ -20,6 +20,8 @@ namespace CL.ActiveEngine.Web.Services
             items.Add(new ActiveDirecotryAttribute { AttributeName="Country" });
             items.Add(new ActiveDirecotryAttribute { AttributeName="City" });
             items.Add(new ActiveDirecotryAttribute { AttributeName="CompanyName" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName= "GivenName" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName= "SurName" });
             return items;
 
         }
