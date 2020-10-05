@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net461</TargetFramework>
     <Version>2.0.0</Version>
+    <UserSecretsId>26ba6107-ea45-4edc-aef0-7e9527febd97</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
