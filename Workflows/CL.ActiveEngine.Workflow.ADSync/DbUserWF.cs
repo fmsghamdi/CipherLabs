@@ -33,7 +33,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         private readonly IBackgroundTaskQueue _taskQueue;
         private readonly IServiceProvider _service;
         private readonly IApiReaderService _apiReader;
-        private  GraphServiceClient _graphClient;
+        private GraphServiceClient _graphClient;
         string[] _scopes = new string[] { "Directory.ReadWrite.All", "User.ReadWrite.All" };
         public DbUserWF(ActiveContext context, ITaskService taskService,
             IBackgroundTaskQueue taskQueue,
@@ -107,8 +107,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
 
                 // Get Colummns list dynamic
-                string columnList = string.Join(",", syncColumns.Where(c => c.DynamicType == true).Select(c => c.ColumnName).Distinct().ToList()); //Load only dynamic data
-
+                var noDuplicateColumns = syncColumns.GroupBy(c => c.ColumnName)
+                      .Select(c => c.First())
+                      .Where(c => c.DynamicType == true)
+                      .Select(c=>c.ColumnName).ToList();
+                string columnList = string.Join(",", noDuplicateColumns);
                 ////Get Columns list fixed
                 //var fixedColumns = syncColumns.Where(c => c.DynamicType == false).ToList();
 
@@ -164,14 +167,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     }
 
                     //Create User builder
-                   
+
                     //Create instance
                     if (mapperList.Count > 0)
                     {
                         //var user = mapperList.Where(k => k.Key == "4400231").ToDictionary(x => x.Key, x => x.Value);
                         //if (user.Count > 0)
                         if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
-                        { 
+                        {
                             var userBbuilder = new UserBuilder();
                             //Load domain
                             var domain = await _context.DomainSettings.Where(d => d.DomainSettingID == driver.DomainSourceID)
@@ -196,7 +199,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             await officeUser.CreateUserAsync(mapperList, _graphClient
                                  , _context, transaction, driver.ConstraintOption.Value,
                                  _taskService, _taskQueue, _service);
-                           
+
                         }
                     }
                     await UpdateSyncTransactionAsync(transaction, currentPage);
@@ -239,7 +242,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 driver.ToRun = null;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
-           // await _context.SaveChangesAsync();
+            // await _context.SaveChangesAsync();
         }
 
         /// <summary>
@@ -252,7 +255,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Change the status of driver only
             driver.SyncStatus = SyncStatus.Running;
             _context.Entry(driver).State = EntityState.Modified;
-           // await _context.SaveChangesAsync();
+            // await _context.SaveChangesAsync();
         }
 
         private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, int currentPage)
@@ -261,7 +264,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             syncTransaction.CurrentPage = currentPage;
             //Update Trnasaction
             _context.Entry(syncTransaction).State = EntityState.Modified;
-           // await _context.SaveChangesAsync();
+            // await _context.SaveChangesAsync();
         }
 
         private async Task<(SyncTransaction transaction, int totalRows)> InitExistSync(SyncDriver driver,

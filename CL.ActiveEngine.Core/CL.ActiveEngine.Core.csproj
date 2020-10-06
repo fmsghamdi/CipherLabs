@@ -49,6 +49,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
     <ProjectReference Include="..\CL.Entity.SyncAD\CL.Entity.SyncAD.csproj" />
   </ItemGroup>
 

@@ -49,6 +49,7 @@
     <Compile Include="ActiveDirectoryProperty.cs" />
     <Compile Include="ActiveDirectorySchemaMapper.cs" />
     <Compile Include="DomainFactory.cs" />
+    <Compile Include="Filters\DistinctColumnFilter.cs" />
     <Compile Include="PrincipalFactory.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="UserManagement.cs" />

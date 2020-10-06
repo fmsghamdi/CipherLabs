@@ -41,11 +41,11 @@
         public string SchemaOnlyNumberView => "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS" +
                                               " where TABLE_NAME=@tableName and(DATA_TYPE= 'float' or DATA_TYPE = 'int')";
 
-        public string PaginationView => "select {0},{1},{2} from {3} order by {0} offset @currentPage * @pageSize rows fetch next @pageSize rows only";
+      
 
         public string TotalUpdatePageCount => "select count(1) from {0} where {1} > @lastRun or ({2} is not null and {2}> @lastRun )";
 
-        public string UpdatePaginationView => "select {0},{1},{2} from {3}  where {4} > @lastRun  or ({5} > @lastRun ) order by {0} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
+        
 
         public string SelectItemView => "select {0} from {1} where {2}=@pk";
 
@@ -55,8 +55,12 @@
 
         public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=@pk";
 
-        public string BetweenPaginationView => "select {0},{1},{2} from {3}  where ({4} between @fromDate and @toDate) or ({5} between @fromDate  and @toDate) order by {0} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
+        #region Pagination
+        public string PaginationView => "select {0} from {1} order by {2} offset @currentPage * @pageSize rows fetch next @pageSize rows only";
+        public string BetweenPaginationView => "select {0} from {1}  where ({2} between @fromDate and @toDate) or ({3} between @fromDate  and @toDate) order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
 
+        public string UpdatePaginationView => "select {0} from {1}  where {2} > @lastRun  or ({3} > @lastRun ) order by {4} offset @currentPage*@pageSize rows fetch next @pagesize rows only";
+        #endregion
         /// <summary>
         /// Count the From To To bewteen date pagination
         /// </summary>

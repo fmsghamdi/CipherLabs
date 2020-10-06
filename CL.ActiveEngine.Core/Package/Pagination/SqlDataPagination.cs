@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models;
+using CL.ActiveEngine.Utility.Filters;
 using System;
 using System.Data.Common;
 
@@ -10,9 +11,11 @@ namespace CL.ActiveEngine.Core.Package.Pagination
     public class SqlDataPagination : PaginationBase
     {
         private readonly DbCommand _command;
+        private readonly DistinctColumnFilter _filter;
         public SqlDataPagination(DbCommand command)
         {
             _command = command;
+            _filter = new DistinctColumnFilter();
         }
 
 
@@ -27,17 +30,17 @@ namespace CL.ActiveEngine.Core.Package.Pagination
         {
             //Pass zero of if password sunffex null
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
-            if(setting.ToRun.HasValue)// Between view instead of normal partial
+            if (setting.ToRun.HasValue)// Between view instead of normal partial
             {
-                _command.CommandText = string.Format(schemaDb.BetweenPaginationView, setting.PkName
-                           , setting.ColumnsName, setting.PasswordSuffixName ?? "0", setting.TableName, setting.OrderByName, setting.UpdateByName);
+                _command.CommandText = _filter.RemovePartialPaginationDuplicatColumns(schemaDb.BetweenPaginationView,
+                         setting.TableName, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.OrderByName, setting.UpdateByName);
             }
             else
             {
-                _command.CommandText = string.Format(schemaDb.UpdatePaginationView, setting.PkName
-                           , setting.ColumnsName, setting.PasswordSuffixName ?? "0", setting.TableName, setting.OrderByName, setting.UpdateByName);
+                _command.CommandText = _filter.RemovePartialPaginationDuplicatColumns(schemaDb.UpdatePaginationView,
+                        setting.TableName, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.OrderByName, setting.UpdateByName);
             }
-           
+
             //Create the parmList
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
             //Create command db
@@ -51,9 +54,9 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             parmaDb.ParameterName = parmNameList.PageSize;
             parmaDb.Value = setting.pageSize;
             AddParameter(parmaDb);
-          
+
             //check if ToRun exist
-            if(setting.ToRun.HasValue)
+            if (setting.ToRun.HasValue)
             {
                 //Add last run
                 parmaDb = _command.CreateParameter();
@@ -83,10 +86,10 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             var schemaDb = DbFactory.CreateSchemaView(setting.DriverType);
             //Build the command 
             //Remove the duplications of columsn
-            _command.CommandText = string.Format(schemaDb.PaginationView, setting.PkName, setting.ColumnsName, setting.PasswordSuffixName??"0", setting.TableName, setting.OrderByName);
+            _command.CommandText = _filter.RemoveFullPaginationDuplicatColumns(setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.OrderByName, setting.TableName, schemaDb.PaginationView);
             var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
-            ////Add pk
-            var parmaDb = _command.CreateParameter();
+            //////Add pk
+            //var parmaDb = _command.CreateParameter();
             //parmaDb.ParameterName = parmNameList.Pk;
             //parmaDb.Value = setting.PkName;
             //AddParameter(parmaDb);
@@ -111,7 +114,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             //parmaDb.Value = setting.OrderByName;
             //AddParameter(parmaDb);
             //add current page
-            parmaDb = _command.CreateParameter();
+            var parmaDb = _command.CreateParameter();
             parmaDb.ParameterName = parmNameList.CurrentPage;
             parmaDb.Value = setting.CurrentPage;
             AddParameter(parmaDb);
