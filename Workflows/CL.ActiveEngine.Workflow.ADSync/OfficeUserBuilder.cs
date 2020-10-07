@@ -61,7 +61,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     basicData.ItemID = mapKey.Key;
                     emailID = basicData.Items.Where(i => i.AttributeName.ToLower() == userPrincipalName)
                         .Select(s => s.ColumnValue).FirstOrDefault();
-                    user = await graphClient.Users[(string)emailID].Request().GetAsync();
+                    var userFilter = await graphClient.Users.Request()
+                         .Filter($"mail eq '{emailID}'")
+                         .GetAsync();
+
+                    if (userFilter.Count() > 0)
+                        user = userFilter[0];
                     //Grouping itemlist
                     var itemlist = basicData.Items
                                     .Select(i => new Item
@@ -78,7 +83,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     }).ToList();
                     if (user == null) //mean we need to create otherwise just update it
                     {
-                       
+
                         try
                         {
                             //run task
@@ -178,9 +183,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 userUpdate = true;
                                 itemResult.Add(new ItemSuccessResultViewModel
                                 {
-                                    AttributeName=item.AttributeName,
-                                    OldAttributeValue=null,
-                                    NewAttributeValue=item.ItemValue
+                                    AttributeName = item.AttributeName,
+                                    OldAttributeValue = null,
+                                    NewAttributeValue = item.ItemValue
                                 });
                             }
                             if (prop.Value.ToString().ToLower() != item.ItemValue.ToLower())
