@@ -5,6 +5,7 @@ using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Find;
 using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Workflow.ADSync.Extensions;
+using CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp;
 using CL.Entity.SyncAD;
 using CL.Entity.SyncAD.Hooks;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +17,7 @@ using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,6 +28,7 @@ namespace CL.ActiveEngine.Web.Controllers
     {
         private readonly ActiveContext _context;
         private readonly IApiReaderService _apiReader;
+        string[] _scopes = new string[] { "Directory.ReadWrite.All", "User.ReadWrite.All" };
         public FindController(ActiveContext context, IApiReaderService apiReader)
         {
             _context = context;
@@ -204,7 +207,7 @@ namespace CL.ActiveEngine.Web.Controllers
                                     }
                                 }
                                 map.ColumnValue = columnBuilder.ToString();
-                                map.AttributeName = column.AttributeName;
+                                map.AttributeName = column.AttributeName.ToLower();
                                 map.ItemName = column.ItemName;
                                 map.MinLengthe = column.MinLength;
                                 basicData.Items.Add(map);
@@ -224,50 +227,93 @@ namespace CL.ActiveEngine.Web.Controllers
             //Set View Bag
             ViewBag.ItemValid = itemValid;
             //Get employee ID
-            var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
-                .Select(i => i.ColumnValue).FirstOrDefault();
-            //Get domain settings
-            var domain = await _context.DomainSettings.FirstOrDefaultAsync();
-            using (PrincipalContext context = new PrincipalContext(ContextType.Domain, domain.DomainName,
-                domain.DelegationAccountName,domain.DelegationPassword))
-            {
-                using (UserPrincipal user = new UserPrincipal(context))
-                {
-                    // Create a PrincipalSearcher object to perform the search.
-                    using (PrincipalSearcher ps = new PrincipalSearcher())
-                    {
-                        //// Tell the PrincipalSearcher what to search for.
 
-                        user.EmployeeId = employeeID;
-                        ps.QueryFilter = user;
-                        //// Run the query. The query locates users 
-                        //// that match the supplied user principal object. 
-                        ///
-                        var adUser = ps.FindOne();
-                        if (adUser != null)
-                        {
-                            ViewBag.ExistAD = true;
-                            var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
-                            foreach (var item in basicData.Items)
+            if (syncDriver.DomainSourceType == Core.Models.Synchronize.DomainSourceOption.OfficeGraph)
+            {
+                var userPrinciplName = "userprincipalname";
+                var emailID = basicData.Items.Where(item => item.AttributeName == userPrinciplName).Select(item => item.ColumnValue).FirstOrDefault();
+                //Load office data
+                var officeApp = _context.OfficeGraphs.Where(app => app.OfficeGraphID == syncDriver.DomainSourceID).FirstOrDefault();
+                var graphBuilder = new DaemonGraphBuilder();
+                var graph = graphBuilder
+                    .SetAppId(officeApp.ClientID)
+                    .SetClientSecret(officeApp.ClientSecret)
+                    .SetTenantId(officeApp.TenantID)
+                    .SetAppScopes(_scopes)
+                    .Build();
+                var userFilter = await graph.Users.Request()
+                    .Filter($"mail eq '{emailID}'")
+                    .GetAsync();
+                var user = userFilter[0];              
+                var props = user.GetType()
+                            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                            .Select(prop => new
                             {
-                                if (item.ColumnName == syncDriver.OrderByName)
-                                {
-                                    item.AttributeName = "whenCreated";
-                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
-                                }
-                                else if (item.ColumnName == syncDriver.UpdateChekerName)
-                                {
-                                    item.AttributeName = "whenChanged";
-                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
-                                }
-                                else
-                                    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
-                            }
-                        }
-                        else
+                                prop.Name,
+                                Value = prop.GetValue(user)
+                            }).ToList();
+                //loop and get value
+                foreach(var item in basicData.Items)
+                {
+                    if (item.AttributeName != null)
+                    {
+                        var prop = props
+                            .Where(p => p.Name.ToLower() == item.AttributeName.ToLower())
+                            .FirstOrDefault();
+                        item.AttributeValue = prop.Value;
+                    }
+                   
+                }
+                ViewBag.ExistAD = true;
+                basicData.Items = basicData.Items.Where(item => item.ColumnName != syncDriver.OrderByName && item.ColumnName != syncDriver.UpdateChekerName).ToList();
+            }
+            else
+            {
+                var employeeID = basicData.Items.Where(i => i.AttributeName == "employeeID")
+               .Select(i => i.ColumnValue).FirstOrDefault();
+                //Get domain settings
+                var domain = await _context.DomainSettings.FirstOrDefaultAsync();
+                using (PrincipalContext context = new PrincipalContext(ContextType.Domain, domain.DomainName,
+                    domain.DelegationAccountName, domain.DelegationPassword))
+                {
+                    using (UserPrincipal user = new UserPrincipal(context))
+                    {
+                        // Create a PrincipalSearcher object to perform the search.
+                        using (PrincipalSearcher ps = new PrincipalSearcher())
                         {
-                            //Set view bag to indicate the ad user is null or not
-                            ViewBag.ExistAD = false;
+                            //// Tell the PrincipalSearcher what to search for.
+
+                            user.EmployeeId = employeeID;
+                            ps.QueryFilter = user;
+                            //// Run the query. The query locates users 
+                            //// that match the supplied user principal object. 
+                            ///
+                            var adUser = ps.FindOne();
+                            if (adUser != null)
+                            {
+                                ViewBag.ExistAD = true;
+                                var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
+                                foreach (var item in basicData.Items)
+                                {
+                                    if (item.ColumnName == syncDriver.OrderByName)
+                                    {
+                                        item.AttributeName = "whenCreated";
+                                        item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    }
+                                    else if (item.ColumnName == syncDriver.UpdateChekerName)
+                                    {
+                                        item.AttributeName = "whenChanged";
+                                        item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    }
+                                    else
+                                        item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                }
+                            }
+                            else
+                            {
+                                //Set view bag to indicate the ad user is null or not
+                                ViewBag.ExistAD = false;
+                            }
                         }
                     }
                 }
