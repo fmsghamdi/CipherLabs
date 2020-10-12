@@ -57,7 +57,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     emailID = basicData.Items.Where(i => i.AttributeName.ToLower() == userPrincipalName)
                         .Select(s => s.ColumnValue).FirstOrDefault();
                     var userFilter = await graphClient.Users.Request()
-                         .Filter($"mail eq '{emailID}'")
+                         .Filter($"{userPrincipalName} eq '{emailID}'")
                          .GetAsync();
 
                     if (userFilter.Count() > 0)

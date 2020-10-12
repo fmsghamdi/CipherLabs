@@ -14,6 +14,7 @@ using CL.ActiveEngine.Web.Services;
 using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services;
+using CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
 using CL.Entity.SyncAD;
 using CL.Entity.SyncAD.Hooks;
@@ -38,6 +39,7 @@ namespace CL.ActiveEngine.Web.Controllers
         private readonly IBackgroundTaskQueue _taskQueue;
         private readonly IServiceProvider _service;
         private readonly IApiReaderService _apiReader;
+        string[] _scopes = new string[] { "Directory.ReadWrite.All", "User.ReadWrite.All" };
         public SyncController(ActiveContext context, ITaskService taskService, IBackgroundTaskQueue taskQueue,
             IServiceProvider services,
             IApiReaderService apiReader)
@@ -63,7 +65,7 @@ namespace CL.ActiveEngine.Web.Controllers
         }
         [HttpPost]
         public async Task<IActionResult> Create(SyncDriverViewModel syncDriver)
-        {  
+        {
             //Create new sync
             SyncDriver driver = new SyncDriver();
             driver.SyncName = syncDriver.SyncName;
@@ -198,7 +200,7 @@ namespace CL.ActiveEngine.Web.Controllers
             }
 
             //Load Active Directory Attribute
-            ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(driver.DomainSourceType.Value,driver.DomainSourceID.Value)
+            ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(driver.DomainSourceType.Value, driver.DomainSourceID.Value)
                 , "AttributeName", "AttributeName");
             //return tableName 
             return tableName;
@@ -207,7 +209,7 @@ namespace CL.ActiveEngine.Web.Controllers
         private async Task ViewColumnsBag(SyncDataSource syncDataSource, string tableName)
         {
             List<DbColumn> columnList = await GetViewColumns(syncDataSource, tableName);
-            ViewBag.ColumnList = new SelectList(columnList.OrderBy(c=>c.ColumnName).ToList(), "ColumnName", "ColumnName");
+            ViewBag.ColumnList = new SelectList(columnList.OrderBy(c => c.ColumnName).ToList(), "ColumnName", "ColumnName");
         }
 
         private async Task<List<DbColumn>> GetViewColumns(SyncDataSource syncDataSource, string tableName)
@@ -509,7 +511,7 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             else
             {
-                var emptyOu=Enumerable.Empty<ADOrganizationUnit>();
+                var emptyOu = Enumerable.Empty<ADOrganizationUnit>();
                 ViewBag.OUList = new SelectList(emptyOu, "OUName", "OUName");
             }
             //Set SyncId Bag
@@ -649,19 +651,19 @@ namespace CL.ActiveEngine.Web.Controllers
             ViewBag.DataSource = new SelectList(dataSources, "SyncDataSourceID", "DataSourceName");
             //Set Domain controller list
             var domainList = await _context.DomainSettings.Select(s => new { s.DomainSettingID, s.DomainName }).ToListAsync();
-            ViewBag.DomainList = new SelectList( domainList, "DomainSettingID", "DomainName");
+            ViewBag.DomainList = new SelectList(domainList, "DomainSettingID", "DomainName");
             //Set Office 365 list
             var officeApps = await _context.OfficeGraphs.Select(s => new { s.OfficeGraphID, s.AppName }).ToListAsync();
             ViewBag.OfficeAppList = new SelectList(officeApps, "OfficeGraphID", "AppName");
         }
-        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync(DomainSourceOption option ,int domainSourceId)
+        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync(DomainSourceOption option, int domainSourceId)
         {
             List<ActiveDirecotryAttribute> attributeList;
             if (option == DomainSourceOption.ActiveDirectory)
             {
                 //Load Delegation Account
-                var domain = await _context.DomainSettings.Where(d=>d.DomainSettingID==domainSourceId).FirstOrDefaultAsync();
-                  attributeList = new List<ActiveDirecotryAttribute>();
+                var domain = await _context.DomainSettings.Where(d => d.DomainSettingID == domainSourceId).FirstOrDefaultAsync();
+                attributeList = new List<ActiveDirecotryAttribute>();
                 var context = new DirectoryContext(DirectoryContextType.Forest,
                     domain.DomainName,
                     domain.DelegationAccountName,
@@ -725,8 +727,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 .Where(s => s.SyncDriverID == individualSync.SyncID)
                 .FirstOrDefaultAsync();
 
-            //Declare domain settings
-            var domainSettings = await _context.DomainSettings.FirstOrDefaultAsync();
+
 
             var dataSource = driver.SyncDataSource;
 
@@ -734,6 +735,7 @@ namespace CL.ActiveEngine.Web.Controllers
             Tuple<Dictionary<string, BasicData>, object, object> itemList;
             //Start sync user
             var userBbuilder = new UserBuilder();
+            var officeBuilder = new OfficeUserBuilder();
             if (dataSource.DbType == DbType.API)
             {
                 var result = await _apiReader.ItemDetail(dataSource.BaseAddress, driver.TableName, driver.PKName, individualSync.PrimaryKey);
@@ -749,7 +751,10 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             else
                 itemList = await GetItemAsync(driver, individualSync.PrimaryKey);
-            //Release the objects           
+
+            var basicData = itemList.Item1.Values.FirstOrDefault();
+
+
             //Create instance
             if (itemList.Item1.Count > 0)
             {
@@ -763,12 +768,53 @@ namespace CL.ActiveEngine.Web.Controllers
                 };
                 //Add transaction to context
                 _context.SyncTransactions.Add(transaction);
-                //Create user
-                await userBbuilder.CreateUserAsync(driver.OUName, itemList.Item1, _context,
-                    transaction, driver.ConstraintOption.Value,
-                    _taskService, _taskQueue, _service,
-                    domainSettings.DomainName, domainSettings.DelegationAccountName,
-                    domainSettings.DelegationPassword);
+                if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
+                {
+                    //Declare domain settings
+                    var domainSettings = await _context.DomainSettings.FirstOrDefaultAsync();
+                    //Create user
+                    await userBbuilder.CreateUserAsync(driver.OUName, itemList.Item1, _context,
+                        transaction, driver.ConstraintOption.Value,
+                        _taskService, _taskQueue, _service,
+                        domainSettings.DomainName, domainSettings.DelegationAccountName,
+                        domainSettings.DelegationPassword);
+                    //Set basic data as column vale
+                    basicData.Items.ForEach(item =>
+                    {
+                        if (item.AttributeName != "whenCreated" && item.AttributeName != "whenChanged")
+                            item.AttributeValue = item.ColumnValue;
+                    });
+                    ////Set created date and update date
+                    var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
+                    entryDate.ColumnName = driver.OrderByName;
+                    entryDate.ColumnValue = itemList.Item2;
+
+                    var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
+                    updateDate.ColumnName = driver.UpdateChekerName;
+                    updateDate.ColumnValue = itemList.Item3;
+                }
+                else
+                {
+                    var appData = await _context.OfficeGraphs.Where(app => app.OfficeGraphID == driver.DomainSourceID).FirstOrDefaultAsync();
+                    DaemonGraphBuilder graphBuilder = new DaemonGraphBuilder();
+                    var graphClient = graphBuilder
+                          .SetAppId(appData.ClientID)
+                          .SetTenantId(appData.TenantID)
+                          .SetClientSecret(appData.ClientSecret)
+                          .SetAppScopes(_scopes)
+                          .Build();
+                    await officeBuilder.CreateUserAsync(itemList.Item1, graphClient,
+                        _context, transaction,
+                         driver.ConstraintOption.Value, _taskService,
+                        _taskQueue, _service);
+                    //Retrive  items
+                    basicData.Items.ForEach(item =>
+                    {
+                        item.AttributeValue = item.ColumnValue;
+                    });
+                    basicData.Items = basicData.Items.Where(item => item.ColumnName != driver.OrderByName && item.ColumnName != driver.UpdateChekerName).ToList();
+
+                }
                 //update transaction sync end
                 transaction.SyncFinished = DateTime.Now;
 
@@ -776,21 +822,10 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             ViewBag.ItemValid = true;
             ViewBag.ExistAD = true;
-            var basicData = itemList.Item1.Values.FirstOrDefault();
-            //Set basic data as column vale
-            basicData.Items.ForEach(item =>
-            {
-                if (item.AttributeName != "whenCreated" && item.AttributeName != "whenChanged")
-                    item.AttributeValue = item.ColumnValue;
-            });
-            ////Set created date and update date
-            var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
-            entryDate.ColumnName = driver.OrderByName;
-            entryDate.ColumnValue = itemList.Item2;
 
-            var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
-            updateDate.ColumnName = driver.UpdateChekerName;
-            updateDate.ColumnValue = itemList.Item3;
+
+
+
             //Add logs
             ViewBag.Logs = await _context.SyncLogs.Where(s => s.ItemID == individualSync.PrimaryKey).OrderByDescending(s => s.CreateAt).Take(20).ToListAsync();
             //Set SyncDriver ID
@@ -802,9 +837,16 @@ namespace CL.ActiveEngine.Web.Controllers
 
             //Declare MapperList
             Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
+            List<string> columnItems = new List<string>();
             //Get driver columns
-            var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == syncDriver.SyncDriverID).ToList();
-            var columnList = string.Join(",", syncColumns.Select(s => s.ColumnName));
+            var syncColumns = await _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == syncDriver.SyncDriverID).ToListAsync();
+            var columnAttributes = syncColumns.Select(c => c.ColumnName).ToList();
+            columnItems.AddRange(columnAttributes);
+            columnItems.Add(syncDriver.PKName);
+            columnItems.Add(syncDriver.OrderByName);
+            columnItems.Add(syncDriver.UpdateChekerName);
+
+            var columnList = string.Join(",", columnItems.GroupBy(column => column).Select(c => c.First()));
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
             {
                 //2- Define Command
@@ -812,7 +854,7 @@ namespace CL.ActiveEngine.Web.Controllers
 
                 //3- Define View
                 var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
-                command.CommandText = string.Format(findView, columnList, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
+                command.CommandText = string.Format(findView, columnList, syncDriver.TableName, syncDriver.PKName);
 
                 //Get Parameter provider 
                 var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;

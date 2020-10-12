@@ -53,7 +53,7 @@
 
         public string FindItemByLikeView => "select top 20 {0},{1},{2} from {3} where {4} like '%{5}%'";
 
-        public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=@pk";
+        public string FindItemByPkView => "select {0} from {1} where {2}=@pk";
 
         #region Pagination
         public string PaginationView => "select {0} from {1} order by {2} offset @currentPage * @pageSize rows fetch next @pageSize rows only";

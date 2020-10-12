@@ -119,9 +119,16 @@ namespace CL.ActiveEngine.Web.Controllers
                 .FirstOrDefaultAsync();
 
             //get ad name
-            var syncColumns = _context.ColumnAttributeMappings.Where(s => s.SyncDriverID == sync)
-                .ToList();
-            var columnlist = string.Join(",", syncColumns.Select(s => s.ColumnName));
+            var syncColumns = await _context.ColumnAttributeMappings
+                .Where(s => s.SyncDriverID == sync)
+                .ToListAsync();
+            var noDuplicatColumns = new List<string>();
+            //Add main columns
+            noDuplicatColumns.AddRange(syncColumns.Select(c => c.ColumnName));
+            noDuplicatColumns.Add(syncDriver.OrderByName);
+            noDuplicatColumns.Add(syncDriver.PKName);
+            noDuplicatColumns.Add(syncDriver.UpdateChekerName);
+            var columnlist = string.Join(",", noDuplicatColumns.GroupBy(c => c).Select(c => c.First()).ToList());
 
             //Declare BasicItem
             BasicData basicData = new BasicData();
@@ -140,7 +147,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     using (var command = connection.CreateCommand())
                     {
                         var findDetailView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByPkView;
-                        command.CommandText = string.Format(findDetailView, columnlist, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, syncDriver.PKName);
+                        command.CommandText = string.Format(findDetailView, columnlist, syncDriver.TableName, syncDriver.PKName);
                         //Get Parameter provider 
                         var dbParameter = DbFactory.CreateDbParameter(syncDriver.SyncDataSource.DbType).Pk;
                         var parm = command.CreateParameter();
@@ -242,30 +249,35 @@ namespace CL.ActiveEngine.Web.Controllers
                     .SetAppScopes(_scopes)
                     .Build();
                 var userFilter = await graph.Users.Request()
-                    .Filter($"mail eq '{emailID}'")
+                    .Filter($"{userPrinciplName} eq '{emailID}'")
                     .GetAsync();
-                var user = userFilter[0];              
-                var props = user.GetType()
-                            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                            .Select(prop => new
-                            {
-                                prop.Name,
-                                Value = prop.GetValue(user)
-                            }).ToList();
-                //loop and get value
-                foreach(var item in basicData.Items)
+                if (userFilter.Count > 0)
                 {
-                    if (item.AttributeName != null)
+                    var user = userFilter[0];
+                    var props = user.GetType()
+                                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                                .Select(prop => new
+                                {
+                                    prop.Name,
+                                    Value = prop.GetValue(user)
+                                }).ToList();
+                    //loop and get value
+                    foreach (var item in basicData.Items)
                     {
-                        var prop = props
-                            .Where(p => p.Name.ToLower() == item.AttributeName.ToLower())
-                            .FirstOrDefault();
-                        item.AttributeValue = prop.Value;
+                        if (item.AttributeName != null)
+                        {
+                            var prop = props
+                                .Where(p => p.Name.ToLower() == item.AttributeName.ToLower())
+                                .FirstOrDefault();
+                            item.AttributeValue = prop.Value;
+                        }
+
                     }
-                   
+                    ViewBag.ExistAD = true;
+                    basicData.Items = basicData.Items.Where(item => item.ColumnName != syncDriver.OrderByName && item.ColumnName != syncDriver.UpdateChekerName).ToList();
                 }
-                ViewBag.ExistAD = true;
-                basicData.Items = basicData.Items.Where(item => item.ColumnName != syncDriver.OrderByName && item.ColumnName != syncDriver.UpdateChekerName).ToList();
+                else
+                    ViewBag.ExistAD = false;
             }
             else
             {
