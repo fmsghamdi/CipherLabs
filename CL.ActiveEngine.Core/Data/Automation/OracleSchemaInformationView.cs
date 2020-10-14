@@ -48,7 +48,7 @@ namespace CL.ActiveEngine.Core.Data.Automation
 
         public string FindItemByLikeView => "select {0},{1},{2} from {3} where {4} like '%{5}%' and rownum<=20";
 
-        public string FindItemByPkView => "select {0},{1},{2} from {3} where {4}=:pk";
+        public string FindItemByPkView => "select {0} from {1} where {2}=:pk";
 
         public string BetweenPaginationView => @"SELECT {0},{1}, {2}
                                             FROM (SELECT t.*,
