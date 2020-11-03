@@ -1,54 +1,304 @@
-﻿@model SyncDriverViewModel
+﻿@model SyncDeprovisionViewModel
 @{
     ViewBag.Title = "Create Job";
 }
-<div class="row">
-    <div class="col-md-12 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title">
-                <h2></h2>
-                <div class="clearfix"></div>
-            </div>
-            <div class="x_content">
-                <div id="wizard" class="form_wizard wizard_horizontal">
-                    <ul class="wizard_steps anchor">
-                        <li>
-                            <a class="selected" isdone="1">
-                                <span class="step_no">1</span>
-                                <span class="step_descr">
-                                    Step 1<br>
-                                    <small>Create Job</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done" isdone="1">
-                                <span class="step_no">2</span>
-                                <span class="step_descr">
-                                    Step 2<br>
-                                    <small>Select EmployeeID</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="done" isdone="1">
-                                <span class="step_no">3</span>
-                                <span class="step_descr">
-                                    Step 3<br>
-                                    <small>Job Settings</small>
-                                </span>
-                            </a>
-                        </li>                      
-                    </ul>
-                    <form asp-action="Deprovisioning" method="post" class="form-horizontal form-label-left">
-                        @{ await Html.RenderPartialAsync("_SelectDataSource", Model);}
-                        <div class="actionBar">
-                            <button class="buttonNext btn btn-success">Next</button>
-                        </div>
-                    </form>
-                </div>
 
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <!--begin: Wizard-->
+        <div class="wizard wizard-3" id="kt_wizard_v3" data-wizard-state="first" data-wizard-clickable="true">
+            <!--begin: Wizard Body-->
+            <div class="row py-10 px-8 py-lg-12 px-lg-10">
+                <div class="col-xl-12">
+                    <!--begin: Wizard Form-->
+                    <form method="post" asp-action="create" class="form fv-plugins-bootstrap fv-plugins-framework" id="kt_form">
+                        <!--begin: Wizard Step 1-->
+                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                            <h4 class="mb-10 font-weight-bold text-dark">Setup Your Job details</h4>
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group">
+                                        <label>Job Name</label>
+                                        @*<input type="text" class="form-control" name="address1" placeholder="Address Line 1" value="Address Line 1">*@
+                                        <input asp-for="SyncName" class="form-control" />
+                                        <span asp-validation-for="SyncName" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please enter job name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end::Input-->
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group">
+                                        <label>Job Description</label>
+                                        <textarea rows="3" asp-for="SyncDescription" class="form-control"></textarea>
+                                        <span class="form-text text-muted">Please enter job description.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Domain source type</label>
+                                <div class="radio-inline">
+                                    <label class="radio radio-square">
+                                        <input type="radio" id="ad_type" asp-for="DomainSourceType" value="1">
+                                        <span></span>Active Directory
+                                    </label>
+                                    <label class="radio radio-square">
+                                        <input type="radio" id="office_type" asp-for="DomainSourceType" value="2">
+                                        <span></span>Office 365
+                                    </label>
+                                </div>
+                                <span asp-validation-for="DomainSourceType" class="text-danger"></span>
+                                <span class="form-text text-muted">Select domain source type</span>
+                            </div>
+                            <!--end::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>DataSource</label>
+                                        <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <span asp-validation-for="SyncID" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please select data source name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label asp-for="TableName"></label>
+                                        <select id="tableList" asp-for="TableName" asp-items="ViewBag.TableName" required class="form-control">
+                                            <option selected disabled>Select Table</option>
+                                        </select>
+                                        <span asp-validation-for="TableName" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please select table name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row d-none" id="mailNameBox">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label asp-for="UserPrincipleName"></label>
+                                        <select id="mailName" asp-for="UserPrincipleName" asp-items="ViewBag.NameList" required class="form-control">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <span asp-validation-for="UserPrincipleName" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please select user principle name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div id="empIdBox" class="row d-none">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label asp-for="EmployeeID"></label>
+                                        <select id="dataSource" asp-for="EmployeeID" asp-items="ViewBag.EmployeeIdList" required class="form-control">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <span asp-validation-for="EmployeeID" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please select employee id.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Delete after</label>
+                                        <select id="dataSource" asp-for="SyncID" required class="form-control">
+                                            <option selected disabled>Select time</option>
+                                            <option value="1">1 month</option>
+                                            <option value="2">2 month</option>
+                                            <option value="3">3 month</option>
+                                            <option value="4">4 month</option>
+                                            <option value="5">5 month</option>
+                                            <option value="6">6 month</option>
+                                        </select>
+                                        <span asp-validation-for="SyncID" class="text-danger"></span>
+                                        <span class="form-text text-muted">Please select datasource name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+
+                            <div class="row d-none" id="ad_box">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Active Directory</label>
+                                        <select asp-for="ADDomainID" asp-items="ViewBag.DomainList" required class="form-control">
+                                            <option selected disabled>Select AD domain</option>
+                                        </select>
+                                        <span asp-validation-for="ADDomainID" class="text-danger"></span>
+                                        <span class="form-text text-muted">select AD domain.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row d-none" id="office_box">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Office Apps</label>
+                                        <select asp-for="OfficeAppID" asp-items="ViewBag.OfficeAppList" required class="form-control">
+                                            <option selected disabled>Select Data Source</option>
+                                        </select>
+                                        <span asp-validation-for="OfficeAppID" class="text-danger"></span>
+                                        <span class="form-text text-muted">Select office app.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row d-none" id="office_extra">
+                                <div class="col-xl-6">
+                                    <div class="alert alert-custom alert-secondary" role="alert">
+                                        <div class="alert-icon">
+                                            <i class="flaticon-questions-circular-button"></i>
+                                        </div>
+                                        <div class="alert-text">Additional steps!</div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <label class="checkbox">
+                                                <input type="checkbox" id="remove_license">
+                                                <span></span>Remove License
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="row d-none" id="license_list">
+                                        <div class="col-12 mt-2">
+                                            <span class="form-text text-muted">Enter license id (line by line)</span>
+                                            <textarea class="form-control"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 mt-2">
+                                            <label class="checkbox">
+                                                <input type="checkbox" id="remove_group">
+                                                <span></span>Remove from groups
+                                            </label>
+
+
+                                        </div>
+                                    </div>
+                                    <div class="row d-none" id="group_list">
+                                        <div class="col-12 mt-2">
+                                            <span class="form-text text-muted">Enter groups id (line by line)</span>
+                                            <textarea class="form-control"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--end: Wizard Step 1-->
+                        <!--begin: Wizard Actions-->
+                        <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                            <div class="mr-2">
+                                <button type="button" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-prev">
+                                    Previous
+                                </button>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-submit">
+                                    Submit
+                                </button>
+                                <button class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                        <!--end: Wizard Actions-->
+                        <div></div><div></div><div></div><div></div>
+                    </form>
+                    <!--end: Wizard Form-->
+                </div>
             </div>
+            <!--end: Wizard Body-->
         </div>
+        <!--end: Wizard-->
     </div>
 </div>
+@section Scripts{
+    <script>
+        $("#office_type").click(function () {
+            $("#ad_box").addClass("d-none");
+            $("#office_box").removeClass("d-none");
+            $("#office_extra").removeClass("d-none");
+            $("#mailNameBox").removeClass("d-none");
+            $("#empIdBox").addClass("d-none");
+        });
+        $("#ad_type").click(function () {
+            $("#office_box").addClass("d-none");
+            $("#ad_box").removeClass("d-none");
+            $("#mailNameBox").addClass("d-none");
+            $("#empIdBox").removeClass("d-none");
+        });
+        $("#remove_license").click(function () {
+            if ($(this).is(":checked")) {
+                $("#license_list").removeClass("d-none");
+            }
+            else
+                $("#license_list").addClass("d-none");
+        });
+        $("#remove_group").click(function () {
+            if ($(this).is(":checked")) {
+                $("#group_list").removeClass("d-none");
+            }
+            else
+                $("#group_list").addClass("d-none");
+        });
+        //Show Tables Columns
+        $("#dataSource").change(function () {
+            var syncID = $(this).val();
+            //Fetch coloumns
+            $.get("/sync/tables/" + syncID, function (data) {               
+                $.each(data, function (key, model) {
+                    //Use the Option() constructor to create a new HTMLOptionElement.
+                    var option = new Option(model.tableName, model.tableName);
+                    //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                    $(option).html(model.tableName);
+                    //Append the option to our Select element.
+                    $("#tableList").append(option);
+                });
+
+            });
+            //Show modal
+        });
+        $(document).ajaxComplete(function () {
+            //Get columns
+            $("#tableList").on('change', function () {
+                var viewName = $(this).val();
+                var id = $("#dataSource").val();
+                $.post("/sync/deprovColumns/" + id, { viewName: viewName }, function (data) {
+                    $("#mailName").empty();
+                    $.each(data, function (key, model) {
+                        //Use the Option() constructor to create a new HTMLOptionElement.
+                        var option = new Option(model.columnName, model.columnName);
+                        //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                        $(option).html(model.columnName);
+                        //Append the option to our Select element.
+                        $("#mailName").append(option);
+                    });
+                });
+            });
+        });
+    </script>
+}

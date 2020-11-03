@@ -261,8 +261,7 @@
                 var viewName = $(this).val();
                 var id = $(this).data("sync-name");
                 $.post("/sync/columns/" + id, { viewName: viewName }, function (data) {
-                    $("#dbCols").empty();
-                    // .append('<option selected="selected" disabled value="">إختر نوع القالب</option>');
+                    $("#dbCols").empty();                  
                     $.each(data, function (key, model) {
                         //Use the Option() constructor to create a new HTMLOptionElement.
                         var option = new Option(model.columnName, model.columnName);

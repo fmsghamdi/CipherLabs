@@ -147,25 +147,32 @@ namespace CL.ActiveEngine.Web.Controllers
             else
             {
                 //2- Load all views based on driver data source
-                using (var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType, driver.MapConnection()))
-                {
-                    using (var command = connection.CreateCommand())
-                    {
-                        command.CommandText = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType).SchemaTableView;
-                        var reader = await command.ExecuteReaderAsync();
-
-                        while (reader.Read())
-                        {
-                            tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
-                        }
-
-                    }
-                }
+                tableList = await GeTableList(dataSource);
             }
             //3-Save tables as viewbag
             ViewBag.TableList = new SelectList(tableList, "TableName", "TableName");
             //4- Set ViewBag DataSource ID
             ViewBag.DataSourceID = driver.SyncDataSource.SyncDataSourceID;
+        }
+
+        private async Task<List<DataSourceTable>> GeTableList(SyncDataSource dataSource)
+        {
+            List<DataSourceTable> tableList = new List<DataSourceTable>();
+            using (var connection = await DbFactory.CreateConnectionAsync(dataSource.DbType, dataSource.MapConnection()))
+            {
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = DbFactory.CreateSchemaView(dataSource.DbType).SchemaTableView;
+                    var reader = await command.ExecuteReaderAsync();
+
+                    while (reader.Read())
+                    {
+                        tableList.Add(new DataSourceTable { TableName = reader["TABLE_NAME"]?.ToString() });
+                    }
+
+                }
+            }
+            return tableList;
         }
 
         public async Task<IActionResult> GetColumns(int id)
@@ -957,6 +964,24 @@ namespace CL.ActiveEngine.Web.Controllers
                  .Select(s => s.SyncDataSource).FirstOrDefaultAsync();
             var columnList = await GetViewColumns(dataSource, viewName);
             return Json(columnList.Select(c => new { c.ColumnName }));
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeprovColumns(int id, string viewName)
+        {
+            //Load DataSource
+            var dataSource = await _context.SyncDataSources
+                .Where(s => s.SyncDataSourceID == id)
+                 .FirstOrDefaultAsync();
+            var columnList = await GetViewColumns(dataSource, viewName);
+            return Json(columnList.Select(c => new { c.ColumnName }));
+        }
+        public async Task<List<DataSourceTable>> Tables(int id)
+        {
+            //get data source
+            var dataSource = await _context.SyncDataSources.Where(s => s.SyncDataSourceID == id)
+                .FirstOrDefaultAsync();
+            var tableList = await GeTableList(dataSource);
+            return tableList;
         }
         #endregion
     }
