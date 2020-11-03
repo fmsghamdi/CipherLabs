@@ -11,7 +11,7 @@
             <div class="row py-10 px-8 py-lg-12 px-lg-10">
                 <div class="col-xl-12">
                     <!--begin: Wizard Form-->
-                    <form method="post" asp-action="create" class="form fv-plugins-bootstrap fv-plugins-framework" id="kt_form">
+                    <form method="post" asp-action="Deprovisioning" asp-controller="sync" >
                         <!--begin: Wizard Step 1-->
                         <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
                             <h4 class="mb-10 font-weight-bold text-dark">Setup Your Job details</h4>
@@ -21,8 +21,7 @@
                                     <div class="form-group">
                                         <label>Job Name</label>
                                         @*<input type="text" class="form-control" name="address1" placeholder="Address Line 1" value="Address Line 1">*@
-                                        <input asp-for="SyncName" class="form-control" />
-                                        <span asp-validation-for="SyncName" class="text-danger"></span>
+                                        <input asp-for="SyncName" class="form-control" />                                  
                                         <span class="form-text text-muted">Please enter job name.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
@@ -50,8 +49,7 @@
                                         <input type="radio" id="office_type" asp-for="DomainSourceType" value="2">
                                         <span></span>Office 365
                                     </label>
-                                </div>
-                                <span asp-validation-for="DomainSourceType" class="text-danger"></span>
+                                </div>                          
                                 <span class="form-text text-muted">Select domain source type</span>
                             </div>
                             <!--end::Input-->
@@ -62,8 +60,7 @@
                                         <label>DataSource</label>
                                         <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control">
                                             <option selected disabled>Select Data Source</option>
-                                        </select>
-                                        <span asp-validation-for="SyncID" class="text-danger"></span>
+                                        </select>                             
                                         <span class="form-text text-muted">Please select data source name.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
@@ -77,8 +74,7 @@
                                         <label asp-for="TableName"></label>
                                         <select id="tableList" asp-for="TableName" asp-items="ViewBag.TableName" required class="form-control">
                                             <option selected disabled>Select Table</option>
-                                        </select>
-                                        <span asp-validation-for="TableName" class="text-danger"></span>
+                                        </select>                               
                                         <span class="form-text text-muted">Please select table name.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
@@ -92,35 +88,33 @@
                                         <label asp-for="UserPrincipleName"></label>
                                         <select id="mailName" asp-for="UserPrincipleName" asp-items="ViewBag.NameList" required class="form-control">
                                             <option selected disabled>Select Data Source</option>
-                                        </select>
-                                        <span asp-validation-for="UserPrincipleName" class="text-danger"></span>
+                                        </select>                                  
                                         <span class="form-text text-muted">Please select user principle name.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
                                     <!--end::Select-->
                                 </div>
                             </div>
-                            <div id="empIdBox" class="row d-none">
-                                <div class="col-xl-6">
+                            <!--<div id="empIdBox" class="row d-none">
+                                <div class="col-xl-6">-->
                                     <!--begin::Select-->
-                                    <div class="form-group fv-plugins-icon-container">
+                                    <!--<div class="form-group fv-plugins-icon-container">
                                         <label asp-for="EmployeeID"></label>
                                         <select id="dataSource" asp-for="EmployeeID" asp-items="ViewBag.EmployeeIdList" required class="form-control">
                                             <option selected disabled>Select Data Source</option>
-                                        </select>
-                                        <span asp-validation-for="EmployeeID" class="text-danger"></span>
+                                        </select>                                        
                                         <span class="form-text text-muted">Please select employee id.</span>
                                         <div class="fv-plugins-message-container"></div>
-                                    </div>
+                                    </div>-->
                                     <!--end::Select-->
-                                </div>
-                            </div>
+                                <!--</div>
+                            </div>-->
                             <div class="row">
                                 <div class="col-xl-6">
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label>Delete after</label>
-                                        <select id="dataSource" asp-for="SyncID" required class="form-control">
+                                        <select id="dataSource" asp-for="DeleteAfter" required class="form-control">
                                             <option selected disabled>Select time</option>
                                             <option value="1">1 month</option>
                                             <option value="2">2 month</option>
@@ -128,8 +122,7 @@
                                             <option value="4">4 month</option>
                                             <option value="5">5 month</option>
                                             <option value="6">6 month</option>
-                                        </select>
-                                        <span asp-validation-for="SyncID" class="text-danger"></span>
+                                        </select>                                        
                                         <span class="form-text text-muted">Please select datasource name.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
@@ -144,8 +137,7 @@
                                         <label>Active Directory</label>
                                         <select asp-for="ADDomainID" asp-items="ViewBag.DomainList" required class="form-control">
                                             <option selected disabled>Select AD domain</option>
-                                        </select>
-                                        <span asp-validation-for="ADDomainID" class="text-danger"></span>
+                                        </select>                                        
                                         <span class="form-text text-muted">select AD domain.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
@@ -159,8 +151,7 @@
                                         <label>Office Apps</label>
                                         <select asp-for="OfficeAppID" asp-items="ViewBag.OfficeAppList" required class="form-control">
                                             <option selected disabled>Select Data Source</option>
-                                        </select>
-                                        <span asp-validation-for="OfficeAppID" class="text-danger"></span>
+                                        </select>                                        
                                         <span class="form-text text-muted">Select office app.</span>
                                         <div class="fv-plugins-message-container"></div>
                                     </div>
@@ -178,7 +169,7 @@
                                     <div class="row">
                                         <div class="col-12">
                                             <label class="checkbox">
-                                                <input type="checkbox" id="remove_license">
+                                                <input asp-for="RemoveLicense" type="checkbox" id="remove_license">
                                                 <span></span>Remove License
                                             </label>
                                         </div>
@@ -186,13 +177,13 @@
                                     <div class="row d-none" id="license_list">
                                         <div class="col-12 mt-2">
                                             <span class="form-text text-muted">Enter license id (line by line)</span>
-                                            <textarea class="form-control"></textarea>
+                                            <textarea asp-for="LicneseList" class="form-control"></textarea>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-12 mt-2">
                                             <label class="checkbox">
-                                                <input type="checkbox" id="remove_group">
+                                                <input asp-for="RemoveGroup" type="checkbox" id="remove_group">
                                                 <span></span>Remove from groups
                                             </label>
 
@@ -202,7 +193,7 @@
                                     <div class="row d-none" id="group_list">
                                         <div class="col-12 mt-2">
                                             <span class="form-text text-muted">Enter groups id (line by line)</span>
-                                            <textarea class="form-control"></textarea>
+                                            <textarea asp-for="GroupList" class="form-control"></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -211,19 +202,9 @@
                         <!--end: Wizard Step 1-->
                         <!--begin: Wizard Actions-->
                         <div class="d-flex justify-content-between border-top mt-5 pt-10">
-                            <div class="mr-2">
-                                <button type="button" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-prev">
-                                    Previous
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" data-wizard-type="action-submit">
-                                    Submit
-                                </button>
-                                <button class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
-                                    Next
-                                </button>
-                            </div>
+                            <button type="submit" class="btn btn-success font-weight-bold text-uppercase px-9 py-4" >
+                                Submit
+                            </button>
                         </div>
                         <!--end: Wizard Actions-->
                         <div></div><div></div><div></div><div></div>
@@ -269,7 +250,7 @@
         $("#dataSource").change(function () {
             var syncID = $(this).val();
             //Fetch coloumns
-            $.get("/sync/tables/" + syncID, function (data) {               
+            $.get("/sync/tables/" + syncID, function (data) {
                 $.each(data, function (key, model) {
                     //Use the Option() constructor to create a new HTMLOptionElement.
                     var option = new Option(model.tableName, model.tableName);

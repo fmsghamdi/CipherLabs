@@ -4,6 +4,7 @@ using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Connectors;
+using CL.ActiveEngine.Core.Models.Deprovision;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.ActiveEngine.Core.Models.User;
 using CL.ActiveEngine.Core.ViewModel;
@@ -24,6 +25,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Schema;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
@@ -885,7 +887,7 @@ namespace CL.ActiveEngine.Web.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Deprovisioning(SyncDriverViewModel syncDriver)
+        public async Task<IActionResult> Deprovisioning(SyncDeprovisionViewModel syncDriver)
         {
             await SetDataSourceBagAsync();
             //Create new sync for deprovesiongs
@@ -894,8 +896,20 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.SyncDescription = syncDriver.SyncDescription;
             driver.DataSourceID = syncDriver.SyncID;
             driver.SyncType = SyncType.DeProvesioning;
+            driver.DomainSourceType = syncDriver.DomainSourceType;
+            if (syncDriver.DomainSourceType == DomainSourceOption.ActiveDirectory)
+                driver.DomainSourceID = syncDriver.ADDomainID;
+            driver.TableName = syncDriver.TableName;
+            driver.PasswordType = Core.Models.PaswordTypeOption.None;
             _context.SyncDrivers.Add(driver);
-            await _context.SaveChangesAsync();
+            //adding sync to deprov settings
+            SyncDeprovision syncDeprovision = new SyncDeprovision();
+            syncDeprovision.DeleteAfter = syncDriver.DeleteAfter;
+            syncDeprovision.RemoveGroup = syncDriver.RemoveGroup;
+            syncDeprovision.GroupList = syncDriver.GroupList;
+            syncDeprovision.RemoveLicense = syncDriver.RemoveLicense;
+            syncDeprovision.LicenseList = syncDriver.LicneseList;
+           // await _context.SaveChangesAsync();
             return View();
         }
         public async Task<IActionResult> DeprvSetting(int id)

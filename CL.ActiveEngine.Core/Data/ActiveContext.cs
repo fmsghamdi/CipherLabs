@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Analytics;
+using CL.ActiveEngine.Core.Models.Deprovision;
 using CL.ActiveEngine.Core.Models.Domain;
 using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Core.Models.Synchronize;
@@ -35,6 +36,9 @@ namespace CL.ActiveEngine.Core.Data
         #region Views
         public DbQuery<TransactionSummary> TransactionSummaries { get; set; }
         #endregion
+        #region Deprovision
+        public DbSet<SyncDeprovision> SyncDeprovisions { get; set; }
+        #endregion
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<SyncDriver>().ToTable("SyncDriver");
@@ -48,6 +52,8 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<PipelineTaskOutput>().ToTable(nameof(PipelineTaskOutput));
             modelBuilder.Entity<PipelineTaskQueue>().ToTable(nameof(PipelineTaskQueue));
             modelBuilder.Entity<OfficeGraph>().ToTable(nameof(OfficeGraph));
+            modelBuilder.Entity<SyncDeprovision>().ToTable(nameof(SyncDeprovision));
+
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
         }
