@@ -50,6 +50,59 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("ColumnAttributeMapping");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", b =>
+                {
+                    b.Property<int>("SyncDeprovisionID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("DeleteAfter");
+
+                    b.Property<string>("GroupList");
+
+                    b.Property<string>("LicenseList");
+
+                    b.Property<bool>("RemoveGroup");
+
+                    b.Property<bool>("RemoveLicense");
+
+                    b.Property<int>("SyncDriverID");
+
+                    b.HasKey("SyncDeprovisionID");
+
+                    b.HasIndex("SyncDriverID");
+
+                    b.ToTable("SyncDeprovision");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionItem", b =>
+                {
+                    b.Property<string>("ItemID")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<DateTime>("CratedAt");
+
+                    b.Property<bool>("GroupRemoved");
+
+                    b.Property<bool>("LicenseRemoved");
+
+                    b.Property<string>("Message");
+
+                    b.Property<DateTime>("ModifiedAt");
+
+                    b.Property<int>("NoOfTry");
+
+                    b.Property<int>("SyncDeprovisionID");
+
+                    b.Property<bool>("UserRemoved");
+
+                    b.HasKey("ItemID");
+
+                    b.HasIndex("SyncDeprovisionID");
+
+                    b.ToTable("SyncDeprovisionItem");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Domain.DomainSetting", b =>
                 {
                     b.Property<int>("DomainSettingID")
@@ -435,6 +488,22 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany("ColumnAttributeMappings")
                         .HasForeignKey("SyncDriverID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
+                        .WithMany()
+                        .HasForeignKey("SyncDriverID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionItem", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", "SyncDeprovision")
+                        .WithMany()
+                        .HasForeignKey("SyncDeprovisionID")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 

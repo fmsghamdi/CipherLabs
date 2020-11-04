@@ -899,6 +899,8 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.DomainSourceType = syncDriver.DomainSourceType;
             if (syncDriver.DomainSourceType == DomainSourceOption.ActiveDirectory)
                 driver.DomainSourceID = syncDriver.ADDomainID;
+            else
+                driver.DomainSourceID = syncDriver.OfficeAppID;
             driver.TableName = syncDriver.TableName;
             driver.PasswordType = Core.Models.PaswordTypeOption.None;
             _context.SyncDrivers.Add(driver);

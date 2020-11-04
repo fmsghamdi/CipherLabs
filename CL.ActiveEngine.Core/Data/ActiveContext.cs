@@ -38,6 +38,7 @@ namespace CL.ActiveEngine.Core.Data
         #endregion
         #region Deprovision
         public DbSet<SyncDeprovision> SyncDeprovisions { get; set; }
+        public DbSet<SyncDeprovisionItem> SyncDeprovisionItems { get; set; }
         #endregion
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -53,6 +54,7 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<PipelineTaskQueue>().ToTable(nameof(PipelineTaskQueue));
             modelBuilder.Entity<OfficeGraph>().ToTable(nameof(OfficeGraph));
             modelBuilder.Entity<SyncDeprovision>().ToTable(nameof(SyncDeprovision));
+            modelBuilder.Entity<SyncDeprovisionItem>().ToTable(nameof(SyncDeprovisionItem));
 
             //Include the Database Views
             modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");

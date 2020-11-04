@@ -58,7 +58,7 @@
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label>DataSource</label>
-                                        <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource" required class="form-control">
+                                        <select id="dataSource" asp-for="SyncID" asp-items="ViewBag.DataSource"  class="form-control">
                                             <option selected disabled>Select Data Source</option>
                                         </select>                             
                                         <span class="form-text text-muted">Please select data source name.</span>
@@ -72,7 +72,7 @@
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label asp-for="TableName"></label>
-                                        <select id="tableList" asp-for="TableName" asp-items="ViewBag.TableName" required class="form-control">
+                                        <select id="tableList" asp-for="TableName" asp-items="ViewBag.TableName"  class="form-control">
                                             <option selected disabled>Select Table</option>
                                         </select>                               
                                         <span class="form-text text-muted">Please select table name.</span>
@@ -86,7 +86,7 @@
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label asp-for="UserPrincipleName"></label>
-                                        <select id="mailName" asp-for="UserPrincipleName" asp-items="ViewBag.NameList" required class="form-control">
+                                        <select id="mailName" asp-for="UserPrincipleName" asp-items="ViewBag.NameList"  class="form-control">
                                             <option selected disabled>Select Data Source</option>
                                         </select>                                  
                                         <span class="form-text text-muted">Please select user principle name.</span>
@@ -95,26 +95,26 @@
                                     <!--end::Select-->
                                 </div>
                             </div>
-                            <!--<div id="empIdBox" class="row d-none">
-                                <div class="col-xl-6">-->
-                                    <!--begin::Select-->
-                                    <!--<div class="form-group fv-plugins-icon-container">
+                            <div id="empIdBox" class="row d-none">
+                                <div class="col-xl-6">
+                                    begin::Select
+                                    <div class="form-group fv-plugins-icon-container">
                                         <label asp-for="EmployeeID"></label>
-                                        <select id="dataSource" asp-for="EmployeeID" asp-items="ViewBag.EmployeeIdList" required class="form-control">
+                                        <select id="dataSource" asp-for="EmployeeID" asp-items="ViewBag.EmployeeIdList"  class="form-control">
                                             <option selected disabled>Select Data Source</option>
                                         </select>                                        
                                         <span class="form-text text-muted">Please select employee id.</span>
                                         <div class="fv-plugins-message-container"></div>
-                                    </div>-->
-                                    <!--end::Select-->
-                                <!--</div>
-                            </div>-->
+                                    </div>
+                                    end::Select
+                                </div>
+                            </div>
                             <div class="row">
                                 <div class="col-xl-6">
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label>Delete after</label>
-                                        <select id="dataSource" asp-for="DeleteAfter" required class="form-control">
+                                        <select id="dataSource" asp-for="DeleteAfter"  class="form-control">
                                             <option selected disabled>Select time</option>
                                             <option value="1">1 month</option>
                                             <option value="2">2 month</option>
@@ -135,7 +135,7 @@
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label>Active Directory</label>
-                                        <select asp-for="ADDomainID" asp-items="ViewBag.DomainList" required class="form-control">
+                                        <select asp-for="ADDomainID" asp-items="ViewBag.DomainList"  class="form-control">
                                             <option selected disabled>Select AD domain</option>
                                         </select>                                        
                                         <span class="form-text text-muted">select AD domain.</span>
@@ -149,7 +149,7 @@
                                     <!--begin::Select-->
                                     <div class="form-group fv-plugins-icon-container">
                                         <label>Office Apps</label>
-                                        <select asp-for="OfficeAppID" asp-items="ViewBag.OfficeAppList" required class="form-control">
+                                        <select asp-for="OfficeAppID" asp-items="ViewBag.OfficeAppList"  class="form-control">
                                             <option selected disabled>Select Data Source</option>
                                         </select>                                        
                                         <span class="form-text text-muted">Select office app.</span>

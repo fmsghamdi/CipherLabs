@@ -15,5 +15,8 @@ namespace CL.ActiveEngine.Core.Models.Deprovision
         public string LicenseList { get; set; }
         public string GroupList { get; set; }
 
+        public int SyncDriverID { get; set; }
+        public SyncDriver SyncDriver { get; set; }
+
     }
 }

@@ -13,7 +13,7 @@ namespace CL.ActiveEngine.Core.ViewModel.Deprovision
     {
 
         //[Required(ErrorMessage = "Select DataSource")]
-        public int SyncID { get; set; }
+        public int? SyncID { get; set; }
 
 
         //[Required(ErrorMessage = "Set Job name")]
@@ -30,9 +30,9 @@ namespace CL.ActiveEngine.Core.ViewModel.Deprovision
         public string EmployeeID { get; set; }
 
         //[Required(ErrorMessage = "Select AD domain")]
-        public int ADDomainID { get; set; }
+        public int? ADDomainID { get; set; }
         //[Required(ErrorMessage = "Select Office app")]
-        public int OfficeAppID { get; set; }
+        public int? OfficeAppID { get; set; }
         //[Required(ErrorMessage = "Set Domain source type")]
         public DomainSourceOption DomainSourceType { get; set; }      
         public int DeleteAfter { get; set; }
