@@ -30,7 +30,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         }
 
         #region NewTask
-        public async Task<TaskCallbackResult> GetInsertedTasksAsync(PipelineTaskViewModel task, ADItem item)
+        public async Task<TaskCallbackResult> GetInsertedADTasksAsync(PipelineTaskViewModel task, ADItem item)
         {
 
             return await InvokePostWebHook(task, item);
@@ -57,13 +57,13 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
 
         #region UpdateTask
-        public async Task<TaskCallbackResult> GetUpdatedTasksAsync(PipelineTaskViewModel task, ADItem item)
+        public async Task<TaskCallbackResult> GetUpdatedADTasksAsync(PipelineTaskViewModel task, ADItem item)
         {
 
             return await InvokePostWebHook(task, item);
         }
 
-        public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks,string itemID, List<Item> item)
+        public async Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, string itemID, List<Item> item)
         {
             tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdating);
             //Start mapping
@@ -175,11 +175,15 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
             return _taskResult;
         }
 
-        private async Task<TaskCallbackResult> InvokePostWebHook(PipelineTaskViewModel task, ADItem item)
+        private async Task<TaskCallbackResult> InvokePostWebHook(PipelineTaskViewModel task, ADItem item = null, OfficeItem officeItem = null)
         {
 
             //Convert to jsonContent
-            var jsoncItem = JsonConvert.SerializeObject(item);
+            var jsoncItem=string.Empty;
+            if (item != null)
+                jsoncItem = JsonConvert.SerializeObject(item);
+            else
+                jsoncItem = JsonConvert.SerializeObject(officeItem);
             using (var httpContent = new StringContent(jsoncItem, Encoding.UTF8, "application/json"))
             {
                 stopwatch.Start();
@@ -270,6 +274,16 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         {
             _taskResult.TaskInfromation.Clear();
             _taskResult.Item = null;
+        }
+
+        public async Task<TaskCallbackResult> GetInsertedOfficeTasksAsync(PipelineTaskViewModel task, OfficeItem item)
+        {
+            return await InvokePostWebHook(task, officeItem: item);
+        }
+
+        public async Task<TaskCallbackResult> GetUpdatedOfficeTasksAsync(PipelineTaskViewModel task, OfficeItem item)
+        {
+            return await InvokePostWebHook(task,officeItem: item);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using CL.Entity.SyncAD;
+﻿using CL.ActiveEngine.Core.Models.Synchronize;
+using CL.Entity.SyncAD;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -49,7 +50,8 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Display(Name = "PowerShell Script")]
         public string Script { get; set; }
 
-
+        public DomainSourceOption DomainSourceOption { get; set; }
+        public int DomainSourceID { get; set; }
 
     }
 }

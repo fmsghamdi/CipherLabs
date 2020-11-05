@@ -144,7 +144,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
                             {   //Log Async Job for pipeline if exist only inserted
                                 var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
-                                QueueItem(insertedTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
+                                QueueItem(insertedTasks, taskQueue, services, user.UserPrincipalName, syncTransaction.SyncDriverID);
 
 
 
@@ -233,7 +233,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
                         {  //Queue the task only update
                             var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
-                            QueueItem(updateTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
+                            QueueItem(updateTasks, taskQueue, services, user.UserPrincipalName, syncTransaction.SyncDriverID);
                         }
                     }
 
@@ -262,7 +262,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             var user = JsonConvert.DeserializeObject<User>(jsonBuilder.ToString());
             return user;
         }
-        private void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, BasicData basicData, int driverID)
+        private void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, string upn, int driverID)
         {
             taskQueue.QueueBackgroundWorkItem(async token =>
             {
@@ -276,7 +276,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         db.PipelineTaskQueues.Add(new PipelineTaskQueue
                         {
 
-                            ItemID = basicData.ItemID,
+                            ItemID = upn,
                             PipelineTaskID = task.TaskID,
                             CreatedAt = DateTime.Now,
                             QueueStatus = 0,

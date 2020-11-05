@@ -1,5 +1,6 @@
 ﻿using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models.Pipeline;
+using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.Entity.SyncAD;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -41,7 +42,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                 var queueItems = await _context.PipelineTaskQueues
                     .OrderBy(t => t.CreatedAt)
                     .Skip(i * pageSize)
-                    .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)                   
+                    .Where(t => t.QueueStatus == TaskStatusOption.New || t.QueueStatus == TaskStatusOption.Error)
                     .Select(t => new PipelineTaskViewModel
                     {
                         ItemID = t.ItemID,
@@ -49,60 +50,74 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         CallWhen = t.PipelineTask.CallWhen,
                         ContentType = t.PipelineTask.ContentType,
                         PayLoad = t.PipelineTask.PayLoad,
-                        TaskID = t.PipelineTask.PipelineTaskID,                     
+                        TaskID = t.PipelineTask.PipelineTaskID,
                         PipelineID = t.PipelineTask.DefinitionID,
-                       AttributeName=t.SyncDriver.ColumnAttributeMappings.Select(c=>c.AttributeName)
+                        AttributeName = t.SyncDriver.ColumnAttributeMappings.Select(c => c.AttributeName),
+                        SyncID = t.SyncDriverID,
+                        DomainSourceOption = t.SyncDriver.DomainSourceType.Value,
+                        DomainSourceID = t.SyncDriver.DomainSourceID.Value
                     })
                     .ToListAsync();
                 //Start calling and get result
                 //_taskService.GetInsertedTasksAsync()
                 //Now we need to loop 
                 //load Attribute Name 
-                PrincipalContext context = new PrincipalContext(ContextType.Domain, Domain.GetCurrentDomain().Name);//, "activeeng", "AC.369"))
 
-                UserPrincipal user = new UserPrincipal(context);
-                // Create a PrincipalSearcher object to perform the search.
-                PrincipalSearcher ps = new PrincipalSearcher();
+
 
                 //// Tell the PrincipalSearcher what to search for.
                 //user.EmployeeId==
                 foreach (var item in queueItems)
                 {
-                    //Clear Active Directory dictionary
-                    ADItem itemData = new ADItem();
-                    user.EmployeeId = item.ItemID;
-                    ps.QueryFilter = user;
-                    var adUser = ps.FindOne();
-                    if (adUser != null)
+                    if (item.DomainSourceOption == DomainSourceOption.ActiveDirectory)
                     {
-                        var userEntry = adUser.GetUnderlyingObject() as DirectoryEntry;
+                        var domainSettings =await _context.DomainSettings.Where(d => d.DomainSettingID == item.DomainSourceID).FirstOrDefaultAsync();
+                        PrincipalContext context = new PrincipalContext(ContextType.Domain, domainSettings.DomainName, domainSettings.DelegationAccountName, domainSettings.DelegationPassword);
 
-                        foreach (var col in item.AttributeName)
+                        UserPrincipal user = new UserPrincipal(context);
+                        // Create a PrincipalSearcher object to perform the search.
+                        PrincipalSearcher ps = new PrincipalSearcher();
+                        //Clear Active Directory dictionary
+                        ADItem itemData = new ADItem();
+                        user.EmployeeId = item.ItemID;
+                        ps.QueryFilter = user;
+                        var adUser = ps.FindOne();
+                        if (adUser != null)
                         {
-                            ActiveDirectoryData data = new ActiveDirectoryData();
-                            data.AttributeName = col;
-                            data.AttributeValue = userEntry.Properties[col]?.Value;
-                            activeDirectoryDatas.Add(data);
-                        }
-                        itemData.PrimaryKey = item.ItemID;
-                        itemData.Properties = activeDirectoryDatas;
+                            var userEntry = adUser.GetUnderlyingObject() as DirectoryEntry;
+                            foreach (var col in item.AttributeName)
+                            {
+                                ActiveDirectoryData data = new ActiveDirectoryData();
+                                data.AttributeName = col;
+                                data.AttributeValue = userEntry.Properties[col]?.Value;
+                                activeDirectoryDatas.Add(data);
+                            }
+                            itemData.PrimaryKey = item.ItemID;
+                            itemData.Properties = activeDirectoryDatas;
 
-                        //Now call inserted task
-                        if (item.CallWhen == CallOptions.OnInserted)
-                        {
-                            var result = await _taskService.GetInsertedTasksAsync(item, itemData);
-                            await LogTaskAsync(item.TaskQueueID, itemData, result);
-                        }
-                        else
-                        {
-                            var result = await _taskService.GetUpdatedTasksAsync(item, itemData);
-                            await LogTaskAsync(item.TaskQueueID, itemData, result);
-                        }
+                            //Now call inserted task
+                            if (item.CallWhen == CallOptions.OnInserted)
+                            {
+                                var result = await _taskService.GetInsertedADTasksAsync(item, itemData);
+                                await LogTaskAsync(item.TaskQueueID, itemData, result);
+                            }
+                            else
+                            {
+                                var result = await _taskService.GetUpdatedADTasksAsync(item, itemData);
+                                await LogTaskAsync(item.TaskQueueID, itemData, result);
+                            }
 
+                        }
+                        activeDirectoryDatas.Clear();
+                    }
+                    else
+                    {
+                        var result =await _taskService.GetInsertedOfficeTasksAsync(item, new OfficeItem { UPN = item.ItemID });
+                        //await LogTaskAsync(item.TaskQueueID, itemData, result);
                     }
                     //Make sure to clear the task service
                     _taskService.ClearTask();
-                    activeDirectoryDatas.Clear();
+
                 }
                 //Now Save the logs
 

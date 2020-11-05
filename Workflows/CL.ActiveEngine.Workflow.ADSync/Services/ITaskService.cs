@@ -14,8 +14,10 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> taskList, string itemID, List<Item> item);
         Task<TaskCallbackResult> GetUpdatingTasksAsync(IEnumerable<PipelineTaskViewModel> taskList,string itemID, List<Item> item);
 
-        Task<TaskCallbackResult> GetInsertedTasksAsync(PipelineTaskViewModel task, ADItem item);
-        Task<TaskCallbackResult> GetUpdatedTasksAsync(PipelineTaskViewModel task, ADItem item);
+        Task<TaskCallbackResult> GetInsertedADTasksAsync(PipelineTaskViewModel task, ADItem item);
+        Task<TaskCallbackResult> GetUpdatedADTasksAsync(PipelineTaskViewModel task, ADItem item);
+        Task<TaskCallbackResult> GetInsertedOfficeTasksAsync(PipelineTaskViewModel task, OfficeItem item);
+        Task<TaskCallbackResult> GetUpdatedOfficeTasksAsync(PipelineTaskViewModel task, OfficeItem item);
         void ClearTask();
     }
 }

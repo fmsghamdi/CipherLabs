@@ -196,6 +196,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 .SetAppScopes(_scopes)
                                 .Build();
                             var officeUser = new OfficeUserBuilder();
+                            
                             await officeUser.CreateUserAsync(mapperList, _graphClient
                                  , _context, transaction, driver.ConstraintOption.Value,
                                  _taskService, _taskQueue, _service);
@@ -242,7 +243,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 driver.ToRun = null;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
-            // await _context.SaveChangesAsync();
+          //  await _context.SaveChangesAsync();
         }
 
         /// <summary>
@@ -255,7 +256,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Change the status of driver only
             driver.SyncStatus = SyncStatus.Running;
             _context.Entry(driver).State = EntityState.Modified;
-            // await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
         }
 
         private async Task UpdateSyncTransactionAsync(SyncTransaction syncTransaction, int currentPage)
@@ -264,7 +265,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             syncTransaction.CurrentPage = currentPage;
             //Update Trnasaction
             _context.Entry(syncTransaction).State = EntityState.Modified;
-            // await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
         }
 
         private async Task<(SyncTransaction transaction, int totalRows)> InitExistSync(SyncDriver driver,

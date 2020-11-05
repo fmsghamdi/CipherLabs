@@ -50,6 +50,7 @@
     <Compile Include="Hooks\PostDataResult.cs" />
     <Compile Include="Hooks\PreDataItem.cs" />
     <Compile Include="Hooks\PreDataResult.cs" />
+    <Compile Include="OfficeItem.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
