@@ -22,6 +22,9 @@ namespace CL.ActiveEngine.Web.Services
             items.Add(new ActiveDirecotryAttribute { AttributeName="CompanyName" });
             items.Add(new ActiveDirecotryAttribute { AttributeName= "GivenName" });
             items.Add(new ActiveDirecotryAttribute { AttributeName= "SurName" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName= "JobTitle" });       
+            items.Add(new ActiveDirecotryAttribute { AttributeName= "State" });       
+            items.Add(new ActiveDirecotryAttribute { AttributeName= "OtherMails" });       
             return items;
 
         }

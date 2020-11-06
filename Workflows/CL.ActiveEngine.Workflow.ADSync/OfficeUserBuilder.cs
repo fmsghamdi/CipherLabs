@@ -251,15 +251,26 @@ namespace CL.ActiveEngine.Workflow.ADSync
             int seq = 0;
             StringBuilder jsonBuilder = new StringBuilder();
             jsonBuilder.Append("{");
+            bool otherMails = false;//wrong
+            var otherMailsData = new List<string>(); //wrong
             for (int i = 0; i < itemlist.Count(); i++)
             {
-                jsonBuilder.Append($"'{itemlist[i].AttributeName}':'{itemlist[i].ItemValue}'");
+                if (itemlist[i].AttributeName.ToLower() == "othermails")
+
+                {
+                    otherMails = true;
+                    otherMailsData.Add(itemlist[i].ItemValue);
+                }
+                else
+                    jsonBuilder.Append($"'{itemlist[i].AttributeName}':'{itemlist[i].ItemValue}'");
                 if (seq < itemlist.Count() - 1) //Check if reach to last item or not
                     jsonBuilder.Append(",");
                 seq++;
             }
             jsonBuilder.Append("}");
             var user = JsonConvert.DeserializeObject<User>(jsonBuilder.ToString());
+            if (otherMails)
+                user.OtherMails = otherMailsData;
             return user;
         }
         private void QueueItem(IEnumerable<PipelineTaskViewModel> tasks, IBackgroundTaskQueue taskQueue, IServiceProvider services, string upn, int driverID)
