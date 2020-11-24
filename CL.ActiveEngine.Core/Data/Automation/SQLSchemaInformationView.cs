@@ -65,5 +65,7 @@
         /// Count the From To To bewteen date pagination
         /// </summary>
         public string BetweenPaginationCountView => "select count(1) FROM {0} where ({1} between @fromDate and @toDate) or ({2} between @fromDate and @toDate)";
+
+        public string BetweenPaginationDeprovisionView => "select {0} from {1}  offset @currentPage*@pageSize rows fetch next @pagesize rows only";
     }
 }

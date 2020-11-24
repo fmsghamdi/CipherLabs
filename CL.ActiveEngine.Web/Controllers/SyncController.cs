@@ -911,7 +911,9 @@ namespace CL.ActiveEngine.Web.Controllers
             syncDeprovision.GroupList = syncDriver.GroupList;
             syncDeprovision.RemoveLicense = syncDriver.RemoveLicense;
             syncDeprovision.LicenseList = syncDriver.LicneseList;
-           // await _context.SaveChangesAsync();
+            syncDeprovision.SyncDriverID = driver.SyncDriverID;
+            _context.SyncDeprovisions.Add(syncDeprovision);
+            await _context.SaveChangesAsync();
             return View();
         }
         public async Task<IActionResult> DeprvSetting(int id)

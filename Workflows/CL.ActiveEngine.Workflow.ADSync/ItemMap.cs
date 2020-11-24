@@ -121,7 +121,21 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 return (null, null);
             }
         }
-
+        public async Task<List<string>> StartItemDeprovisionAsync(string itemID, DbCommand command)
+        {
+            string itemValue = string.Empty;
+            List<string> itemList = new List<string>();
+            using (var reader = await command.ExecuteReaderAsync())
+            {
+                while (reader.Read())
+                {
+                    //get item
+                    itemValue = reader[itemID] as string;
+                    itemList.Add(itemValue);
+                }
+            }
+            return itemList; 
+        }
         private void UpdateLogsAsync(ActiveContext context, int transactionID, string key, ActionTypeOption actionType, string message, Dictionary<string, object> userData = null)
         {
             context.SyncLogs.Add(new SyncLog

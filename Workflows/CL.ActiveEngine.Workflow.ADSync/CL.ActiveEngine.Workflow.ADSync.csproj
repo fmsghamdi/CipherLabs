@@ -136,6 +136,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DbUserWF.cs" />
+    <Compile Include="Deprovision\DeprovUserWF.cs" />
     <Compile Include="Extensions\MappingApiColumns.cs" />
     <Compile Include="InputValidation.cs" />
     <Compile Include="ItemMap.cs" />

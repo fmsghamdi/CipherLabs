@@ -43,5 +43,6 @@
         /// </summary>
         string BetweenPaginationView { get; }
         string BetweenPaginationCountView { get; }
+        string BetweenPaginationDeprovisionView { get; }
     }
 }

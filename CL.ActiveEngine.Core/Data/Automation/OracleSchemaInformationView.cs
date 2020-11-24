@@ -59,5 +59,13 @@ namespace CL.ActiveEngine.Core.Data.Automation
                                             ORDER BY line_number";
 
         public string BetweenPaginationCountView => "select count(1) FROM {0} where ({1} between :fromDate and :toDate) or ({2} between :fromDate and :toDate)";
+
+        public string BetweenPaginationDeprovisionView => @"SELECT {0}
+                                            FROM(SELECT t.*,
+                                            ROW_NUMBER () OVER (ORDER BY t.{0} ASC)
+                                            line_number
+                                            FROM {1} t)                                                            
+                                            WHERE line_number BETWEEN :skip AND :take
+                                            ORDER BY line_number";
     }
 }
