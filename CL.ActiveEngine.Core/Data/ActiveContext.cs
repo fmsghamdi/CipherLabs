@@ -39,6 +39,7 @@ namespace CL.ActiveEngine.Core.Data
         #region Deprovision
         public DbSet<SyncDeprovision> SyncDeprovisions { get; set; }
         public DbSet<SyncDeprovisionItem> SyncDeprovisionItems { get; set; }
+        public DbSet<SyncDeprovisionLog> SyncDeprovisionLogs { get; set; }
         #endregion
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

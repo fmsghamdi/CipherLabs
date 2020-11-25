@@ -103,6 +103,33 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.ToTable("SyncDeprovisionItem");
                 });
 
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionLog", b =>
+                {
+                    b.Property<int>("LogID")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreatedAt");
+
+                    b.Property<bool>("GroupRemoved");
+
+                    b.Property<string>("ItemID");
+
+                    b.Property<bool>("LicenseRemoved");
+
+                    b.Property<string>("Message");
+
+                    b.Property<int>("SyncDeprovisionID");
+
+                    b.Property<bool>("UserRemoved");
+
+                    b.HasKey("LogID");
+
+                    b.HasIndex("SyncDeprovisionID");
+
+                    b.ToTable("SyncDeprovisionLogs");
+                });
+
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Domain.DomainSetting", b =>
                 {
                     b.Property<int>("DomainSettingID")
@@ -500,6 +527,14 @@ namespace CL.ActiveEngine.Core.Migrations
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionItem", b =>
+                {
+                    b.HasOne("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", "SyncDeprovision")
+                        .WithMany()
+                        .HasForeignKey("SyncDeprovisionID")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionLog", b =>
                 {
                     b.HasOne("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", "SyncDeprovision")
                         .WithMany()

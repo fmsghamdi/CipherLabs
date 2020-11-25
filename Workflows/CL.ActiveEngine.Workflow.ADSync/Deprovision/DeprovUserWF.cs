@@ -137,9 +137,18 @@ namespace CL.ActiveEngine.Workflow.ADSync.Deprovision
             var timeToDelete = deprovItem.CratedAt.AddMonths(deprovSettings.DeleteAfter);
             if (timeToDelete < DateTime.Now)
             {
-                await _graphClient.Users[itemName].Request().DeleteAsync(); //remove user
-                deprovItem.UserRemoved = true;
-                userDeleted = true;
+                try
+                {
+                    await _graphClient.Users[itemName].Request().DeleteAsync(); //remove user
+                    deprovItem.UserRemoved = true;
+                    userDeleted = true;
+                    LogItem(itemName, userDeleted, userLicenseDeleted, userGroupDelete, deprovSettings.SyncDeprovisionID);
+                }
+                catch(Exception ex)
+                {
+                    LogItem(itemName, userDeleted, userLicenseDeleted, userGroupDelete, deprovSettings.SyncDeprovisionID, ex);
+                    return true;
+                }
             }
             if (deprovSettings.RemoveGroup)
             {
@@ -153,11 +162,26 @@ namespace CL.ActiveEngine.Workflow.ADSync.Deprovision
             }
             var dispatchToDB = userDeleted || userGroupDelete || userLicenseDeleted;
             if (dispatchToDB)
+            {
                 _context.Entry(deprovItem).State = EntityState.Modified;
+                LogItem(itemName, userDeleted, userLicenseDeleted, userGroupDelete,deprovSettings.SyncDeprovisionID);
+            }
             return dispatchToDB;
 
         }
-
+        public void LogItem(string itemID,bool userDeleted,bool licenseDelete,bool groupDeleted, int deprovID,Exception exception=null)
+        {
+            SyncDeprovisionLog log = new SyncDeprovisionLog();
+            log.ItemID = itemID;
+            log.CreatedAt = DateTime.Now;
+            log.UserRemoved = userDeleted;
+            log.GroupRemoved = groupDeleted;
+            log.LicenseRemoved = licenseDelete;
+            log.SyncDeprovisionID = deprovID;
+            if (exception != null)
+                log.Message = exception.Message;
+            _context.SyncDeprovisionLogs.Add(log);
+        }
         public async Task<int> TotalRowsAsync(DbConnection connection, string tableName)
         {
             object totalRows = 0;
