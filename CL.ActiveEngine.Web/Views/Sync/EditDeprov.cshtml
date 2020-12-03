@@ -1,0 +1,276 @@
+﻿@model SyncDeprovisionViewModel
+@{
+    ViewBag.Title = "Synk | Edit job settings";
+}
+
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <!--begin: Wizard-->
+        <div class="wizard wizard-3" id="kt_wizard_v3" data-wizard-state="first" data-wizard-clickable="true">
+            <!--begin: Wizard Body-->
+            <div class="row py-10 px-8 py-lg-12 px-lg-10">
+                <div class="col-xl-12">
+                    <!--begin: Wizard Form-->
+                    <form method="post" asp-action="EditDeprov" asp-controller="sync" asp-route-id="@ViewContext.RouteData.Values["id"]">
+                        <!--begin: Wizard Step 1-->
+                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                            <h4 class="mb-10 font-weight-bold text-dark">Setup Your Job details</h4>
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group">
+                                        <label>Job Name</label>
+                                        @*<input type="text" class="form-control" name="address1" placeholder="Address Line 1" value="Address Line 1">*@
+                                        <input asp-for="SyncName" class="form-control" />
+                                        <span asp-validation-for="SyncName" class="text-danger"></span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end::Input-->
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group">
+                                        <label>Job Description</label>
+                                        <textarea rows="3" asp-for="SyncDescription" class="form-control"></textarea>
+                                        <span class="form-text text-muted">Please enter job description.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Domain source type</label>
+                                <div class="radio-inline">
+                                    @if (Model.DomainSourceType == DomainSourceOption.ActiveDirectory)
+                                    {
+                                        <label class="radio radio-square">
+                                            <input readonly type="radio" asp-for="DomainSourceType" checked value="1">
+                                            <span></span>Active Directory
+                                        </label>
+
+                                    }
+                                    else
+                                    {
+                                        <label class="radio radio-square">
+                                            <input readonly type="radio" asp-for="DomainSourceType" checked value="2">
+                                            <span></span>Office 365
+                                        </label>
+                                    }
+                                </div>
+                                <span class="form-text text-muted">Select domain source type</span>
+                            </div>
+                            <!--end::Input-->
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>DataSource</label>
+                                        <input type="text" asp-for="DataSourceName" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label asp-for="TableName"></label>
+                                        <input type="tel" asp-for="TableName" class="form-control" />
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label asp-for="UserPrincipleName">Identifier</label>
+                                        <input type="text" asp-for="UserPrincipleName" class="form-control" />
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xl-6">
+                                    <!--begin::Select-->
+                                    <div class="form-group fv-plugins-icon-container">
+                                        <label>Delete after</label>
+                                        <select id="dataSource" asp-for="DeleteAfter" class="form-control">
+                                            <option selected disabled>Select time</option>
+                                            <option value="1">1 month</option>
+                                            <option value="2">2 month</option>
+                                            <option value="3">3 month</option>
+                                            <option value="4">4 month</option>
+                                            <option value="5">5 month</option>
+                                            <option value="6">6 month</option>
+                                        </select>
+                                        <span class="form-text text-muted">Please select datasource name.</span>
+                                        <div class="fv-plugins-message-container"></div>
+                                    </div>
+                                    <!--end::Select-->
+                                </div>
+                            </div>
+                            @if (Model.DomainSourceType == DomainSourceOption.ActiveDirectory)
+                            {
+                                <div class="row">
+                                    <div class="col-xl-6">
+                                        <!--begin::Select-->
+                                        <div class="form-group fv-plugins-icon-container">
+                                            <label>Active Directory</label>
+                                            <select asp-for="ADDomainID" asp-items="ViewBag.DomainList" class="form-control">
+                                                <option selected disabled>Select AD domain</option>
+                                            </select>
+                                            <span class="form-text text-muted">select AD domain.</span>
+                                            <div class="fv-plugins-message-container"></div>
+                                        </div>
+                                        <!--end::Select-->
+                                    </div>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="row" id="office_box">
+                                    <div class="col-xl-6">
+                                        <!--begin::Select-->
+                                        <div class="form-group fv-plugins-icon-container">
+                                            <label>Office Apps</label>
+                                            <select asp-for="OfficeAppID" asp-items="ViewBag.OfficeAppList" class="form-control">
+                                                <option selected disabled>Select Data Source</option>
+                                            </select>
+                                            <span class="form-text text-muted">Select office app.</span>
+                                            <div class="fv-plugins-message-container"></div>
+                                        </div>
+                                        <!--end::Select-->
+                                    </div>
+                                </div>
+                            }
+                            @if (Model.DomainSourceType == DomainSourceOption.OfficeGraph)
+                            {
+                                <div class="row" id="office_extra">
+                                    <div class="col-xl-6">
+                                        <div class="alert alert-custom alert-secondary" role="alert">
+                                            <div class="alert-icon">
+                                                <i class="flaticon-questions-circular-button"></i>
+                                            </div>
+                                            <div class="alert-text">Additional steps!</div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <label class="checkbox">
+                                                    <input name="RemoveLicense" type="checkbox" value="@(Model.RemoveLicense??false)" id="remove_license">
+                                                    <span></span>Remove License
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="row d-none" id="license_list">
+                                            <div class="col-12 mt-2">
+                                                <span class="form-text text-muted">Enter license id (line by line)</span>
+                                                <textarea asp-for="LicneseList" class="form-control"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 mt-2">
+                                                <label class="checkbox">
+                                                    <input name="RemoveGroup" type="checkbox" value="@(Model.RemoveGroup??false)" id="remove_group">
+                                                    <span></span>Remove from groups
+                                                </label>
+
+
+                                            </div>
+                                        </div>
+                                        <div class="row d-none" id="group_list">
+                                            <div class="col-12 mt-2">
+                                                <span class="form-text text-muted">Enter groups id (line by line)</span>
+                                                <textarea asp-for="GroupList" class="form-control"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <!--end: Wizard Step 1-->
+                        <!--begin: Wizard Actions-->
+                        <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                            <button type="submit" class="btn btn-success font-weight-bold text-uppercase px-9 py-4">
+                                Submit
+                            </button>
+                        </div>
+                        <!--end: Wizard Actions-->
+                        <div></div><div></div><div></div><div></div>
+                    </form>
+                    <!--end: Wizard Form-->
+                </div>
+            </div>
+            <!--end: Wizard Body-->
+        </div>
+        <!--end: Wizard-->
+    </div>
+</div>
+@section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        $("#office_type").click(function () {
+            $("#ad_box").addClass("d-none");
+            $("#office_box").removeClass("d-none");
+            $("#office_extra").removeClass("d-none");
+            $("#mailNameBox").removeClass("d-none");
+            $("#empIdBox").addClass("d-none");
+        });
+        $("#ad_type").click(function () {
+            $("#office_box").addClass("d-none");
+            $("#ad_box").removeClass("d-none");
+            $("#mailNameBox").addClass("d-none");
+            $("#empIdBox").removeClass("d-none");
+        });
+        $("#remove_license").click(function () {
+            if ($(this).is(":checked")) {
+                $("#license_list").removeClass("d-none");
+            }
+            else
+                $("#license_list").addClass("d-none");
+        });
+        $("#remove_group").click(function () {
+            if ($(this).is(":checked")) {
+                $("#group_list").removeClass("d-none");
+            }
+            else
+                $("#group_list").addClass("d-none");
+        });
+        //Show Tables Columns
+        $("#dataSource").change(function () {
+            var syncID = $(this).val();
+            //Fetch coloumns
+            $.get("/sync/tables/" + syncID, function (data) {
+                $.each(data, function (key, model) {
+                    //Use the Option() constructor to create a new HTMLOptionElement.
+                    var option = new Option(model.tableName, model.tableName);
+                    //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                    $(option).html(model.tableName);
+                    //Append the option to our Select element.
+                    $("#tableList").append(option);
+                });
+
+            });
+            //Show modal
+        });
+        $(document).ajaxComplete(function () {
+            //Get columns
+            $("#tableList").on('change', function () {
+                var viewName = $(this).val();
+                var id = $("#dataSource").val();
+                $.post("/sync/deprovColumns/" + id, { viewName: viewName }, function (data) {
+                    $("#mailName").empty();
+                    $.each(data, function (key, model) {
+                        //Use the Option() constructor to create a new HTMLOptionElement.
+                        var option = new Option(model.columnName, model.columnName);
+                        //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                        $(option).html(model.columnName);
+                        //Append the option to our Select element.
+                        $("#mailName").append(option);
+                    });
+                });
+            });
+        });
+    </script>
+}

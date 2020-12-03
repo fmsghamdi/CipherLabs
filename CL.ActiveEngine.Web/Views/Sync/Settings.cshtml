@@ -13,7 +13,7 @@
                     <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
                         <div class="wizard-label">
                             <h3 class="wizard-title">
-                                <span>1.</span> Setup Location
+                                <span>1.</span> Job Info
                             </h3>
                             <div class="wizard-bar"></div>
                         </div>
@@ -39,15 +39,18 @@
                         </div>
                     </div>
                     <!--end::Wizard Step 3 Nav-->
-                    <!--begin::Wizard Step 4 Nav-->
-                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
-                        <div class="wizard-label">
-                            <h3 class="wizard-title">
-                                <span>4.</span> Password Settings
-                            </h3>
-                            <div class="wizard-bar"></div>
+                    @if (Model.SyncItemTypeOption == SyncItemTypeOption.User)
+                    {
+                        <!--begin::Wizard Step 4 Nav-->
+                        <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                            <div class="wizard-label">
+                                <h3 class="wizard-title">
+                                    <span>4.</span> Password Settings
+                                </h3>
+                                <div class="wizard-bar"></div>
+                            </div>
                         </div>
-                    </div>
+                    }
                     <!--end::Wizard Step 4 Nav-->
                 </div>
             </div>
@@ -107,17 +110,20 @@
                                     <span asp-validation-for="Scheduling" class="text-danger"></span>
                                 </div>
                             </div>
-                            <div class="form-group row">
-                                <label asp-for="OUName" class="col-form-label col-lg-2 col-sm-12">
-                                    Organization unit    <span class="required text-danger">*</span>
-                                </label>
-                                <div class="col-lg-6 col-sm-12">
-                                    <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control">
-                                        <option selected disabled>Select organization unit</option>
-                                    </select>
-                                    <span asp-validation-for="OUName" class="text-danger"></span>
+                            @if (Model.SyncItemTypeOption == SyncItemTypeOption.User)
+                            {
+                                <div class="form-group row">
+                                    <label asp-for="OUName" class="col-form-label col-lg-2 col-sm-12">
+                                        Organization unit    <span class="required text-danger">*</span>
+                                    </label>
+                                    <div class="col-lg-6 col-sm-12">
+                                        <select asp-for="OUName" asp-items="ViewBag.OUList" class="form-control">
+                                            <option selected disabled>Select organization unit</option>
+                                        </select>
+                                        <span asp-validation-for="OUName" class="text-danger"></span>
+                                    </div>
                                 </div>
-                            </div>
+                            }
                             <div class="form-group row">
                                 <label asp-for="RunAt" class="col-form-label col-lg-2 col-sm-12">
                                     Run At <span class="required text-danger">*</span>
@@ -191,7 +197,7 @@
                                 </div>
                             </div>
                             <div>
-                                <button type="submit" class="btn btn-primary mr-2">Save</button>                                
+                                <button type="submit" class="btn btn-primary mr-2">Save</button>
                             </div>
                         </div>
                         <!--end: Wizard Step 1-->
@@ -202,11 +208,14 @@
                                     Previous
                                 </a>
                             </div>
-                            <div>
-                                <a asp-action="PasswordSetting" asp-controller="sync"  asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
-                                    Next
-                                </a>
-                            </div>
+                            @if (Model.SyncItemTypeOption == SyncItemTypeOption.User)
+                            {
+                                <div>
+                                    <a asp-action="PasswordSetting" asp-controller="sync" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                        Next
+                                    </a>
+                                </div>
+                            }
                         </div>
                         <!--end: Wizard Actions-->
                         <div></div><div></div><div></div><div></div>
@@ -224,6 +233,6 @@
     <script src="~/vendors/select2/dist/js/select2.js"></script>
     <script>
         $("#OUName").select2();
-            //$("#PKName").select2();
+                        //$("#PKName").select2();
     </script>
 }

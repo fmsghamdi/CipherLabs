@@ -27,6 +27,7 @@ namespace CL.ActiveEngine.Core.Models
         public SyncType? SyncType { get; set; }
         public DomainSourceOption? DomainSourceType { get; set; }
         public int? DomainSourceID { get; set; }
+        public SyncItemTypeOption? SyncItemTypeOption { get; set; }
         #region ForeignKey
         [ForeignKey("SyncDataSource")]
         public int? DataSourceID { get; set; }

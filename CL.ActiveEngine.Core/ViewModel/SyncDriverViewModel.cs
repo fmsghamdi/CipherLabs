@@ -9,7 +9,7 @@ namespace CL.ActiveEngine.Core.ViewModel
 /// </summary>
     public class SyncDriverViewModel
     {
-        [Required(ErrorMessage ="Select DataSource")]
+        [Required(ErrorMessage = "Select DataSource")]
         public int SyncID { get; set; }
         [Required(ErrorMessage = "Seclect DataSource type")]
         [Display(Name = "DataSource Type")]
@@ -23,12 +23,13 @@ namespace CL.ActiveEngine.Core.ViewModel
         public string SyncDescription { get; set; }
 
         public string TableName { get; set; }
-        [Required(ErrorMessage ="Set Domain source type")]
+        [Required(ErrorMessage = "Set Domain source type")]
         public DomainSourceOption DomainSourceType { get; set; }
-        [Required(ErrorMessage ="Select AD domain")]
-        public int ADDomainID{ get; set; }
-        [Required(ErrorMessage ="Select Office app")]
+        [Required(ErrorMessage = "Select AD domain")]
+        public int ADDomainID { get; set; }
+        [Required(ErrorMessage = "Select Office app")]
         public int OfficeAppID { get; set; }
+        public SyncItemTypeOption? SyncItemTypeOption {get;set;}
         #region  SQLServer
 
         [Required(ErrorMessage = "Set server name")]

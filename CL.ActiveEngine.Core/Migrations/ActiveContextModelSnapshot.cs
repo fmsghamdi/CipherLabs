@@ -351,6 +351,8 @@ namespace CL.ActiveEngine.Core.Migrations
 
                     b.Property<string>("SyncDescription");
 
+                    b.Property<int?>("SyncItemTypeOption");
+
                     b.Property<string>("SyncName");
 
                     b.Property<int>("SyncStatus");

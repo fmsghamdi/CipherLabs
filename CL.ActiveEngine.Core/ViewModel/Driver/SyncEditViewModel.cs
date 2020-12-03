@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CL.ActiveEngine.Core.Models.Synchronize;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -13,5 +14,6 @@ namespace CL.ActiveEngine.Core.ViewModel.Driver
         [Required(ErrorMessage ="Set Job Name")]
         public string SyncName { get; set; }
         public string SyncDescription { get; set; }
+        public SyncItemTypeOption SyncItemTypeOption { get; set; }
     }
 }

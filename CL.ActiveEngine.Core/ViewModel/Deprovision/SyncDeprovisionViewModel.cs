@@ -15,8 +15,11 @@ namespace CL.ActiveEngine.Core.ViewModel.Deprovision
         //[Required(ErrorMessage = "Select DataSource")]
         public int? SyncID { get; set; }
 
+        public int? DataSourceID { get; set; }
 
-        //[Required(ErrorMessage = "Set Job name")]
+        public string DataSourceName { get; set; }
+
+        [Required(ErrorMessage = "Set Job name")]
         [Display(Name = "Job Name")]
         public string SyncName { get; set; }
 
@@ -36,8 +39,8 @@ namespace CL.ActiveEngine.Core.ViewModel.Deprovision
         //[Required(ErrorMessage = "Set Domain source type")]
         public DomainSourceOption DomainSourceType { get; set; }      
         public int DeleteAfter { get; set; }
-        public bool RemoveLicense { get; set; }
-        public bool RemoveGroup { get; set; }
+        public bool? RemoveLicense { get; set; }
+        public bool? RemoveGroup { get; set; }
         public string LicneseList { get; set; }
         public string GroupList { get; set; }
     }

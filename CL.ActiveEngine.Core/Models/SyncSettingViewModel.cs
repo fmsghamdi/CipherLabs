@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using CL.ActiveEngine.Core.Models.Synchronize;
+using System.ComponentModel.DataAnnotations;
 
 namespace CL.ActiveEngine.Core.Models
 {
@@ -18,6 +19,7 @@ namespace CL.ActiveEngine.Core.Models
         public string RunAt { get; set; }       
         [Required(ErrorMessage ="Select constraint violation option")]
         public ConstraintOption ConstraintOption { get; set; }
+        public SyncItemTypeOption? SyncItemTypeOption { get; set; }
         
     }
 }

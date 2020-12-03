@@ -74,11 +74,14 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.SyncDescription = syncDriver.SyncDescription;
             driver.DataSourceID = syncDriver.SyncID;
             driver.SyncType = SyncType.Provesioning;
+            driver.SyncItemTypeOption = syncDriver.SyncItemTypeOption;
             driver.DomainSourceType = syncDriver.DomainSourceType;
             if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
                 driver.DomainSourceID = syncDriver.ADDomainID;
             else
-                driver.DomainSourceID = syncDriver.OfficeAppID;
+            {
+                driver.DomainSourceID = syncDriver.OfficeAppID;              
+            }
             _context.SyncDrivers.Add(driver);
             await _context.SaveChangesAsync();
             return RedirectToAction("mapping", "sync", new { id = driver.SyncDriverID });
@@ -91,7 +94,9 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     SyncDescription = s.SyncDescription,
                     SyncID = s.SyncDriverID,
-                    SyncName = s.SyncName
+                    SyncName = s.SyncName,
+                    SyncItemTypeOption=s.SyncItemTypeOption.Value
+
                 }).FirstOrDefaultAsync();
             return View(driver);
         }
@@ -124,7 +129,8 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncMapping = await _context.ColumnAttributeMappings
                    .Where(s => s.SyncDriverID == id).ToListAsync();
             ViewBag.MappingList = syncMapping;
-
+            var itemType =await _context.SyncDrivers.Where(s => s.SyncDriverID == id).Select(s => s.SyncItemTypeOption).FirstOrDefaultAsync();
+            ViewBag.ItemType = itemType;
             return View();
         }
 
@@ -208,8 +214,10 @@ namespace CL.ActiveEngine.Web.Controllers
                 await LoadDataSourceData(driver);
             }
 
+            var attributeList = await GetActiveDirectoryAttributeAsync(driver.DomainSourceType.Value, driver.DomainSourceID.Value, driver.SyncItemTypeOption.Value);
+
             //Load Active Directory Attribute
-            ViewBag.AttributeList = new SelectList(await GetActiveDirectoryAttributeAsync(driver.DomainSourceType.Value, driver.DomainSourceID.Value)
+            ViewBag.AttributeList = new SelectList(attributeList
                 , "AttributeName", "AttributeName");
             //return tableName 
             return tableName;
@@ -363,7 +371,9 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             var syncData = await _context.SyncDrivers
                 .Include(s => s.SyncDataSource)
-                .Where(s => s.SyncDriverID == id).FirstOrDefaultAsync();
+                .Where(s => s.SyncDriverID == id)
+                //.Select(s=>new {s.OUName,s.Scheduling,s.PKName,s.OrderByName,s.UpdateChekerName,s.RunAt,s.ConstraintOption,s.SyncItemTypeOption })
+                .FirstOrDefaultAsync();
 
 
             await SetupSyncSetting(syncData);
@@ -375,6 +385,7 @@ namespace CL.ActiveEngine.Web.Controllers
             settings.PKName = syncData.PKName;
             settings.OrderByName = syncData.OrderByName;
             settings.UpdateChecker = syncData.UpdateChekerName;
+            settings.SyncItemTypeOption = syncData.SyncItemTypeOption;
             if (syncData.RunAt.HasValue)
                 settings.RunAt = syncData.RunAt.Value.ToString("HH:mm");
             if (syncData.ConstraintOption.HasValue)
@@ -665,7 +676,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var officeApps = await _context.OfficeGraphs.Select(s => new { s.OfficeGraphID, s.AppName }).ToListAsync();
             ViewBag.OfficeAppList = new SelectList(officeApps, "OfficeGraphID", "AppName");
         }
-        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync(DomainSourceOption option, int domainSourceId)
+        private async Task<List<ActiveDirecotryAttribute>> GetActiveDirectoryAttributeAsync(DomainSourceOption option, int domainSourceId,SyncItemTypeOption itemType)
         {
             List<ActiveDirecotryAttribute> attributeList;
             if (option == DomainSourceOption.ActiveDirectory)
@@ -693,7 +704,10 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             else
             {
-                attributeList = OfficeAttributeService.AttributeItems();
+                if (itemType == SyncItemTypeOption.User)
+                    attributeList = OfficeAttributeService.AttributeItems();
+                else
+                    attributeList = OfficeAttributeService.ContactItems();
             }
             return attributeList;
         }
@@ -894,7 +908,7 @@ namespace CL.ActiveEngine.Web.Controllers
             SyncDriver driver = new SyncDriver();
             driver.SyncName = syncDriver.SyncName;
             driver.SyncDescription = syncDriver.SyncDescription;
-            driver.DataSourceID = syncDriver.SyncID;
+            driver.DataSourceID = syncDriver.DataSourceID;
             driver.SyncType = SyncType.DeProvesioning;
             driver.DomainSourceType = syncDriver.DomainSourceType;
             if (syncDriver.DomainSourceType == DomainSourceOption.ActiveDirectory)
@@ -907,14 +921,76 @@ namespace CL.ActiveEngine.Web.Controllers
             //adding sync to deprov settings
             SyncDeprovision syncDeprovision = new SyncDeprovision();
             syncDeprovision.DeleteAfter = syncDriver.DeleteAfter;
-            syncDeprovision.RemoveGroup = syncDriver.RemoveGroup;
+            syncDeprovision.RemoveGroup = syncDriver.RemoveGroup??false;
             syncDeprovision.GroupList = syncDriver.GroupList;
-            syncDeprovision.RemoveLicense = syncDriver.RemoveLicense;
+            syncDeprovision.RemoveLicense = syncDriver.RemoveLicense??false;
             syncDeprovision.LicenseList = syncDriver.LicneseList;
             syncDeprovision.SyncDriverID = driver.SyncDriverID;
             _context.SyncDeprovisions.Add(syncDeprovision);
             await _context.SaveChangesAsync();
             return View();
+        }
+        public async Task<IActionResult> EditDeprov(int id)
+        {
+            await SetDataSourceBagAsync();
+            //load driver 
+            var driver = await _context.SyncDrivers.Include(s => s.SyncDataSource)
+                .Where(s => s.SyncDriverID == id)
+                .Select(s => new SyncDeprovisionViewModel
+                {
+                    SyncID = s.SyncDriverID,
+                    SyncDescription = s.SyncDescription,
+                    SyncName = s.SyncName,
+                    DataSourceID = s.SyncDataSource.SyncDataSourceID,
+                    DomainSourceType = s.DomainSourceType.Value,
+                    TableName = s.TableName,
+                    UserPrincipleName = s.PKName,
+                    OfficeAppID = s.DomainSourceID
+
+                }).FirstOrDefaultAsync();
+            //Load datasourc name
+            driver.DataSourceName = await _context.SyncDataSources
+                .Where(s => s.SyncDataSourceID == driver.DataSourceID)
+                .Select(s => s.DataSourceName).FirstOrDefaultAsync();
+            //Load deprovision setting
+            var deprovisionSettings = await _context.SyncDeprovisions
+                .Where(s => s.SyncDriverID == driver.SyncID)
+                .FirstOrDefaultAsync();
+            driver.DeleteAfter = deprovisionSettings.DeleteAfter;
+            driver.RemoveLicense = deprovisionSettings.RemoveLicense;
+            driver.RemoveGroup = deprovisionSettings.RemoveGroup;
+            driver.LicneseList = deprovisionSettings.LicenseList;
+            driver.GroupList = deprovisionSettings.GroupList;
+            return View(driver);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditDeprov(int id, SyncDeprovisionViewModel syncDeprovision)
+        {
+            if (!ModelState.IsValid)
+                return View(syncDeprovision);
+            //load deprovision setting
+            var deprovSettings = await _context
+                .SyncDeprovisions
+                .Where(s => s.SyncDeprovisionID == id)
+                .FirstOrDefaultAsync();
+            deprovSettings.RemoveGroup = syncDeprovision.RemoveGroup??false;
+            deprovSettings.GroupList = syncDeprovision.GroupList;
+            deprovSettings.LicenseList = syncDeprovision.LicneseList;
+            deprovSettings.RemoveLicense = syncDeprovision.RemoveLicense??false;
+            deprovSettings.DeleteAfter = syncDeprovision.DeleteAfter;
+            _context.Entry(deprovSettings).State = EntityState.Modified;
+            //Load driver
+            var driver = await _context.SyncDrivers
+                .Where(s => s.SyncDriverID == deprovSettings.SyncDriverID)
+                .FirstOrDefaultAsync();
+            if (syncDeprovision.DomainSourceType == DomainSourceOption.OfficeGraph)
+                driver.DomainSourceID = syncDeprovision.OfficeAppID;
+            else
+                driver.DomainSourceID = syncDeprovision.ADDomainID;
+            _context.Entry(driver).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("index", "sync");
         }
         public async Task<IActionResult> DeprvSetting(int id)
         {

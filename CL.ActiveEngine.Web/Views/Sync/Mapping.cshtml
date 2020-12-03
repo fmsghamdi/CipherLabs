@@ -1,6 +1,7 @@
 ﻿@{
     var syncID = ViewContext.RouteData.Values["id"];
     var mappingList = ViewBag.MappingList as List<ColumnAttributeMapping>;
+    var itemType = (SyncItemTypeOption)ViewBag.ItemType;
     ViewBag.Title = "Synk | Mapping";
 }
 <div class="card card-custom">
@@ -40,16 +41,19 @@
                         </div>
                     </div>
                     <!--end::Wizard Step 3 Nav-->
-                    <!--begin::Wizard Step 4 Nav-->
-                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
-                        <div class="wizard-label">
-                            <h3 class="wizard-title">
-                                <span>4.</span> Password Settings
-                            </h3>
-                            <div class="wizard-bar"></div>
+                    @if (itemType == SyncItemTypeOption.User)
+                    {
+                        <!--begin::Wizard Step 4 Nav-->
+                        <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                            <div class="wizard-label">
+                                <h3 class="wizard-title">
+                                    <span>4.</span> Password Settings
+                                </h3>
+                                <div class="wizard-bar"></div>
+                            </div>
                         </div>
-                    </div>
-                    <!--end::Wizard Step 4 Nav-->
+                        <!--end::Wizard Step 4 Nav-->
+                    }
                 </div>
             </div>
             <!--end: Wizard Nav-->
@@ -261,7 +265,7 @@
                 var viewName = $(this).val();
                 var id = $(this).data("sync-name");
                 $.post("/sync/columns/" + id, { viewName: viewName }, function (data) {
-                    $("#dbCols").empty();                  
+                    $("#dbCols").empty();
                     $.each(data, function (key, model) {
                         //Use the Option() constructor to create a new HTMLOptionElement.
                         var option = new Option(model.columnName, model.columnName);
@@ -304,7 +308,7 @@
             $("#TableName").select2({
                 width: '100%'
             });
-            
+
             $("#dbCols").select2({
                 width: '100%',
                 placeholder: 'Select Column',
