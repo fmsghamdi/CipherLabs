@@ -17,11 +17,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Workflows", "Workflows", "{
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.ActiveEngine.Workflow.ADSync", "Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj", "{D37A5685-12F1-4B29-8F80-A33A0A02F556}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{D282AB6F-0F72-44D9-AC15-2E112B6B6E2C}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Entities", "Entities", "{F943C6EC-4058-4C96-9712-E7D04FB54867}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.Entity.SyncAD", "CL.Entity.SyncAD\CL.Entity.SyncAD.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.Entity.SyncAD", "CL.Entity.SyncAD\CL.Entity.SyncAD.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UI", "UI", "{37AB4361-77BC-4B5E-97E7-ED516104655D}"
 EndProject
@@ -43,10 +41,7 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "UI", "UI\", "{2B5130EA-BD21
 		Release.AspNetCompiler.FixedNames = "false"
 		Release.AspNetCompiler.Debug = "False"
 		VWDPort = "57980"
-		SlnRelativePath = "UI\"
 	EndProjectSection
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{31A8F09B-2582-438E-8B8F-979D09F0056F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
