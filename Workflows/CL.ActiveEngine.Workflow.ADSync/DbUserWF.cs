@@ -196,10 +196,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 .SetAppScopes(_scopes)
                                 .Build();
                             var officeUser = new OfficeUserBuilder();
-                            
-                            await officeUser.CreateUserAsync(mapperList, _graphClient
-                                 , _context, transaction, driver.ConstraintOption.Value,
-                                 _taskService, _taskQueue, _service);
+                            if (driver.SyncItemTypeOption == SyncItemTypeOption.User)
+                            {
+                                await officeUser.CreateUserAsync(mapperList, _graphClient
+                                     , _context, transaction,
+                                     _taskService, _taskQueue, _service);
+                            }
+                            else
+                            {
+                                await officeUser.CreateContactAsync(mapperList, _graphClient
+                                     , _context, transaction,
+                                     _taskService, _taskQueue, _service);
+                            }
 
                         }
                     }

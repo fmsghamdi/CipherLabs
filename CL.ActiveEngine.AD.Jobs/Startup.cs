@@ -23,10 +23,10 @@ namespace CL.ActiveEngine.AD.Jobs
         // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public void ConfigureServices(IServiceCollection services)
         {
-           
-            services.AddHostedService<DeprovisionUserHostedService>();
+
+            //services.AddHostedService<DeprovisionUserHostedService>();
             //Adding User Hosted services
-            //services.AddHostedService<UserHostedService>();
+            services.AddHostedService<UserHostedService>();
             ////Adding Queue Receiver Hosted Service
             //services.AddHostedService<ReceiverHostedService>();
             //////Adding Queue Hosted service

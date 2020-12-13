@@ -828,7 +828,7 @@ namespace CL.ActiveEngine.Web.Controllers
                           .Build();
                     await officeBuilder.CreateUserAsync(itemList.Item1, graphClient,
                         _context, transaction,
-                         driver.ConstraintOption.Value, _taskService,
+                          _taskService,
                         _taskQueue, _service);
                     //Retrive  items
                     basicData.Items.ForEach(item =>

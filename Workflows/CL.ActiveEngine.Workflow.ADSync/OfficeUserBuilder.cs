@@ -22,17 +22,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
 {
     public class OfficeUserBuilder
     {
-        Dictionary<string, object> userData;
         TaskManager taskManager;
         User user;
+        OrgContact contact;
         string userPrincipalName = "userprincipalname";
+        string contactMail = "mail";
         string emailID;
         bool userUpdate = false;
         public async Task CreateUserAsync(Dictionary<string, BasicData> mapperList,
             GraphServiceClient graphClient,
             ActiveContext context,
             SyncTransaction syncTransaction,
-            ConstraintOption constraint, ITaskService taskService,
+           ITaskService taskService,
             IBackgroundTaskQueue taskQueue,
             IServiceProvider services)
         {
@@ -56,6 +57,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     basicData.ItemID = mapKey.Key;
                     emailID = basicData.Items.Where(i => i.AttributeName.ToLower() == userPrincipalName)
                         .Select(s => s.ColumnValue).FirstOrDefault();
+
                     var userFilter = await graphClient.Users.Request()
                          .Filter($"{userPrincipalName} eq '{emailID}'")
                          .GetAsync();
@@ -148,7 +150,248 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
 
 
-                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData);
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
+
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+
+                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Error, exception: ex);
+                        }
+                    }
+                    else
+                    {
+                        //1- Get data reflection
+                        var props = user.GetType()
+                            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                            .Select(prop => new
+                            {
+                                prop.Name,
+                                Value = prop.GetValue(user)
+                            }).ToList();
+                        //2-Get loop through items
+                        List<ItemSuccessResultViewModel> itemResult = new List<ItemSuccessResultViewModel>();
+                        foreach (var item in itemlist)
+                        {
+                            var prop = props.Where(p => p.Name.ToLower() == item.AttributeName.ToLower()).FirstOrDefault();
+                            if (prop.Value == null && item.ItemValue != null) //Mean update happend
+                            {
+                                userUpdate = true;
+                                itemResult.Add(new ItemSuccessResultViewModel
+                                {
+                                    AttributeName = item.AttributeName,
+                                    OldAttributeValue = null,
+                                    NewAttributeValue = item.ItemValue
+                                });
+                            }
+                            if (prop.Value.ToString().ToLower() != item.ItemValue.ToLower())
+                            {
+                                userUpdate = true;
+                                itemResult.Add(new ItemSuccessResultViewModel
+                                {
+                                    AttributeName = item.AttributeName,
+                                    OldAttributeValue = prop.Value.ToString(),
+                                    NewAttributeValue = item.ItemValue
+                                });
+                            }
+                        }
+                        //Check if userupdated
+                        if (!userUpdate)
+                            continue; //Exist the current itration
+                                      //Resume processing
+
+                        //Call updating 
+                        var taskResult = await taskService.GetUpdatingTasksAsync(taskList, mapKey.Key, itemlist);
+                        if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
+                        {
+                            LogTask(context, syncTransaction, basicData, taskResult);
+                            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
+                                    , message: "Error occured at pipeline tasks");
+                            //Exit iteration
+                            continue;
+                        }
+                        //Log pipeline task 
+                        LogTask(context, syncTransaction, basicData, taskResult);
+
+                        //Check if there is a hook exist for updating
+                        if (taskResult.TaskInfromation.Count() > 0)
+                        {
+                            itemlist.Clear();//clear the old values
+                            itemlist = taskResult.Item.DataItem.Items.ToList();
+                        }
+                        //Save the values
+                        user = BuildOfficeUser(itemlist);
+                        //remove user princile name
+                        user.UserPrincipalName = null;
+                        emailID = itemlist.Where(item => item.AttributeName.ToLower() == userPrincipalName)
+                            .Select(item => item.ItemValue).FirstOrDefault();
+                        //Update user on office 365
+                        await graphClient.Users[emailID]
+                            .Request()
+                            .UpdateAsync(user);
+
+                        //Run the background process
+                        if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
+                        {  //Queue the task only update
+                            var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
+                            QueueItem(updateTasks, taskQueue, services, user.UserPrincipalName, syncTransaction.SyncDriverID);
+                        }
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
+            }
+        }
+
+        public async Task CreateContactAsync(Dictionary<string, BasicData> mapperList,
+           GraphServiceClient graphClient,
+           ActiveContext context,
+           SyncTransaction syncTransaction,
+            ITaskService taskService,
+           IBackgroundTaskQueue taskQueue,
+           IServiceProvider services)
+        {
+
+            //Load tasks from task manager
+            taskManager = new TaskManager(context);
+            var taskReader = taskManager.GetTaskReader();
+
+            var taskList = await taskReader.GetPipelingTask(syncTransaction.SyncDriverID);
+            //Load task writer service
+
+            try
+            {
+
+
+                foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
+                {
+                    //Clear task list result to prevent duplication
+                    taskService.ClearTask();
+                    var basicData = mapKey.Value;
+                    basicData.ItemID = mapKey.Key;
+                    emailID = basicData.Items.Where(i => i.AttributeName.ToLower() == contactMail)
+                        .Select(s => s.ColumnValue).FirstOrDefault();
+
+                    var userFilter = await graphClient.Contacts.Request()
+                         .Filter($"startswith(mail, '{emailID}')")
+                         .GetAsync();
+                    var contacts = new Contact
+                    {
+                        GivenName = "Naji",
+                        Surname = "Ahmed",
+                        EmailAddresses = new List<EmailAddress>()
+                    {
+                    new EmailAddress
+                    {
+                        Address = "amd.naji@outlook.com",
+                        Name = "Ahmed Naji"
+                    }
+                        },
+                        BusinessPhones = new List<String>()
+                        {
+                            "966557758745"
+                        }
+                    };
+
+                  var xx=  await graphClient.Users["ahmed@thecipherlabs.com"].Contacts
+                        .Request()
+                        .AddAsync(contacts);
+                    if (userFilter.Count() > 0)
+                        contact = userFilter[0];
+                    //Grouping itemlist
+                    var itemlist = basicData.Items
+                                    .Select(i => new Item
+                                    {
+                                        AttributeName = i.AttributeName,
+                                        AttributeValue = i.AttributeValue,
+                                        ItemName = i.ItemName,
+                                        ItemValue = i.ColumnValue.ToString(),
+                                        Columns = i.GetItems().Select(c => new Column
+                                        {
+                                            ColumnName = c.Key,
+                                            ColumnValue = c.Value
+                                        })
+                                    }).ToList();
+                    if (contact == null) //mean we need to create otherwise just update it
+                    {
+
+                        try
+                        {
+                            //run task
+                            var startDateTask = DateTime.Now;
+
+                            var taskResult = await taskService.GetInsertingTasksAsync(taskList, mapKey.Key, itemlist);
+                            if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
+                            {
+                                //Now Log the pre task output
+                                LogTask(context, syncTransaction, basicData, taskResult);
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
+                                        , message: "Error occured at pipeline tasks");
+                                //Exit iteration
+                                continue;
+                            }
+                            //Log task if successfuly
+                            LogTask(context, syncTransaction, basicData, taskResult);
+
+                            if (taskResult.TaskInfromation.Count() > 0)
+                            {
+                                itemlist = taskResult.Item.DataItem.Items.ToList();
+                            }
+                            else
+                            {
+                                itemlist = basicData.Items
+                                    .Select(i => new Item
+                                    {
+                                        AttributeName = i.AttributeName,
+                                        ItemName = i.ItemName,
+                                        ItemValue = i.ColumnValue.ToString()
+                                    }).ToList();
+
+                            }
+
+                            //foreach (var item in itemlist)
+                            //{  }
+                            //To Do ::: CReate Code
+                            //var user = BuildOfficeUser(itemlist);
+                            ////Set extra option of user
+                            //user.AccountEnabled = true;
+                            //user.MailNickname = "Synk-User"; //user.DisplayName.Replace(' ').Replace('-'); //Need to verifiy
+                            //user.PasswordProfile = new PasswordProfile
+                            //{
+                            //    ForceChangePasswordNextSignIn = false,
+                            //    Password = basicData.Password
+                            //};
+                            //AssignedLicense license = new AssignedLicense();
+                            //license.SkuId = new Guid("94763226-9b3c-4e75-a931-5c89701abe66");
+                            //license.l
+                            //var licenseList = new List<AssignedLicense>();
+                            //licenseList.Add(license);
+                            //// user.AssignedLicenses = licenseList;
+                            //Save user to office 365;                          
+                            contact = new OrgContact();
+                            contact.Mail = emailID;
+                            var createdUser = await graphClient
+                               .Contacts
+                                .Request()
+                                .AddAsync(contact);
+                            //createdUser = await graphClient.Users[createdUser.Id]
+                            //         .AssignLicense(licenseList, new List<Guid>())
+                            //         .Request()
+                            //         .PostAsync();
+                            //Added background service after check if there is an exist service
+                            if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
+                            {   //Log Async Job for pipeline if exist only inserted
+                                var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
+                                QueueItem(insertedTasks, taskQueue, services, user.UserPrincipalName, syncTransaction.SyncDriverID);
+
+
+
+                                UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create);
 
                             }
                         }
