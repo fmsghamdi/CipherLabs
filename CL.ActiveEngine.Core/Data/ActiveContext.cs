@@ -34,7 +34,7 @@ namespace CL.ActiveEngine.Core.Data
         public DbSet<PipelineTaskQueue> PipelineTaskQueues { get; set; }
         #endregion
         #region Views
-        public DbQuery<TransactionSummary> TransactionSummaries { get; set; }
+        public DbSet<TransactionSummary> TransactionSummaries { get; set; }
         #endregion
         #region Deprovision
         public DbSet<SyncDeprovision> SyncDeprovisions { get; set; }
@@ -58,7 +58,11 @@ namespace CL.ActiveEngine.Core.Data
             modelBuilder.Entity<SyncDeprovisionItem>().ToTable(nameof(SyncDeprovisionItem));
 
             //Include the Database Views
-            modelBuilder.Query<TransactionSummary>().ToView("WeeklySummaryView");
+            modelBuilder.Entity<TransactionSummary>(option =>
+            {
+                option.HasNoKey();
+                option.ToView("WeeklySummaryView");
+            });
         }
     }
 }
