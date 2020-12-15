@@ -1,6 +1,8 @@
 ﻿using System;
 using System.DirectoryServices.ActiveDirectory;
+using System.Runtime.Versioning;
 
+[assembly: SupportedOSPlatform("windows")]
 namespace CL.ActiveEngine.Utility
 {
     public class DomainFactory

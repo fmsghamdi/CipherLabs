@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
 namespace CL.ActiveEngine.Web
 {
     public class Startup
@@ -34,10 +36,9 @@ namespace CL.ActiveEngine.Web
             //Load Modules of Active Engine 
             //var assembly = typeof(UsersController).GetTypeInfo().Assembly;
             //var part = new AssemblyPart(assembly);
-            services.AddMvc()
-                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+            services.AddControllersWithViews().AddRazorRuntimeCompilation();
 
-         
+
             //Adding httpclient
             services.AddHttpClient();
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
@@ -61,7 +62,7 @@ namespace CL.ActiveEngine.Web
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {
@@ -71,19 +72,29 @@ namespace CL.ActiveEngine.Web
             {
                 app.UseExceptionHandler("/Home/Error");
             }
-            //EmbeddedFileProvider
+            app.UseRouting();
             app.UseStaticFiles();
             app.UseCookiePolicy();
-
-            app.UseMvc(routes =>
+            app.UseEndpoints(endpoints =>
             {
-                routes.MapRoute(
-                    name: "areaRoute",
-                    template: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
-                routes.MapRoute(
+                //routes.MapRoute(name: "areaRoute",
+                //                template: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+
+                //routes.MapRoute("default"
+                //    , "{controller=Home}/{Action=Index}/{id?}");
+                endpoints.MapControllerRoute(
                     name: "default",
-                    template: "{controller=Home}/{action=Index}/{id?}");
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
             });
+            //app.UseMvc(routes =>
+            //{
+            //    routes.MapRoute(
+            //        name: "areaRoute",
+            //        template: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+            //    routes.MapRoute(
+            //        name: "default",
+            //        template: "{controller=Home}/{action=Index}/{id?}");
+            //});
         }
     }
 }

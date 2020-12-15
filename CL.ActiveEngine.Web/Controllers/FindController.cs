@@ -7,7 +7,6 @@ using CL.ActiveEngine.Web.Models;
 using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp;
 using CL.Entity.SyncAD;
-using CL.Entity.SyncAD.Hooks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,11 +14,10 @@ using System;
 using System.Collections.Generic;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
-using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Versioning;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Web.Controllers

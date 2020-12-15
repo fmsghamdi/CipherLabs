@@ -10,7 +10,6 @@ using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Models.Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query.ExpressionVisitors.Internal;
 
 namespace CL.ActiveEngine.Web.Controllers
 {

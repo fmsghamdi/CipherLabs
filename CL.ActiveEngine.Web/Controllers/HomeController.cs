@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,9 +9,7 @@ using System.IO;
 using Microsoft.EntityFrameworkCore;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.Models.Analytics;
-using Microsoft.Extensions.Configuration;
-using Newtonsoft.Json;
-using OfficeOpenXml.FormulaParsing.Excel.Functions.Information;
+
 
 namespace CL.ActiveEngine.Web.Controllers
 {

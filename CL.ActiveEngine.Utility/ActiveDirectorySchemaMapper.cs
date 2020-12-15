@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
+using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
 
+[assembly: SupportedOSPlatform("windows")]
 namespace CL.ActiveEngine.Utility
 {
     public class ActiveDirectorySchemaMapper
