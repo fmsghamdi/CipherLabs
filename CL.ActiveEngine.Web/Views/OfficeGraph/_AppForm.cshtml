@@ -31,11 +31,30 @@
     </div>
     <div class="form-group row">
         <label class="col-form-label col-lg-2 col-sm-12" asp-for="ClientSecret">
-            Client secret <span class="required text-danger">*</span>
+            Client secret 
         </label>
         <div class="col-lg-4 col-sm-12">
             <input type="text" asp-for="ClientSecret" class="form-control" />
-            <span asp-validation-for="ClientSecret" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="form-group row">
+        <label class="col-form-label col-lg-2 col-sm-12" asp-for="CertificateThumbprint">
+            Certificate thumbprint 
+        </label>
+        <div class="col-lg-4 col-sm-12">
+            <input type="text" asp-for="CertificateThumbprint" class="form-control" />
+        </div>
+    </div>
+    <div class="form-group row">
+        <label class="col-form-label col-lg-2 col-sm-12" asp-for="OrgnizationName">
+            Orgnization name <span class="required text-danger">*</span>
+        </label>
+        <div class="col-lg-3 col-sm-12">
+            <input type="text" asp-for="OrgnizationName" class="form-control" />
+            <span asp-validation-for="OrgnizationName" class="text-danger"></span>
+        </div>
+        <div class="col-lg-3 col-sm-12">
+            <label class="form-control">.onmicrosoft.com</label>
         </div>
     </div>
     <div class="form-group row">

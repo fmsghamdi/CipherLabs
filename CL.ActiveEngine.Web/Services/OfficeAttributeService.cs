@@ -31,14 +31,14 @@ namespace CL.ActiveEngine.Web.Services
         public static List<ActiveDirecotryAttribute> ContactItems()
         {
             var items = new List<ActiveDirecotryAttribute>();
-            items.Add(new ActiveDirecotryAttribute { AttributeName = "DisplayName" });         
-            items.Add(new ActiveDirecotryAttribute { AttributeName = "Mail" });
-            items.Add(new ActiveDirecotryAttribute { AttributeName = "Phones" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName = "Name" });         
+            items.Add(new ActiveDirecotryAttribute { AttributeName = "ExternalEmailAddress" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName = "MobilePhone" });
             items.Add(new ActiveDirecotryAttribute { AttributeName = "CompanyName" });
             items.Add(new ActiveDirecotryAttribute { AttributeName = "Department" });
-            items.Add(new ActiveDirecotryAttribute { AttributeName = "GivenName" });
-            items.Add(new ActiveDirecotryAttribute { AttributeName = "SurName" });
-            items.Add(new ActiveDirecotryAttribute { AttributeName = "JobTitle" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName = "LastName" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName = "FirstName" });
+            items.Add(new ActiveDirecotryAttribute { AttributeName = "Title" });
             return items;
         }
     }

@@ -15,8 +15,8 @@
     <form asp-action="Create" method="post">
         @{ await Html.RenderPartialAsync("_AppForm", Model);}
         <div class="card-footer">
-            <button type="submit" id="join_domain" class="btn btn-primary mr-2">Create</button>
-            <a asp-action="index" asp-controller="pipelines" class="btn btn-secondary">Cancel</a>
+            <button type="submit"  class="btn btn-primary mr-2">Create</button>
+            <a asp-action="index" asp-controller="officegraph" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
 </div>

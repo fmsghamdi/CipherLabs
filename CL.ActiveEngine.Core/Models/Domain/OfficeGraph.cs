@@ -22,9 +22,15 @@ namespace CL.ActiveEngine.Core.Models.Domain
         [StringLength(150,ErrorMessage ="Client id must less than 150.")]
         public string ClientID { get; set; }
 
-        [Required(ErrorMessage = "Set client secret.")]
+
         [StringLength(150, ErrorMessage = "Client secret must less than 150.")]
         public string ClientSecret { get; set; }
+
+        public string CertificateThumbprint { get; set; }
+
+        [Required(ErrorMessage ="Set orgnization name")]
+        [StringLength(200,ErrorMessage ="Orgnization name must less than 200")]
+        public string OrgnizationName { get; set; }
 
         [Required(ErrorMessage = "Set tenant id.")]
         [StringLength(150, ErrorMessage = "Tenant id must less than 150.")]

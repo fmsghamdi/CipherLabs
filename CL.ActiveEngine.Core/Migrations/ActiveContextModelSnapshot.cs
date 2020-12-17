@@ -15,33 +15,57 @@ namespace CL.ActiveEngine.Core.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "2.2.4-servicing-10062")
+                .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                .HasAnnotation("ProductVersion", "5.0.1");
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Analytics.TransactionSummary", b =>
+                {
+                    b.Property<int?>("ActionType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("MyDay")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TotalTransaction")
+                        .HasColumnType("int");
+
+                    b.ToView("WeeklySummaryView");
+                });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.ColumnAttributeMapping", b =>
                 {
                     b.Property<int>("MappingID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<string>("AttributeName");
+                    b.Property<string>("AttributeName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ColumnName");
+                    b.Property<string>("ColumnName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("DynamicType");
+                    b.Property<bool>("DynamicType")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("ItemName");
+                    b.Property<string>("ItemName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("MinLength");
+                    b.Property<int?>("MinLength")
+                        .HasColumnType("int");
 
-                    b.Property<string>("PostFix");
+                    b.Property<string>("PostFix")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Prefix");
+                    b.Property<string>("Prefix")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncDriverID")
+                        .HasColumnType("int");
 
-                    b.Property<bool>("TitleCase");
+                    b.Property<bool>("TitleCase")
+                        .HasColumnType("bit");
 
                     b.HasKey("MappingID");
 
@@ -54,19 +78,26 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncDeprovisionID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<int>("DeleteAfter");
+                    b.Property<int>("DeleteAfter")
+                        .HasColumnType("int");
 
-                    b.Property<string>("GroupList");
+                    b.Property<string>("GroupList")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("LicenseList");
+                    b.Property<string>("LicenseList")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("RemoveGroup");
+                    b.Property<bool>("RemoveGroup")
+                        .HasColumnType("bit");
 
-                    b.Property<bool>("RemoveLicense");
+                    b.Property<bool>("RemoveLicense")
+                        .HasColumnType("bit");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncDriverID")
+                        .HasColumnType("int");
 
                     b.HasKey("SyncDeprovisionID");
 
@@ -78,23 +109,31 @@ namespace CL.ActiveEngine.Core.Migrations
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionItem", b =>
                 {
                     b.Property<string>("ItemID")
-                        .ValueGeneratedOnAdd();
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<DateTime>("CratedAt");
+                    b.Property<DateTime>("CratedAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<bool>("GroupRemoved");
+                    b.Property<bool>("GroupRemoved")
+                        .HasColumnType("bit");
 
-                    b.Property<bool>("LicenseRemoved");
+                    b.Property<bool>("LicenseRemoved")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("Message");
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ModifiedAt");
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("NoOfTry");
+                    b.Property<int>("NoOfTry")
+                        .HasColumnType("int");
 
-                    b.Property<int>("SyncDeprovisionID");
+                    b.Property<int>("SyncDeprovisionID")
+                        .HasColumnType("int");
 
-                    b.Property<bool>("UserRemoved");
+                    b.Property<bool>("UserRemoved")
+                        .HasColumnType("bit");
 
                     b.HasKey("ItemID");
 
@@ -107,21 +146,29 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("LogID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<DateTime>("CreatedAt");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<bool>("GroupRemoved");
+                    b.Property<bool>("GroupRemoved")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("ItemID");
+                    b.Property<string>("ItemID")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("LicenseRemoved");
+                    b.Property<bool>("LicenseRemoved")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("Message");
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SyncDeprovisionID");
+                    b.Property<int>("SyncDeprovisionID")
+                        .HasColumnType("int");
 
-                    b.Property<bool>("UserRemoved");
+                    b.Property<bool>("UserRemoved")
+                        .HasColumnType("bit");
 
                     b.HasKey("LogID");
 
@@ -134,18 +181,23 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("DomainSettingID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
                     b.Property<string>("DelegationAccountName")
-                        .IsRequired();
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DelegationPassword")
-                        .IsRequired();
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DomainName")
-                        .IsRequired();
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("JoinDate");
+                    b.Property<DateTime>("JoinDate")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("DomainSettingID");
 
@@ -156,26 +208,39 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("OfficeGraphID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
                     b.Property<string>("AppDescription")
-                        .HasMaxLength(500);
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("AppName")
                         .IsRequired()
-                        .HasMaxLength(50);
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CertificateThumbprint")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ClientID")
                         .IsRequired()
-                        .HasMaxLength(150);
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("ClientSecret")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("OrgnizationName")
                         .IsRequired()
-                        .HasMaxLength(150);
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("TenantID")
                         .IsRequired()
-                        .HasMaxLength(150);
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.HasKey("OfficeGraphID");
 
@@ -186,14 +251,18 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("PipelineDefinitionID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<string>("PipeLineDescription");
+                    b.Property<string>("PipeLineDescription")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PipelineName")
-                        .IsRequired();
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SyncDriverID");
+                    b.Property<int?>("SyncDriverID")
+                        .HasColumnType("int");
 
                     b.HasKey("PipelineDefinitionID");
 
@@ -206,13 +275,17 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("PipelineDriverID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<DateTime>("CreatedAt");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("PipelineDefinitionID");
+                    b.Property<int>("PipelineDefinitionID")
+                        .HasColumnType("int");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncDriverID")
+                        .HasColumnType("int");
 
                     b.HasKey("PipelineDriverID");
 
@@ -227,24 +300,33 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("PipelineTaskID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<int>("CallWhen");
+                    b.Property<int>("CallWhen")
+                        .HasColumnType("int");
 
-                    b.Property<int>("ContentType");
+                    b.Property<int>("ContentType")
+                        .HasColumnType("int");
 
-                    b.Property<int>("DefinitionID");
+                    b.Property<int>("DefinitionID")
+                        .HasColumnType("int");
 
-                    b.Property<string>("PayLoad");
+                    b.Property<string>("PayLoad")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Script");
+                    b.Property<string>("Script")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Secret");
+                    b.Property<string>("Secret")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("TaksType");
+                    b.Property<int>("TaksType")
+                        .HasColumnType("int");
 
                     b.Property<string>("TaskName")
-                        .IsRequired();
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("PipelineTaskID");
 
@@ -257,21 +339,29 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("TaskOutputID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<string>("Body");
+                    b.Property<string>("Body")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreateAt");
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("Duration");
+                    b.Property<string>("Duration")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ItemID");
+                    b.Property<string>("ItemID")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Message");
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PipelineTaskID");
+                    b.Property<int>("PipelineTaskID")
+                        .HasColumnType("int");
 
-                    b.Property<int>("TaskStatus");
+                    b.Property<int>("TaskStatus")
+                        .HasColumnType("int");
 
                     b.HasKey("TaskOutputID");
 
@@ -284,23 +374,32 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("TaskQueueID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<DateTime>("CreatedAt");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("ItemID");
+                    b.Property<string>("ItemID")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Message");
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("NoOfRetry");
+                    b.Property<int?>("NoOfRetry")
+                        .HasColumnType("int");
 
-                    b.Property<int>("PipelineTaskID");
+                    b.Property<int>("PipelineTaskID")
+                        .HasColumnType("int");
 
-                    b.Property<int>("QueueStatus");
+                    b.Property<int>("QueueStatus")
+                        .HasColumnType("int");
 
-                    b.Property<bool?>("Resolve");
+                    b.Property<bool?>("Resolve")
+                        .HasColumnType("bit");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncDriverID")
+                        .HasColumnType("int");
 
                     b.HasKey("TaskQueueID");
 
@@ -315,55 +414,80 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncDriverID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<int?>("ConstraintOption");
+                    b.Property<int?>("ConstraintOption")
+                        .HasColumnType("int");
 
-                    b.Property<int?>("DataSourceID");
+                    b.Property<int?>("DataSourceID")
+                        .HasColumnType("int");
 
-                    b.Property<int>("DbType");
+                    b.Property<int>("DbType")
+                        .HasColumnType("int");
 
-                    b.Property<int?>("DomainSourceID");
+                    b.Property<int?>("DomainSourceID")
+                        .HasColumnType("int");
 
-                    b.Property<int?>("DomainSourceType");
+                    b.Property<int?>("DomainSourceType")
+                        .HasColumnType("int");
 
-                    b.Property<DateTime?>("LastRun");
+                    b.Property<DateTime?>("LastRun")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("OUName");
+                    b.Property<string>("OUName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("OrderByName");
+                    b.Property<string>("OrderByName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PKName");
+                    b.Property<string>("PKName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Password");
+                    b.Property<string>("Password")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PasswordFixedValue");
+                    b.Property<string>("PasswordFixedValue")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PasswordSuffix");
+                    b.Property<string>("PasswordSuffix")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PasswordSuffixValue");
+                    b.Property<string>("PasswordSuffixValue")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PasswordType");
+                    b.Property<int>("PasswordType")
+                        .HasColumnType("int");
 
-                    b.Property<DateTime?>("RunAt");
+                    b.Property<DateTime?>("RunAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("Scheduling");
+                    b.Property<int>("Scheduling")
+                        .HasColumnType("int");
 
-                    b.Property<string>("SyncDescription");
+                    b.Property<string>("SyncDescription")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("SyncItemTypeOption");
+                    b.Property<int?>("SyncItemTypeOption")
+                        .HasColumnType("int");
 
-                    b.Property<string>("SyncName");
+                    b.Property<string>("SyncName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SyncStatus");
+                    b.Property<int>("SyncStatus")
+                        .HasColumnType("int");
 
-                    b.Property<int?>("SyncType");
+                    b.Property<int?>("SyncType")
+                        .HasColumnType("int");
 
-                    b.Property<string>("TableName");
+                    b.Property<string>("TableName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("ToRun");
+                    b.Property<DateTime?>("ToRun")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("UpdateChekerName");
+                    b.Property<string>("UpdateChekerName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("SyncDriverID");
 
@@ -376,23 +500,32 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncEventID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<bool>("Activate");
+                    b.Property<bool>("Activate")
+                        .HasColumnType("bit");
 
-                    b.Property<DateTime>("CreatedAt");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("CreatedBy");
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EventDiscription");
+                    b.Property<string>("EventDiscription")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EventName");
+                    b.Property<string>("EventName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EventPath");
+                    b.Property<string>("EventPath")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("NameSpace");
+                    b.Property<string>("NameSpace")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncDriverID")
+                        .HasColumnType("int");
 
                     b.HasKey("SyncEventID");
 
@@ -405,21 +538,29 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncLogID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<int>("ActionType");
+                    b.Property<int>("ActionType")
+                        .HasColumnType("int");
 
-                    b.Property<DateTime>("CreateAt");
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("Data");
+                    b.Property<string>("Data")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Exception");
+                    b.Property<string>("Exception")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ItemID");
+                    b.Property<string>("ItemID")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Message");
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SyncTransactionID");
+                    b.Property<int>("SyncTransactionID")
+                        .HasColumnType("int");
 
                     b.HasKey("SyncLogID");
 
@@ -432,21 +573,29 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncTimerID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<bool>("Activate");
+                    b.Property<bool>("Activate")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("AssemblyName");
+                    b.Property<string>("AssemblyName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("RunAt");
+                    b.Property<DateTime?>("RunAt")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("Scheduling");
+                    b.Property<int>("Scheduling")
+                        .HasColumnType("int");
 
-                    b.Property<string>("TimerDescription");
+                    b.Property<string>("TimerDescription")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TimerName");
+                    b.Property<string>("TimerName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TimerPath");
+                    b.Property<string>("TimerPath")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("SyncTimerID");
 
@@ -457,19 +606,26 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncTransactionID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<int>("CurrentPage");
+                    b.Property<int>("CurrentPage")
+                        .HasColumnType("int");
 
-                    b.Property<int>("SyncDriverID");
+                    b.Property<int>("SyncDriverID")
+                        .HasColumnType("int");
 
-                    b.Property<DateTime?>("SyncFinished");
+                    b.Property<DateTime?>("SyncFinished")
+                        .HasColumnType("datetime2");
 
-                    b.Property<bool?>("SyncInstant");
+                    b.Property<bool?>("SyncInstant")
+                        .HasColumnType("bit");
 
-                    b.Property<int>("SyncMode");
+                    b.Property<int>("SyncMode")
+                        .HasColumnType("int");
 
-                    b.Property<DateTime?>("SyncStarted");
+                    b.Property<DateTime?>("SyncStarted")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("SyncTransactionID");
 
@@ -482,30 +638,42 @@ namespace CL.ActiveEngine.Core.Migrations
                 {
                     b.Property<int>("SyncDataSourceID")
                         .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
 
-                    b.Property<string>("BaseAddress");
+                    b.Property<string>("BaseAddress")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DataSourceName")
-                        .IsRequired();
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DatabaseName");
+                    b.Property<string>("DatabaseName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DbType");
+                    b.Property<int>("DbType")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Description");
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<short?>("IntegratedSecurity");
+                    b.Property<short?>("IntegratedSecurity")
+                        .HasColumnType("smallint");
 
-                    b.Property<string>("Password");
+                    b.Property<string>("Password")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("SecureToken");
+                    b.Property<string>("SecureToken")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ServerName");
+                    b.Property<string>("ServerName")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TnsConnection");
+                    b.Property<string>("TnsConnection")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserName");
+                    b.Property<string>("UserName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("SyncDataSourceID");
 
@@ -517,7 +685,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany("ColumnAttributeMappings")
                         .HasForeignKey("SyncDriverID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncDriver");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", b =>
@@ -525,7 +696,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncDriver");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionItem", b =>
@@ -533,7 +707,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", "SyncDeprovision")
                         .WithMany()
                         .HasForeignKey("SyncDeprovisionID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncDeprovision");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovisionLog", b =>
@@ -541,12 +718,15 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Deprovision.SyncDeprovision", "SyncDeprovision")
                         .WithMany()
                         .HasForeignKey("SyncDeprovisionID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncDeprovision");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
                 {
-                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver")
+                    b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", null)
                         .WithMany("PipelineDefinitions")
                         .HasForeignKey("SyncDriverID");
                 });
@@ -556,12 +736,18 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
                         .WithMany("PipelineDefinitionDrivers")
                         .HasForeignKey("PipelineDefinitionID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PipelineDefinition");
+
+                    b.Navigation("SyncDriver");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", b =>
@@ -569,7 +755,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", "PipelineDefinition")
                         .WithMany("PipeLineTasks")
                         .HasForeignKey("DefinitionID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PipelineDefinition");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTaskOutput", b =>
@@ -577,7 +766,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", "PipelineTask")
                         .WithMany()
                         .HasForeignKey("PipelineTaskID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PipelineTask");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineTaskQueue", b =>
@@ -585,12 +777,18 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Pipeline.PipelineTask", "PipelineTask")
                         .WithMany()
                         .HasForeignKey("PipelineTaskID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PipelineTask");
+
+                    b.Navigation("SyncDriver");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
@@ -598,6 +796,8 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.Synchronize.SyncDataSource", "SyncDataSource")
                         .WithMany()
                         .HasForeignKey("DataSourceID");
+
+                    b.Navigation("SyncDataSource");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncEvent", b =>
@@ -605,7 +805,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncDriver");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncLog", b =>
@@ -613,7 +816,10 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncTransaction", "SyncTransaction")
                         .WithMany()
                         .HasForeignKey("SyncTransactionID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncTransaction");
                 });
 
             modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncTransaction", b =>
@@ -621,7 +827,24 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.HasOne("CL.ActiveEngine.Core.Models.SyncDriver", "SyncDriver")
                         .WithMany()
                         .HasForeignKey("SyncDriverID")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SyncDriver");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.Pipeline.PipelineDefinition", b =>
+                {
+                    b.Navigation("PipelineDefinitionDrivers");
+
+                    b.Navigation("PipeLineTasks");
+                });
+
+            modelBuilder.Entity("CL.ActiveEngine.Core.Models.SyncDriver", b =>
+                {
+                    b.Navigation("ColumnAttributeMappings");
+
+                    b.Navigation("PipelineDefinitions");
                 });
 #pragma warning restore 612, 618
         }

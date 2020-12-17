@@ -33,10 +33,15 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             if (!ModelState.IsValid)
                 return View(officeGraph);
+
+            if (!ContainCertificatOrKey(officeGraph))
+                return View(officeGraph);
             _context.OfficeGraphs.Add(officeGraph);
             await _context.SaveChangesAsync();
             return RedirectToAction("index", "officegraph");
         }
+
+       
 
         public async Task<IActionResult> Edit(int id)
         {
@@ -51,6 +56,8 @@ namespace CL.ActiveEngine.Web.Controllers
         {
             if (!ModelState.IsValid)
                 return View(newOfficeApp);
+            if (!ContainCertificatOrKey(newOfficeApp))
+                return View(newOfficeApp);
             var officeApp = await _context.OfficeGraphs
                 .Where(app => app.OfficeGraphID == id)
                 .FirstOrDefaultAsync();
@@ -61,9 +68,19 @@ namespace CL.ActiveEngine.Web.Controllers
             officeApp.ClientID = newOfficeApp.ClientID;
             officeApp.ClientSecret = newOfficeApp.ClientSecret;
             officeApp.TenantID = newOfficeApp.TenantID;
+            officeApp.OrgnizationName = newOfficeApp.OrgnizationName;
             _context.Entry(officeApp).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return RedirectToAction("index", "officegraph");
+        }
+        private bool ContainCertificatOrKey(OfficeGraph officeGraph)
+        {
+           if(string.IsNullOrEmpty(officeGraph.ClientSecret) && string.IsNullOrEmpty(officeGraph.CertificateThumbprint))
+            {
+                ModelState.AddModelError("", "Set at least secret key or certificate thumbprint!");
+                return false;
+            }
+            return true;
         }
         public async Task<IActionResult> Delete(int id)
         {
