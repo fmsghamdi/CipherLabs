@@ -69,6 +69,7 @@ namespace CL.ActiveEngine.Web.Controllers
             officeApp.ClientSecret = newOfficeApp.ClientSecret;
             officeApp.TenantID = newOfficeApp.TenantID;
             officeApp.OrgnizationName = newOfficeApp.OrgnizationName;
+            officeApp.CertificateThumbprint = newOfficeApp.CertificateThumbprint;
             _context.Entry(officeApp).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return RedirectToAction("index", "officegraph");

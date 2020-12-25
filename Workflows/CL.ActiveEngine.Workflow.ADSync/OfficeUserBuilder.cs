@@ -13,6 +13,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Management.Automation;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
@@ -26,7 +27,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         User user;
         OrgContact contact;
         string userPrincipalName = "userprincipalname";
-        string contactMail = "mail";
+        string contactMail = "externalemailaddress";
         string emailID;
         bool userUpdate = false;
         public async Task CreateUserAsync(Dictionary<string, BasicData> mapperList,
@@ -55,7 +56,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     taskService.ClearTask();
                     var basicData = mapKey.Value;
                     basicData.ItemID = mapKey.Key;
-                    emailID = basicData.Items.Where(i => i.AttributeName.ToLower() == userPrincipalName)
+                    emailID = basicData.Items
+                        .Where(i => i.AttributeName.ToLower() == userPrincipalName)
                         .Select(s => s.ColumnValue).FirstOrDefault();
 
                     var userFilter = await graphClient.Users.Request()
@@ -254,7 +256,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
            SyncTransaction syncTransaction,
             ITaskService taskService,
            IBackgroundTaskQueue taskQueue,
-           IServiceProvider services)
+           IServiceProvider services, string Thumbprint, string appID, string orgName)
         {
 
             //Load tasks from task manager
@@ -267,9 +269,20 @@ namespace CL.ActiveEngine.Workflow.ADSync
             try
             {
 
-
+                //Create powershell script
+                var ps = PowerShell.Create();
+                //Connect to exchange online 
+                ps.AddCommand("Connect-ExchangeOnline")
+                                .AddParameter("CertificateThumbPrint", Thumbprint)
+                                .AddParameter("AppID", appID)
+                                .AddParameter("Organization", $"{orgName}.onmicrosoft.com");
+                //ps.Invoke();
                 foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                 {
+
+
+
+
                     //Clear task list result to prevent duplication
                     taskService.ClearTask();
                     var basicData = mapKey.Value;
@@ -280,27 +293,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     var userFilter = await graphClient.Contacts.Request()
                          .Filter($"startswith(mail, '{emailID}')")
                          .GetAsync();
-                    var contacts = new Contact
-                    {
-                        GivenName = "Naji",
-                        Surname = "Ahmed",
-                        EmailAddresses = new List<EmailAddress>()
-                    {
-                    new EmailAddress
-                    {
-                        Address = "amd.naji@outlook.com",
-                        Name = "Ahmed Naji"
-                    }
-                        },
-                        BusinessPhones = new List<String>()
-                        {
-                            "966557758745"
-                        }
-                    };
 
-                  var xx=  await graphClient.Users["ahmed@thecipherlabs.com"].Contacts
-                        .Request()
-                        .AddAsync(contacts);
                     if (userFilter.Count() > 0)
                         contact = userFilter[0];
                     //Grouping itemlist
@@ -324,7 +317,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         {
                             //run task
                             var startDateTask = DateTime.Now;
-
                             var taskResult = await taskService.GetInsertingTasksAsync(taskList, mapKey.Key, itemlist);
                             if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                             {
@@ -354,35 +346,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                             }
 
-                            //foreach (var item in itemlist)
-                            //{  }
-                            //To Do ::: CReate Code
-                            //var user = BuildOfficeUser(itemlist);
-                            ////Set extra option of user
-                            //user.AccountEnabled = true;
-                            //user.MailNickname = "Synk-User"; //user.DisplayName.Replace(' ').Replace('-'); //Need to verifiy
-                            //user.PasswordProfile = new PasswordProfile
-                            //{
-                            //    ForceChangePasswordNextSignIn = false,
-                            //    Password = basicData.Password
-                            //};
-                            //AssignedLicense license = new AssignedLicense();
-                            //license.SkuId = new Guid("94763226-9b3c-4e75-a931-5c89701abe66");
-                            //license.l
-                            //var licenseList = new List<AssignedLicense>();
-                            //licenseList.Add(license);
-                            //// user.AssignedLicenses = licenseList;
-                            //Save user to office 365;                          
-                            contact = new OrgContact();
-                            contact.Mail = emailID;
-                            var createdUser = await graphClient
-                               .Contacts
-                                .Request()
-                                .AddAsync(contact);
-                            //createdUser = await graphClient.Users[createdUser.Id]
-                            //         .AssignLicense(licenseList, new List<Guid>())
-                            //         .Request()
-                            //         .PostAsync();
+                            var mail = SetExtraData(itemlist);
+
+                            ps.AddScript(mail);
+                            var resul = ps.Invoke();
+
                             //Added background service after check if there is an exist service
                             if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
                             {   //Log Async Job for pipeline if exist only inserted
@@ -404,39 +372,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     else
                     {
                         //1- Get data reflection
-                        var props = user.GetType()
-                            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                            .Select(prop => new
-                            {
-                                prop.Name,
-                                Value = prop.GetValue(user)
-                            }).ToList();
-                        //2-Get loop through items
-                        List<ItemSuccessResultViewModel> itemResult = new List<ItemSuccessResultViewModel>();
-                        foreach (var item in itemlist)
-                        {
-                            var prop = props.Where(p => p.Name.ToLower() == item.AttributeName.ToLower()).FirstOrDefault();
-                            if (prop.Value == null && item.ItemValue != null) //Mean update happend
-                            {
-                                userUpdate = true;
-                                itemResult.Add(new ItemSuccessResultViewModel
-                                {
-                                    AttributeName = item.AttributeName,
-                                    OldAttributeValue = null,
-                                    NewAttributeValue = item.ItemValue
-                                });
-                            }
-                            if (prop.Value.ToString().ToLower() != item.ItemValue.ToLower())
-                            {
-                                userUpdate = true;
-                                itemResult.Add(new ItemSuccessResultViewModel
-                                {
-                                    AttributeName = item.AttributeName,
-                                    OldAttributeValue = prop.Value.ToString(),
-                                    NewAttributeValue = item.ItemValue
-                                });
-                            }
-                        }
+                        var script = BuildContactUpdateScript(emailID, itemlist);
+                        var contactResult = await ps.AddScript(script).InvokeAsync();
+                        userUpdate = CompareContactData(contactResult, itemlist);
                         //Check if userupdated
                         if (!userUpdate)
                             continue; //Exist the current itration
@@ -461,16 +399,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             itemlist.Clear();//clear the old values
                             itemlist = taskResult.Item.DataItem.Items.ToList();
                         }
-                        //Save the values
-                        user = BuildOfficeUser(itemlist);
-                        //remove user princile name
-                        user.UserPrincipalName = null;
-                        emailID = itemlist.Where(item => item.AttributeName.ToLower() == userPrincipalName)
-                            .Select(item => item.ItemValue).FirstOrDefault();
-                        //Update user on office 365
-                        await graphClient.Users[emailID]
-                            .Request()
-                            .UpdateAsync(user);
+                        //Save the values                   
+                        var finalUpdateScript = BuildFinalContactUpdateScript(emailID, itemlist);
+                        var result = await ps.AddScript(finalUpdateScript).InvokeAsync();
 
                         //Run the background process
                         if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
@@ -481,12 +412,78 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     }
 
                 }
+                ps.AddScript("Disconnect-ExchangeOnline");
+                ps.Invoke();
             }
             catch (Exception ex)
             {
 
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
+        }
+
+        private string BuildFinalContactUpdateScript(string emailID, List<Item> itemlist)
+        {
+            string script = $"Set-Contact -Identity {emailID}";
+            StringBuilder attributeBuilder = new StringBuilder();
+            attributeBuilder.Append(script);
+            foreach (var item in itemlist)
+            {
+                if (item.AttributeName.ToLower() != "ExternalEmailAddress".ToLower())
+                    attributeBuilder.Append($" -{item.AttributeName} \"{item.ItemValue}\" ");
+            }
+            return attributeBuilder.ToString();
+        }
+
+        private bool CompareContactData(PSDataCollection<PSObject> contactResult, List<Item> itemlist)
+        {
+            var psObject = contactResult.FirstOrDefault();
+            var userUpdate = false;
+            foreach (var item in itemlist)
+            {
+                var prop = psObject.Properties[item.AttributeName.ToLower()];
+                if (prop.Value?.ToString() != item.ItemValue)
+                {
+                    userUpdate = true;
+                    break;
+                }
+
+            }
+            return userUpdate;
+        }
+
+        private string BuildContactUpdateScript(string emailID, List<Item> itemlist)
+        {
+
+            var attributeList = itemlist
+                .Where(item => item.ItemName.ToLower() != "externalemailaddress")
+                .Select(item => item.AttributeName.ToLower())
+                .ToArray();
+            var editScript = $"Get-Contact -Identity \"{emailID}\" | select {string.Join(",", attributeList)}";
+            return editScript;
+
+        }
+
+        private string SetExtraData(List<Item> contactData)
+        {
+
+            var contactName = contactData
+                .Where(item => item.AttributeName.ToLower() == "name")
+                .Select(item => item.ItemValue).FirstOrDefault();
+            var contactEmail = contactData
+              .Where(i => i.AttributeName.ToLower() == "externalemailaddress")
+              .Select(i => i.ItemValue).FirstOrDefault();
+
+            string mail = $"New-MailContact -Name \"{contactName}\" -ExternalEmailAddress \"{contactEmail}\"";
+
+            StringBuilder contactBuilder = new StringBuilder();
+            contactBuilder.Append(mail);
+            //var attributeList = contactData.Where(i => i.AttributeName != "" && i.AttributeName != "")
+            //    .Select(i => new { i.ItemValue, i.AttributeName }).ToList();
+            //foreach (var attr in attributeList)
+            //    contactBuilder.Append($"-{attr.AttributeName} \"{attr.ItemValue}\" ");
+
+            return contactBuilder.ToString();
         }
 
         private User BuildOfficeUser(List<Item> itemlist)
@@ -590,5 +587,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
             }
         }
+
     }
 }

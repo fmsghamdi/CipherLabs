@@ -89,7 +89,14 @@
     </Reference>
     <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.ValueTuple.4.5.0\lib\net461\System.ValueTuple.dll</HintPath>
-    </Reference>   
+    </Reference>
+    <PackageReference Include="Microsoft.PowerShell.Commands.Diagnostics" Version="7.1.0" />
+    <PackageReference Include="Microsoft.PowerShell.Commands.Management" Version="7.1.0" />
+    <PackageReference Include="Microsoft.PowerShell.Commands.Utility" Version="7.1.0" />
+    <PackageReference Include="Microsoft.PowerShell.ConsoleHost" Version="7.1.0" />
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.1.0" />
+    <PackageReference Include="Microsoft.WSMan.Management" Version="7.1.0" />
+    <PackageReference Include="System.Management.Automation" Version="7.1.0" />
   </ItemGroup>  
   <ItemGroup>
     <ProjectReference Include="..\..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj">

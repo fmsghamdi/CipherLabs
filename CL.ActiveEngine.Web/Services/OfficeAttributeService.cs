@@ -40,6 +40,6 @@ namespace CL.ActiveEngine.Web.Services
             items.Add(new ActiveDirecotryAttribute { AttributeName = "FirstName" });
             items.Add(new ActiveDirecotryAttribute { AttributeName = "Title" });
             return items;
-        }
+        }       
     }
 }

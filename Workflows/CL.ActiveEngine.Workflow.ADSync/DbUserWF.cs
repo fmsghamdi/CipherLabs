@@ -206,7 +206,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             {
                                 await officeUser.CreateContactAsync(mapperList, _graphClient
                                      , _context, transaction,
-                                     _taskService, _taskQueue, _service);
+                                     _taskService, _taskQueue, _service,
+                                     appSetting.CertificateThumbprint,
+                                     appSetting.ClientID,
+                                     appSetting.OrgnizationName);
                             }
 
                         }
