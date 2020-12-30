@@ -271,12 +271,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 //Create powershell script
                 var ps = PowerShell.Create();
+                //disconnect any connection first
+               //await ps.AddScript("Disconnect-ExchangeOnline").InvokeAsync();
                 //Connect to exchange online 
                 ps.AddCommand("Connect-ExchangeOnline")
                                 .AddParameter("CertificateThumbPrint", Thumbprint)
                                 .AddParameter("AppID", appID)
-                                .AddParameter("Organization", $"{orgName}.onmicrosoft.com");
-                //ps.Invoke();
+                                .AddParameter("Organization", $"{orgName}.onmicrosoft.com");       
                 foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                 {
 
@@ -349,7 +350,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             var mail = SetExtraData(itemlist);
 
                             ps.AddScript(mail);
-                            var resul = ps.Invoke();
+                            var resul = ps.InvokeAsync();
 
                             //Added background service after check if there is an exist service
                             if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
@@ -413,7 +414,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 }
                 ps.AddScript("Disconnect-ExchangeOnline");
-                ps.Invoke();
+                await ps.InvokeAsync();
+                ps.Runspace.Close();
+                ps.Dispose();
             }
             catch (Exception ex)
             {
@@ -439,6 +442,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         {
             var psObject = contactResult.FirstOrDefault();
             var userUpdate = false;
+            itemlist = itemlist.Where(item => item.AttributeName.ToLower() != "ExternalEmailAddress".ToLower()).ToList();
             foreach (var item in itemlist)
             {
                 var prop = psObject.Properties[item.AttributeName.ToLower()];

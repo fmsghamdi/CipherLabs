@@ -254,7 +254,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 driver.ToRun = null;
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
-          //  await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
         }
 
         /// <summary>
