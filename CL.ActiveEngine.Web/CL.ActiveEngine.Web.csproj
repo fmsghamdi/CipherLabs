@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Controllers\EventsController.cs" />
     <Compile Remove="Data\ActiveContext.cs" />
   </ItemGroup>
 
