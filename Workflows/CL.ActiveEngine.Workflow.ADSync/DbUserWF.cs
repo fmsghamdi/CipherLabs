@@ -53,7 +53,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
             //Define Password generator
             var generator = PasswordFactory.CreatePasswordGenerator();
             //Check the driver status
-            var driverList = await _context.SyncDrivers.Include(s => s.SyncDataSource)
+            var driverList = await _context
+                .SyncDrivers.Include(s => s.SyncDataSource)
                 .Where(s => s.SyncStatus == SyncStatus.Running)
                 .AsNoTracking()
                 .ToListAsync();
