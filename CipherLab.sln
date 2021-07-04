@@ -11,8 +11,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.AD.Jobs", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Utility", "CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj", "{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Workflow.ADSync", "Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj", "{D37A5685-12F1-4B29-8F80-A33A0A02F556}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.Entity.SyncAD", "CL.Entity.SyncAD\CL.Entity.SyncAD.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UI", "UI", "{37AB4361-77BC-4B5E-97E7-ED516104655D}"
@@ -37,6 +35,8 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "UI", "UI\", "{2B5130EA-BD21
 		VWDPort = "57980"
 	EndProjectSection
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Identity.Management", "Synk.Identity.Management\Synk.Identity.Management.csproj", "{4A754FFC-17E5-4532-8E50-70417688ADEB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,10 +59,6 @@ Global
 		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -71,6 +67,10 @@ Global
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Release|Any CPU.ActiveCfg = Debug|Any CPU
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
