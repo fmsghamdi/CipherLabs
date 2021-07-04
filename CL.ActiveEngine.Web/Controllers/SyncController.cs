@@ -77,7 +77,10 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.SyncItemTypeOption = syncDriver.SyncItemTypeOption;
             driver.DomainSourceType = syncDriver.DomainSourceType;
             if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
+            {
                 driver.DomainSourceID = syncDriver.ADDomainID;
+                driver.SyncItemTypeOption = SyncItemTypeOption.User;
+            }
             else
             {
                 driver.DomainSourceID = syncDriver.OfficeAppID;
