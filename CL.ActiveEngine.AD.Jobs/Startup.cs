@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Synk.Identity.Management.Automation;
 
 namespace CL.ActiveEngine.AD.Jobs
 {
@@ -40,7 +41,7 @@ namespace CL.ActiveEngine.AD.Jobs
             services.AddHttpClient<ITaskService, TaskWriterService>();
             services.AddHttpClient<IApiReaderService, ApiReaderService>();
             services.AddScoped<IQueueService, TaskQueueService>();
-            services.AddScoped(typeof(DbUserWF));
+            services.AddScoped(typeof(UserProvisioning));
             //Add Context to read the data
             //services.AddActiveEngineContext    
             //services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
