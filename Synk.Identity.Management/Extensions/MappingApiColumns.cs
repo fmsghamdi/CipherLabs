@@ -32,7 +32,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
 
             }
         }
-        public static Tuple<Dictionary<string, BasicData>, object, object>
+        public static Tuple<Dictionary<string, BasicData>>
             MapColumn(this string content,
            IEnumerable<ColumnAttributeMapping> syncColumns,
            SyncDriver driver,
@@ -43,10 +43,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
             BasicData basicData = new BasicData();
             basicData.Items = new List<DbMapperAD>();
             MapItem(item, syncColumns, basicData, generator, driver, mapperList);
-            //Adding Create/update date
-            var entryDate = GetValue(item, driver.OrderByName);
-            var updateDate = GetValue(item, driver.UpdateChekerName);
-            return new Tuple<Dictionary<string, BasicData>, object, object>(mapperList, entryDate, updateDate);
+            //Adding Create/update date           
+            return new Tuple<Dictionary<string, BasicData>>(mapperList);
         }
         public static void MapItem(JObject item,
             IEnumerable<ColumnAttributeMapping> syncColumns, BasicData basicData,
@@ -133,17 +131,17 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
 
             basicData.Items = new List<DbMapperAD>();
 
-            //Added Entry Date
+            ////Added Entry Date
             DbMapperAD map = new DbMapperAD();
-            map.ColumnName = driver.OrderByName;
-            map.ColumnValue = GetValue(jsonItem, driver.OrderByName);
+            //map.ColumnName = driver.OrderByName;
+            //map.ColumnValue = GetValue(jsonItem, driver.OrderByName);
 
-            basicData.Items.Add(map);
-            //Added update date
-            map = new DbMapperAD();
-            map.ColumnName = driver.UpdateChekerName;
-            map.ColumnValue = GetValue(jsonItem, driver.UpdateChekerName);
-            basicData.Items.Add(map);
+            //basicData.Items.Add(map);
+            ////Added update date
+            //map = new DbMapperAD();
+            //map.ColumnName = driver.UpdateChekerName;
+            //map.ColumnValue = GetValue(jsonItem, driver.UpdateChekerName);
+            //basicData.Items.Add(map);
 
             foreach (var column in syncColumns)
             {
@@ -189,17 +187,14 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
             }
             return itemValid;
         }
-        public static List<ItemData> MapFindColumns(this string content, int syncID, string itemName,
-            string createdAt, string updateAt)
+        public static List<ItemData> MapFindColumns(this string content, int syncID, string itemName)
         {
             var result = JArray.Parse(content).Children<JObject>();
             var itemList = new List<ItemData>();
             foreach (var item in result)
             {
                 var data = new ItemData();
-                data.SyncDriverID = syncID;
-                data.CreatedAt = GetValueDate(item, createdAt);
-                data.UpdatedAt = GetValueDate(item, updateAt);
+                data.SyncDriverID = syncID;               
                 data.ItemName = itemName.ToUpper();
                 data.ItemValue = GetValue(item, itemName);
                 itemList.Add(data);
@@ -212,7 +207,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Extensions
         }
         private static DateTime? GetValueDate(JObject item, string columnName)
         {
-            var itemVal= item.GetValue(columnName, StringComparison.OrdinalIgnoreCase)?.Value<DateTime?>();
+            var itemVal = item.GetValue(columnName, StringComparison.OrdinalIgnoreCase)?.Value<DateTime?>();
             return itemVal;
         }
 

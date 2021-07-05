@@ -254,8 +254,8 @@ namespace CL.ActiveEngine.Web.Controllers
 
             driver.Scheduling = setting.Scheduling;
             driver.PKName = setting.PKName;
-            driver.OrderByName = setting.OrderByName;
-            driver.UpdateChekerName = setting.UpdateChecker;
+            //driver.OrderByName = setting.OrderByName;
+            //driver.UpdateChekerName = setting.UpdateChecker;
             //driver.PasswordType = setting.PasswordType;
             //driver.PasswordSuffix = setting.PasswordSuffix;
             //driver.PasswordSuffixValue = setting.PasswordSuffixValue;

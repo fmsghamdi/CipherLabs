@@ -21,7 +21,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
         {
             _context = context;
         }
-        public async Task<(object entryDate, object updateDate)> StartItemMapAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command, IPassword generator, bool runAsJob = true)
+        public async Task StartItemMapAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command, IPassword generator, bool runAsJob = true)
         {
             using (var reader = await command.ExecuteReaderAsync())
             {
@@ -113,12 +113,9 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         //basicData.Items.Add(map);
 
                         mapperList.Add(reader[driver.PKName].ToString(), basicData);
-                        if (!runAsJob) //If run from job no need for entryDate and editDate
-                            return (reader[driver.OrderByName], reader[driver.UpdateChekerName]);
-                    }
 
+                    }
                 }
-                return (null, null);
             }
         }
         public async Task<List<string>> StartItemDeprovisionAsync(string itemID, DbCommand command)

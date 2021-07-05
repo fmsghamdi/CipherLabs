@@ -51,8 +51,6 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     s.SyncDataSource.DbType,
                     s.SyncDataSource.BaseAddress,
-                    s.OrderByName,
-                    s.UpdateChekerName,
                     s.PKName,
                     s.TableName,
                     s.SyncDataSource,
@@ -65,8 +63,7 @@ namespace CL.ActiveEngine.Web.Controllers
             {
                 var result = await _apiReader.Query(syncDriver.BaseAddress, syncDriver.TableName,
                     query.ItemName, query.KeyWord);
-                data = result.MapFindColumns(syncDriver.SyncDriverID, query.ItemName,
-                    syncDriver.OrderByName, syncDriver.UpdateChekerName);
+                data = result.MapFindColumns(syncDriver.SyncDriverID, query.ItemName);
             }
             else
             {
@@ -78,7 +75,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     {
                         //3- Define View
                         var findView = DbFactory.CreateSchemaView(syncDriver.SyncDataSource.DbType).FindItemByLikeView;
-                        command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.OrderByName, syncDriver.UpdateChekerName, syncDriver.TableName, query.ItemName, query.KeyWord.Trim());
+                        command.CommandText = string.Format(findView, syncDriver.PKName, syncDriver.TableName, query.ItemName, query.KeyWord.Trim());
                         //command.CommandText = "select top 20 EMPLOYEE_ID,ENTRY_DATE,UPDATE_DATE from Staff_View where EMPLOYEE_ID  =4340643";
 
                         //Get Parameter provider                                      
@@ -90,9 +87,7 @@ namespace CL.ActiveEngine.Web.Controllers
                             data.Add(new ItemData
                             {
                                 ItemName = syncDriver.PKName,
-                                ItemValue = reader[syncDriver.PKName].ToString(),
-                                CreatedAt = reader[syncDriver.OrderByName] as DateTime?,
-                                UpdatedAt = reader[syncDriver.UpdateChekerName] as DateTime?,
+                                ItemValue = reader[syncDriver.PKName].ToString(),                              
                                 SyncDriverID = query.SyncName
 
 
@@ -122,10 +117,8 @@ namespace CL.ActiveEngine.Web.Controllers
                 .ToListAsync();
             var noDuplicatColumns = new List<string>();
             //Add main columns
-            noDuplicatColumns.AddRange(syncColumns.Select(c => c.ColumnName));
-            noDuplicatColumns.Add(syncDriver.OrderByName);
+            noDuplicatColumns.AddRange(syncColumns.Select(c => c.ColumnName));            
             noDuplicatColumns.Add(syncDriver.PKName);
-            noDuplicatColumns.Add(syncDriver.UpdateChekerName);
             var columnlist = string.Join(",", noDuplicatColumns.GroupBy(c => c).Select(c => c.First()).ToList());
 
             //Declare BasicItem
@@ -165,15 +158,15 @@ namespace CL.ActiveEngine.Web.Controllers
 
                             //Added Entry Date
                             DbMapperAD map = new DbMapperAD();
-                            map.ColumnName = syncDriver.OrderByName;
-                            map.ColumnValue = reader[syncDriver.OrderByName];
+                            //map.ColumnName = syncDriver.OrderByName;
+                            //map.ColumnValue = reader[syncDriver.OrderByName];
 
-                            basicData.Items.Add(map);
-                            //Added update date
-                            map = new DbMapperAD();
-                            map.ColumnName = syncDriver.UpdateChekerName;
-                            map.ColumnValue = reader[syncDriver.UpdateChekerName];
-                            basicData.Items.Add(map);
+                            //basicData.Items.Add(map);
+                            ////Added update date
+                            //map = new DbMapperAD();
+                            //map.ColumnName = syncDriver.UpdateChekerName;
+                            //map.ColumnValue = reader[syncDriver.UpdateChekerName];
+                            //basicData.Items.Add(map);
 
                             foreach (var column in syncColumns)
                             {
@@ -272,7 +265,7 @@ namespace CL.ActiveEngine.Web.Controllers
 
                     }
                     ViewBag.ExistAD = true;
-                    basicData.Items = basicData.Items.Where(item => item.ColumnName != syncDriver.OrderByName && item.ColumnName != syncDriver.UpdateChekerName).ToList();
+                    basicData.Items = basicData.Items.ToList();
                 }
                 else
                     ViewBag.ExistAD = false;
@@ -305,18 +298,18 @@ namespace CL.ActiveEngine.Web.Controllers
                                 var userObject = adUser.GetUnderlyingObject() as DirectoryEntry;
                                 foreach (var item in basicData.Items)
                                 {
-                                    if (item.ColumnName == syncDriver.OrderByName)
-                                    {
-                                        item.AttributeName = "whenCreated";
-                                        item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
-                                    }
-                                    else if (item.ColumnName == syncDriver.UpdateChekerName)
-                                    {
-                                        item.AttributeName = "whenChanged";
-                                        item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
-                                    }
-                                    else
-                                        item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    //if (item.ColumnName == syncDriver.OrderByName)
+                                    //{
+                                    //    item.AttributeName = "whenCreated";
+                                    //    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    //}
+                                    //else if (item.ColumnName == syncDriver.UpdateChekerName)
+                                    //{
+                                    //    item.AttributeName = "whenChanged";
+                                    //    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
+                                    //}
+                                    //else
+                                    //    item.AttributeValue = userObject.Properties[item.AttributeName]?.Value;
                                 }
                             }
                             else

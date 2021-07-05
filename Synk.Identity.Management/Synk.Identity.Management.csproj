@@ -4,6 +4,9 @@
     <AssemblyName>Synk.Identity.Managment</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="DbUserWF.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <None Remove="C:\Users\amdnaji\.nuget\packages\microsoft.powershell.sdk\7.1.0\contentFiles\any\any\ref\Microsoft.CSharp.dll" />
     <None Remove="C:\Users\amdnaji\.nuget\packages\microsoft.powershell.sdk\7.1.0\contentFiles\any\any\ref\Microsoft.VisualBasic.Core.dll" />
     <None Remove="C:\Users\amdnaji\.nuget\packages\microsoft.powershell.sdk\7.1.0\contentFiles\any\any\ref\Microsoft.VisualBasic.dll" />

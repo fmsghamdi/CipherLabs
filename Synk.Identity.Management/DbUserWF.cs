@@ -248,9 +248,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
             driver.LastRun = DateTime.Now;
             if (driver.SyncStatus < SyncStatus.Stopped)  //Dont update the driver if stopped or deleted
                 driver.SyncStatus = SyncStatus.Completed;
-            //Reset To run if exist
-            if (driver.LastRun.HasValue)
-                driver.ToRun = null;
+         
             _context.Entry(driver).State = EntityState.Modified;
             _context.Entry(currentSync).State = EntityState.Modified;
             await _context.SaveChangesAsync();
@@ -402,23 +400,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 var schema = DbFactory.CreateSchemaView(driver.SyncDataSource.DbType);
                 var parmsList = DbFactory.CreateDbParameter(driver.SyncDataSource.DbType);
 
-                if (driver.ToRun.HasValue) //Switch to range from-to Sync Partial
-                {
-                    command.CommandText = string.Format(schema.BetweenPaginationCountView, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
-
-                    //Add Command Parms (From)
-                    var parms = command.CreateParameter();
-                    parms.ParameterName = parmsList.FromDate;
-                    parms.Value = driver.LastRun.Value;
-                    command.Parameters.Add(parms);
-                    //Add Command Parms (To)
-                    parms = command.CreateParameter();
-                    parms.ParameterName = parmsList.ToDate;
-                    parms.Value = driver.ToRun.Value;
-                    command.Parameters.Add(parms);
-                }
-                else
-                {
 
                     command.CommandText = string.Format(schema.TotalUpdatePageCount, driver.TableName, driver.OrderByName, driver.UpdateChekerName);
                     var parms = command.CreateParameter();
@@ -426,7 +407,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     parms.Value = driver.LastRun.Value.AddDays(-1);
                     command.Parameters.Add(parms);
 
-                }
+                //}
 
                 totalRows = await command.ExecuteScalarAsync();
             }
