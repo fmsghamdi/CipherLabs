@@ -800,7 +800,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         transaction, driver.ConstraintOption.Value,
                         _taskService, _taskQueue, _service,
                         domainSettings.DomainName, domainSettings.DelegationAccountName,
-                        domainSettings.DelegationPassword);
+                        domainSettings.DelegationPassword,null,null);
                     //Set basic data as column vale
                     basicData.Items.ForEach(item =>
                     {
@@ -884,7 +884,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 ItemMap itemMap = new ItemMap(_context);
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
-                await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator, false);
+                 itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, generator,null, false);
                 return null;
 
             }

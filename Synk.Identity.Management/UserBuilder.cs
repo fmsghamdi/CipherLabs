@@ -15,6 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.Linq;
@@ -29,7 +30,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
         string employeeID = string.Empty;
         UserValidator userValidator;
         TaskManager taskManager;
-  
+        DataTable _table;
+        string _pkName;
         public async Task CreateUserAsync(string OUName, Dictionary<string, BasicData> mapperList,
             ActiveContext context,
             SyncTransaction syncTransaction,
@@ -38,9 +40,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
             IServiceProvider services,
             string serverName,
             string userName,
-            string password)
+            string password,
+            DataTable table,
+            string pkName)
         {
-
+            _table = table;
+            _pkName = pkName;
             //Load tasks from task manager
             taskManager = new TaskManager(context);
             var taskReader = taskManager.GetTaskReader();
@@ -48,9 +53,6 @@ namespace CL.ActiveEngine.Workflow.ADSync
             var taskList = await taskReader.GetPipelingTask(syncTransaction.SyncDriverID);
             //Load task writer service
 
-
-            //if (eventBuilder != null)
-            //    isBuilderNotNull = true;
             if (userValidator is null)
             {
                 ActiveDirectorySchemaMapper schemaMapper = new ActiveDirectorySchemaMapper(serverName, userName, password);
@@ -179,7 +181,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.Enabled = true;
                                 //Save the user to AD
                                 user.Save();
-
+                              
                                 //Now get the user entry
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
 
@@ -227,8 +229,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     AttributeValue = userEntry.Properties["whenChanged"]?.Value
                                 });
 
-                                //Release the resources
-                                user.Dispose();
+                               
+                              
                                 //Added background service after check if there is an exist service
                                 if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
                                 {   //Log Async Job for pipeline if exist only inserted
@@ -237,10 +239,10 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 }
                                 //Now Execute Task
 
-
-
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, newItemlog: itemLog);
-
+                                MarkUserAsUpdated(mapKey.Key);
+                                //Release the resources
+                                user.Dispose();
                             }
                             catch (Exception ex)
                             {
@@ -397,61 +399,22 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                             }
                                         }
                                 }
-                                //else
-                                //{
-                                //    itemlist = basicData.Items
-                                //        .Where(i => i.AttributeName.ToLower() != "cn"
-                                //        && i.AttributeName.ToLower() != "employeeid"
-                                //        && i.AttributeName.ToLower() != "userprincipalname"
-                                //        && i.AttributeName.ToLower() != "mail"
-                                //        )
-                                //        .Select(i => new Item
-                                //        {
-                                //            AttributeName = i.AttributeName,
-                                //            ItemName = i.ItemName,
-                                //            ItemValue = i.ColumnValue.ToString()
-                                //        }).ToList();
-
-                                //}
-                                //userUpdated = DataUpdated(userEntry, userUpdated, itemlist);
-                                //if (syncTransaction != null && syncTransaction.SyncStarted.HasValue)
-                                //{
-                                //    var userCreation = DateTime.Parse(userEntry.Properties["whenCreated"].Value.ToString());
-                                //    if (DateTime.Compare(userCreation, syncTransaction.SyncStarted.Value) > 0)//mean user created while sync stopped
-                                //    {
-                                //        //Check if item id exist
-                                //        var itemExist = context.SyncLogs.Where(s => s.ItemID == mapKey.Key).Any();
-                                //        if (!itemExist)
-                                //        {
-                                //            foreach (var item in basicData.Items)
-                                //            {
-                                //                if (userEntry.Properties[item.AttributeName].Value != null) //mean we need to update the value
-                                //                {
-                                //                    userData.Add(item.AttributeName, userEntry.Properties[item.AttributeName].Value);
-                                //                }
-                                //            }
-                                //            UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, userData: userData); //Always
-                                //        }
-
-                                //    }
-                                //}
+                               
                                 if (userUpdated)
                                 {
-                                    //Run updating trigger
+                                   
 
                                     //Enable User Account
                                     user.Save();
-                                    //if (isBuilderNotNull)
-                                    //{
-                                    //    trigger = eventBuilder.SetDbMapperAd(basicData.Items).Build();
-                                    //    trigger.OnUpdated();
-                                    //}
-                                    if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
+                                   
+
+                                    if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Any())
                                     {  //Queue the task only update
                                         var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
                                         QueueItem(updateTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
                                     }
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, updatedItemLog: itemLog);
+                                    MarkUserAsUpdated(mapKey.Key);
                                 }
                                 basicData.Items.Add(new DbMapperAD
                                 {
@@ -481,6 +444,13 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, "0", ActionTypeOption.Error, exception: ex);
             }
+        }
+
+        private void MarkUserAsUpdated(string itemID)
+        {
+            var rows = _table.Select($"{_pkName}={itemID}");
+            foreach (var row in rows)
+                row["UpdateRequired"] = false;
         }
 
         private bool DataUpdated(DirectoryEntry userEntry, List<Item> itemlist)

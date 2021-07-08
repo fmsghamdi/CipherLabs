@@ -17,7 +17,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Graph;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Common;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -68,11 +70,6 @@ namespace Synk.Identity.Management.Automation
             {
                 //Check data source first
                 var datasource = driver.SyncDataSource;
-                if (datasource.DbType == DbType.API)
-                {
-
-                }
-                //First Build the connection
                 var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType,
                     driver.MapConnection());
 
@@ -170,21 +167,24 @@ namespace Synk.Identity.Management.Automation
                     var columngroups = syncColumns.Select(c => c.ColumnName).ToArray();
                     var columnsList = columngroups.ToList();
                     columnsList.Add(driver.PKName);
-                    columnsList.Add(driver.PasswordSuffix);                                      
+                    columnsList.Add(driver.PasswordSuffix);
                     var columnsArray = columnsList.GroupBy(s => s).Select(s => s.First()).ToArray();
-                    var columnsString = string.Join(",", columnsArray.Where(s=>s!=null));
+                    var columnsString = string.Join(",", columnsArray.Where(s => s != null));
 
-                    if (command == null)
-                        command = connection.CreateCommand();
-                    command.CommandText = $"select {columnsString} from {driver.TableName}  where updaterequired=1 order by updaterequired offset {currentPage}*{pageSize} rows fetch next {pageSize} rows only";
 
-                    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, command, generator);
+                    string commandText = $"select {columnsString},UpdateRequired from {driver.TableName}  where updaterequired=1 order by {driver.PKName} offset {currentPage}*{pageSize} rows fetch next {pageSize} rows only";
+
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = new SqlCommand(commandText, connection as SqlConnection);
+                    DataTable table = new DataTable();
+                    adapter.Fill(table);
+                    var dataTable = itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, generator, table);
 
                     //Create instance
                     if (mapperList.Count > 0)
                     {
-                        //var user = mapperList.Where(k => k.Key == "4400231").ToDictionary(x => x.Key, x => x.Value);
-                        //if (user.Count > 0)
+
+
                         if (driver.DomainSourceType == DomainSourceOption.ActiveDirectory)
                         {
                             var userBbuilder = new UserBuilder();
@@ -195,7 +195,7 @@ namespace Synk.Identity.Management.Automation
                                 _context, transaction,
                                 driver.ConstraintOption.Value, _taskService,
                                 _taskQueue, _service, domain.DomainName,
-                                domain.DelegationAccountName, domain.DelegationPassword);
+                                domain.DelegationAccountName, domain.DelegationPassword, dataTable, driver.PKName);
                         }
                         else
                         {
@@ -227,6 +227,19 @@ namespace Synk.Identity.Management.Automation
                         }
                     }
                     await UpdateSyncTransactionAsync(transaction, currentPage);
+                    //Update Etl table
+
+
+                    adapter.UpdateCommand = new SqlCommand($"UPDATE {driver.TableName} SET UpdateRequired=@ID WHERE {driver.PKName}=@EMPLOYEE_ID ;", connection as SqlConnection);
+                    adapter.UpdateCommand.Parameters.Add("@EMPLOYEE_ID", SqlDbType.Int, 10, "EMPLOYEE_ID");
+                    adapter.UpdateCommand.Parameters.Add("@ID", SqlDbType.Bit, 1, "UpdateRequired");
+                    adapter.UpdateCommand.UpdatedRowSource = UpdateRowSource.None;
+
+
+
+                    // Set the batch size.  
+                    adapter.UpdateBatchSize = pageSize;
+                    adapter.Update(dataTable);
                 }
                 //Release the resourses
                 if (connection != null)
@@ -326,7 +339,7 @@ namespace Synk.Identity.Management.Automation
             if (existedSync == null)
                 return (null, 0);
             //Now check datasource
-            if (driver.SyncDataSource.DbType == DbType.API)
+            if (driver.SyncDataSource.DbType == CL.ActiveEngine.Core.Models.DbType.API)
             {
                 var dataSource = driver.SyncDataSource;
                 //Get rows from api
@@ -354,7 +367,7 @@ namespace Synk.Identity.Management.Automation
             SyncMode syncMode = SyncMode.Full;//Default value;
             if (newSync == null)
             {
-                if (dataSource.DbType == DbType.API)
+                if (dataSource.DbType == CL.ActiveEngine.Core.Models.DbType.API)
                 {
                     totalRows = await _apiReader.CountFull(dataSource.BaseAddress, driver.TableName);
                 }
@@ -366,7 +379,7 @@ namespace Synk.Identity.Management.Automation
             {
                 //Create partial sync
                 //Check DataSource
-                if (dataSource.DbType == DbType.API)
+                if (dataSource.DbType == CL.ActiveEngine.Core.Models.DbType.API)
                 {
                     totalRows = await _apiReader.CountPartial(dataSource.BaseAddress, driver.TableName, driver.LastRun.Value);
                 }
