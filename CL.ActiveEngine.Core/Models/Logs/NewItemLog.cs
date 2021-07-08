@@ -9,7 +9,7 @@ namespace CL.ActiveEngine.Core.Models.Logs
     public class NewItemLog
     {
         public string ItemID { get; set; }
-        public List<ItemDetail> NewItems { get; set; } = new();
+        public List<CreatedItemProperty> NewItems { get; set; } = new();
 
     }
 

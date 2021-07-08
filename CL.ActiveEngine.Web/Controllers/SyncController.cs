@@ -598,54 +598,21 @@ namespace CL.ActiveEngine.Web.Controllers
             return View(modeSetting);
         }
         [HttpPost]
-        public IActionResult Mode(SyncModeSetting modeSetting)
+        public async Task<IActionResult> Mode(SyncModeSetting modeSetting)
         {
-            //Check first mode type
-            if (modeSetting.ModeType == 1)
-                ModelState.Remove("StartFrom");
             if (!ModelState.IsValid)
                 return View(modeSetting);
             //Check if there is exist job
 
-            //Start proccessing
-            if (modeSetting.ModeType == 1) //Full Sync
-            {
-                //Added new SyncTransaction
-                var transaction = new SyncTransaction();
-                transaction.SyncMode = SyncMode.Full;
-                transaction.SyncInstant = modeSetting.RunNow == "true" ? true : false;
-                transaction.SyncDriverID = modeSetting.SyncID;
-                _context.SyncTransactions.Add(transaction);
-            }
-            else
-            {
-                var transaction = new SyncTransaction();
-                transaction.SyncMode = SyncMode.Partial;
-                transaction.SyncInstant = modeSetting.RunNow == "true" ? true : false;
-                transaction.SyncDriverID = modeSetting.SyncID;
-                _context.SyncTransactions.Add(transaction);
-                //Declare new end Date
-                DateTime? endDate = null;
-                //Check if start from has time 
-                if (modeSetting.StartFrom.HasValue)
-                {
-                    if (modeSetting.EndTo.HasValue)//
-                    {
-                        //Compare the date
-                        if (DateTime.Compare(modeSetting.EndTo.Value, modeSetting.StartFrom.Value) < 0)// Mean value of end larger then start
-                        {
-                            ModelState.AddModelError("", "End date must be larger than From date ");
-                            return View(modeSetting);
-                        }
-                        endDate = modeSetting.EndTo;
-                    }
-                    var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == modeSetting.SyncID).FirstOrDefault();
-                    driver.LastRun = modeSetting.StartFrom;
-                    _context.Entry(driver).State = EntityState.Modified;
-                }
-            }
-            //Save Changes;
-            _context.SaveChanges();
+
+            //Added new SyncTransaction
+            var transaction = new SyncTransaction();
+            transaction.SyncMode = SyncMode.Full;
+            transaction.SyncInstant = modeSetting.RunNow == "true" ? true : false;
+            transaction.SyncDriverID = modeSetting.SyncID;
+            _context.SyncTransactions.Add(transaction);
+
+            await _context.SaveChangesAsync();
             return RedirectToAction("index", "sync");
         }
         public IActionResult Run(int id)
@@ -800,7 +767,7 @@ namespace CL.ActiveEngine.Web.Controllers
                         transaction, driver.ConstraintOption.Value,
                         _taskService, _taskQueue, _service,
                         domainSettings.DomainName, domainSettings.DelegationAccountName,
-                        domainSettings.DelegationPassword,null,null);
+                        domainSettings.DelegationPassword, null, null);
                     //Set basic data as column vale
                     basicData.Items.ForEach(item =>
                     {
@@ -884,7 +851,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 ItemMap itemMap = new ItemMap(_context);
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
-                 itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, generator,null, false);
+                itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, generator, null, false);
                 return null;
 
             }

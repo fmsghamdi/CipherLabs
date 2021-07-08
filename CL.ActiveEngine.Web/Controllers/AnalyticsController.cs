@@ -10,6 +10,7 @@ using CL.ActiveEngine.Core.DBUtility;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Analytics;
+using CL.ActiveEngine.Core.Models.Logs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -129,15 +130,14 @@ namespace CL.ActiveEngine.Web.Controllers
                         CreatedAt = s.CreateAt,
                         JobName = s.SyncTransaction.SyncDriver.SyncName,
                         LogID = s.SyncLogID,
-                        ADItems = s.Data != null ? JsonConvert.DeserializeObject<Dictionary<string, string>>(s.Data) : null,
+                        NewItemLog =s.ActionType==ActionTypeOption.Create ? JsonConvert.DeserializeObject<NewItemLog>(s.Data) : null,
+                        UpdatedItemLog =s.ActionType==ActionTypeOption.Update ? JsonConvert.DeserializeObject<UpdatedItemLog>(s.Data) : null,
                         Exception = s.Exception
                     })
                     .FirstOrDefaultAsync();
                 if (type == ActionTypeOption.Error)
                 {
-                    //declare dictionary
-                    //var errorData = new Dictionary<string, string>();
-                    //errorData.Add("Error Description", item.Exception);
+                    
                     return PartialView("_ItemError", item);
                 }
 
