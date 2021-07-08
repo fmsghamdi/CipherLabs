@@ -32,25 +32,22 @@
         <h3 class="font-weight-bold mr-2">Active directory details :</h3>
     </div>
     <table class="table table-bordered">
-        <thead >
+        <thead>
             <tr>
                 <td>Active Directory Attribute</td>
-                <td>Active Directory Value</td>
+                <td>Old Value</td>
+                <td>New Value</td>
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model.ADItems)
+            @foreach (var item in Model.UpdatedItemLog.Items)
             {
                 <tr>
-                    <td> @item.Key</td>
-                    @if (item.Key.Contains("Old"))
-                    {
-                        <td><span class="text-danger" style="text-decoration:line-through">@item.Value</span></td>
-                    }
-                    else
-                    {
-                        <td><span class="text-success">@item.Value</span></td>
-                    }
+                    <td>@item.ItemName</td>
+                    <td><span class="text-danger" style="text-decoration:line-through">@item.OldItemValue</span></td>
+
+                    <td><span class="text-primary">@item.NewItemValue</span></td>
+
                 </tr>
             }
         </tbody>

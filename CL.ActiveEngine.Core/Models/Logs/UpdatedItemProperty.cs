@@ -6,9 +6,10 @@ using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Core.Models.Logs
 {
-    public class ItemDetail
+    public class UpdatedItemProperty
     {
         public string ItemName { get; set; }
-        public string ItemValue { get; set; }
+        public string OldItemValue { get; set; }
+        public string NewItemValue { get; set; }
     }
 }

@@ -1,11 +1,6 @@
 ﻿@model SyncModeSetting
 @{
-    ViewData["Title"] = "SYNK | Run Mode";
-    string hidePartial = "d-none";
-    if (Model != null && Model.ModeType == 2) //Partial sync
-    {
-        hidePartial = "";
-    }
+    ViewData["Title"] = "SYNK | Run Mode";    
 }
 <div class="card card-custom gutter-b">
 
@@ -20,36 +15,7 @@
                     <input type="hidden" asp-for="SyncID" />
                     <input type="text" asp-for="SyncName" readonly class="form-control" placeholder="@Model.SyncName">
                 </div>
-            </div>
-            <div class="form-group row">
-                <label class="col-form-label col-lg-2 col-sm-12">Sync mode <span class="required text-danger">*</span></label>
-                <div class="col-lg-4 col-sm-12">
-                    <select id="mode" asp-for="ModeType" class="form-control selectpicker">
-                        <option selected disabled>Select Sync Mode</option>
-                        <option value="1">Full Sync</option>
-                        <option value="2">Partial Sync</option>
-                    </select>
-                    <span asp-validation-for="ModeType" class="text-danger"></span>
-                </div>
-            </div>
-            <div id="picker" class="form-group row @hidePartial">
-                <label class="col-form-label col-lg-2 col-sm-12">
-                    Start date <span class="required text-danger">*</span>
-                </label>
-                <div class="col-lg-4 col-sm-12">
-                    <input asp-for="StartFrom" id="startFrom" class="form-control" placeholder="select start date" type="text">
-                    <span asp-validation-for="StartFrom" class="text-danger"></span>
-                </div>
-            </div>
-            <div id="pickerTo" class="form-group row @hidePartial">
-                <label class="col-form-label col-lg-2 col-sm-12">
-                    End date
-                </label>
-                <div class="col-lg-4 col-sm-12">
-                    <input asp-for="EndTo" id="endTo" class="form-control" placeholder="select end date" type="text">
-                    <span asp-validation-for="EndTo" class="text-danger"></span>
-                </div>
-            </div>
+            </div>          
             <div class="form-group row">
                 <label class="col-form-label col-lg-2 col-sm-12" asp-for="RunNow">
                     Run Now
@@ -73,30 +39,5 @@
 </div>
 @section Scripts{
     <script src="~/assets/js/our/jquery.validate.js"></script>
-    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
-    <script>
-        //Empty Value init
-
-        $('#startFrom').datepicker({
-            todayBtn: "linked",
-            orientation: "bottom auto"
-        });
-
-        $('#endTo').datepicker({
-            todayBtn: "linked",
-            orientation: "bottom auto"
-        });
-
-        $("#mode").change(function () {
-            var modeType = $(this).val();
-            if (modeType == 1) {
-                $("#picker").addClass("d-none");
-                $("#pickerTo").addClass("d-none");
-            }
-            else {
-                $("#picker").removeClass("d-none");
-                $("#pickerTo").removeClass("d-none");
-            }
-        });
-    </script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>    
 }

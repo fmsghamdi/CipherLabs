@@ -127,13 +127,12 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th scope="col">Name</th>
+                    <th>Name</th>
                     <th>Item ID</th>
                     <th>Create At</th>
-                    @*<th>Item Status</th>*@
-                    <th>Action Type</th>
-                    <th>Message</th>
                     <th>Action</th>
+                    <th width="40%">Message</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -145,44 +144,33 @@
                         <td>@log.SyncName</td>
                         <td>@log.ItemID</td>
                         <td>@log.CreateAt</td>
-                        @*@if (log.ActionType == ActionTypeOption.Create)
-                        {
-                            <td>Item Created</td>
-                        }
-                        else if (log.ActionType == ActionTypeOption.Update)
-                        {
-                            <td>Item Updated</td>
-                        }
-                        else
-                        {
-                            <td class="text-danger">Sync error</td>
-                        }*@
-                    <td>
-                        @if (log.ActionType == ActionTypeOption.Create)
-                        {
-                            <span class="label label-lg font-weight-bold label-light-success label-inline">Create</span>
-                        }
-                        @if (log.ActionType == ActionTypeOption.Update)
-                        {
-                            <span class="label label-lg font-weight-bold label-light-primary label-inline">Update</span>
-                        }
-                        @if (log.ActionType == ActionTypeOption.Error
-                         || log.ActionType == ActionTypeOption.Constraint
-                         || log.ActionType == ActionTypeOption.Policy || log.ActionType==ActionTypeOption.Pipeline)
-                        {
-                            <span class="label label-lg font-weight-bold label-light-danger label-inline">Error</span>
-                        }
-                    </td>
-                        @if (log.ActionType == ActionTypeOption.Error)
-                        {
-                            <td>@log.Exception</td>
-                        }
-                        else
-                        {
-                            <td>@log.Message</td>
-                        }
                         <td>
-                            @*<a data-toggle="tooltip" data-placement="top" data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" title="More details" class="btn btn-primary edit"><span class="fa fa-edit"></span></a>*@
+                            @if (log.ActionType == ActionTypeOption.Create)
+                            {
+                                <span class="label label-lg font-weight-bold label-light-success label-inline">Create</span>
+                            }
+                            @if (log.ActionType == ActionTypeOption.Update)
+                            {
+                                <span class="label label-lg font-weight-bold label-light-primary label-inline">Update</span>
+                            }
+                            @if (log.ActionType == ActionTypeOption.Error
+                            || log.ActionType == ActionTypeOption.Constraint
+                            || log.ActionType == ActionTypeOption.Policy || log.ActionType == ActionTypeOption.Pipeline)
+                            {
+                                <span class="label label-lg font-weight-bold label-light-danger label-inline">Error</span>
+                            }
+                        </td>
+                        <td>
+                            @if (log.ActionType == ActionTypeOption.Error)
+                            {
+                                @log.Exception
+                            }
+                            else
+                            {
+                                @log.Message
+                            }
+                        </td>
+                        <td>
                             <span style="overflow: visible; position: relative; width: 125px;">
                                 <a data-item-id="@log.SyncLogID" data-action-id="@log.ActionType" class="more btn btn-sm btn-clean btn-icon mr-2" title="More details">
                                     <i class="flaticon2-document"></i>
@@ -243,7 +231,7 @@
                 <div class="modal-content">
                     <div class="modal-header py-5">
                         <h5 class="modal-title">
-                           Item Details                            
+                            Item Details
                         </h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <i aria-hidden="true" class="ki ki-close"></i>

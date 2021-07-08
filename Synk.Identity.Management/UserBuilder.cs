@@ -195,7 +195,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                             if (userValidator.IsSingleValue(item.AttributeName))
                                             {
                                                 userEntry.Properties[item.AttributeName].Value = item.ItemValue;
-                                                itemLog.NewItems.Add(new ItemDetail
+                                                itemLog.NewItems.Add(new CreatedItemProperty
                                                 {
                                                     ItemName = item.AttributeName,
                                                     ItemValue = item.ItemValue
@@ -204,7 +204,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                             else
                                             {
                                                 userEntry.Properties[item.AttributeName].Add(item.ItemValue);
-                                                itemLog.NewItems.Add(new ItemDetail
+                                                itemLog.NewItems.Add(new CreatedItemProperty
                                                 {
                                                     ItemName = item.AttributeName,
                                                     ItemValue = item.ItemValue
@@ -215,7 +215,8 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                 //Save the extra value
                                 user.Save();
-                                //load items of entry and edit
+                                //log account name
+                                itemLog.NewItems.Add(new CreatedItemProperty { ItemName = "samAccountName", ItemValue = user.SamAccountName });
 
                                 basicData.Items.Add(new DbMapperAD
                                 {
@@ -237,7 +238,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
                                     QueueItem(insertedTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
                                 }
-                                //Now Execute Task
+                                
 
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, newItemlog: itemLog);
                                 MarkUserAsUpdated(mapKey.Key);
@@ -259,6 +260,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         else //Update only the new values
                         {
                             UpdatedItemLog itemLog = new();
+                            itemLog.ItemID = mapKey.Key;
                             //1- Get the underlying data
                             var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
                             bool userUpdated = false;
@@ -377,8 +379,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                                 userEntry.Properties[item.AttributeName].Value = item.ItemValue;
                                                 userUpdated = true;
-                                                itemLog.OldItems.Add(new ItemDetail { ItemName = item.AttributeName, ItemValue = null });
-                                                itemLog.NewItems.Add(new ItemDetail { ItemName = item.AttributeName, ItemValue = item.ItemValue });
+                                                itemLog.Items.Add(new UpdatedItemProperty { ItemName = item.AttributeName, OldItemValue = null,NewItemValue=item.ItemValue });                                                
                                             }
                                             else if (!userValidator.IsSingleValue(item.AttributeName)) //MultiValue
                                             {
@@ -386,16 +387,21 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                                 {
                                                     userEntry.Properties[item.AttributeName].Add(item.ItemValue);
                                                     userUpdated = true;
-                                                    itemLog.OldItems.Add(new ItemDetail { ItemName = item.AttributeName, ItemValue = null });
-                                                    itemLog.NewItems.Add(new ItemDetail { ItemName = item.AttributeName, ItemValue = item.ItemValue });
+                                                    itemLog.Items.Add(new UpdatedItemProperty { ItemName = item.AttributeName, OldItemValue = null, NewItemValue = item.ItemValue });
                                                 }
                                             }
                                             else if (userEntry.Properties[item.AttributeName].Value.ToString() != item.ItemValue) //Mean value changed and we need to update it
                                             {
+                                                itemLog.Items.Add(new UpdatedItemProperty
+                                                {
+                                                    ItemName = item.AttributeName,
+                                                    OldItemValue = userEntry.Properties[item.AttributeName].Value.ToString(),
+                                                    NewItemValue = item.ItemValue
+                                                });
+
                                                 userEntry.Properties[item.AttributeName].Value = item.ItemValue;
-                                                userUpdated = true;
-                                                itemLog.OldItems.Add(new ItemDetail { ItemName = item.AttributeName, ItemValue = userEntry.Properties[item.AttributeName].Value.ToString() });
-                                                itemLog.NewItems.Add(new ItemDetail { ItemName = item.AttributeName, ItemValue = item.ItemValue });
+                                                userUpdated = true;                                      
+                                                
                                             }
                                         }
                                 }
