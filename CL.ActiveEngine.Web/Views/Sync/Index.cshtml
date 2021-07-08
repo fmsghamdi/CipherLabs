@@ -12,28 +12,20 @@
         </div>
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline mr-2">
-                <button type="button" class="btn btn-primary font-weight-bolder dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+
+                <button class="btn btn-primary font-weight-bolder dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="la la-plus"></i>New Synchronize
                 </button>
-                <!--begin::Dropdown Menu-->
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                    <ul class="nav flex-column nav-hover">
-                        <li class="nav-item">
-                            <a asp-action="create" asp-controller="sync" class="nav-link">
-                                <i class="nav-icon la la-user-plus text-success"></i>
-                                <span class="nav-text text-success">Provision</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-action="deprovisioning" asp-controller="sync" class="nav-link">
-                                <i class="nav-icon la la-user-minus text-danger"></i>
-                                <span class="nav-text text-danger">Deprovision</span>
-                            </a>
-                        </li>
-
-                    </ul>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item" asp-action="create" asp-controller="sync">
+                        <i class="nav-icon la la-user-plus text-success"></i>
+                        <span class="nav-text text-success ml-2"> Provisioning</span>
+                    </a>
+                    <a class="dropdown-item" asp-action="Deprovisioning" asp-controller="sync">
+                        <i class="nav-icon la la-user-minus text-danger"></i>
+                        <span class="nav-text text-danger ml-2"> Deprovisioning</span>
+                    </a>
                 </div>
-                <!--end::Dropdown Menu-->
             </div>
         </div>
     </div>
@@ -48,7 +40,7 @@
                         <th scope="col">DataSource</th>
                         <th scope="col">Last Run</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Action</th>
+                        <th scope="col"></th>
                     </tr>
                 </thead>
                 <tbody>

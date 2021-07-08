@@ -116,7 +116,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 return View("_DomainError");
             _context.Entry(domain).State = EntityState.Deleted;
             await _context.SaveChangesAsync();
-            return View();
+            return RedirectToAction("index", "activedirectory");
         }
         public async Task<bool> IsJobRunningAsync()
         {

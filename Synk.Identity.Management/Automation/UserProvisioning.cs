@@ -33,6 +33,7 @@ namespace Synk.Identity.Management.Automation
         private readonly IServiceProvider _service;
         private readonly IApiReaderService _apiReader;
         private GraphServiceClient _graphClient;
+        private DbCommand command;
         string[] _scopes = new string[] { "Directory.ReadWrite.All", "User.ReadWrite.All" };
         public UserProvisioning(ActiveContext context, ITaskService taskService,
             IBackgroundTaskQueue taskQueue,
@@ -132,41 +133,52 @@ namespace Synk.Identity.Management.Automation
                     //Clear mapper list for each sync driver
                     mapperList.Clear();
 
-                    if (datasource.DbType == DbType.API)
-                    {
-                        if (transaction.SyncMode == SyncMode.Full)
-                        {
-                            var result = await _apiReader.FullSync(datasource.BaseAddress, driver.TableName, currentPage * pageSize, pageSize);
-                            result.MapColumns(syncColumns, driver, mapperList, generator);
-                        }
-                        else
-                        {
-                            var result = await _apiReader.PartialSync(datasource.BaseAddress, driver.TableName, driver.LastRun.Value, currentPage * pageSize, pageSize);
-                            result.MapColumns(syncColumns, driver, mapperList, generator);
-                        }
-                    }
-                    else
-                    {
-                        PaginationSettingBuilder builder = new PaginationSettingBuilder();
-                        var paginationSettings = builder.SetColumnList(columnList)
-                            .SetDriver(driver)
-                            .SetPageSize(pageSize)
-                            .SetTransactionPage(currentPage)
-                            .SetTransactionType(transaction.SyncMode)
-                            .Build();
+                    //if (datasource.DbType == DbType.API)
+                    //{
+                    //    if (transaction.SyncMode == SyncMode.Full)
+                    //    {
+                    //        var result = await _apiReader.FullSync(datasource.BaseAddress, driver.TableName, currentPage * pageSize, pageSize);
+                    //        result.MapColumns(syncColumns, driver, mapperList, generator);
+                    //    }
+                    //    else
+                    //    {
+                    //        var result = await _apiReader.PartialSync(datasource.BaseAddress, driver.TableName, driver.LastRun.Value, currentPage * pageSize, pageSize);
+                    //        result.MapColumns(syncColumns, driver, mapperList, generator);
+                    //    }
+                    //}
+                    //else
+                    //{
+                    //    PaginationSettingBuilder builder = new PaginationSettingBuilder();
+                    //    var paginationSettings = builder.SetColumnList(columnList)
+                    //        .SetDriver(driver)
+                    //        .SetPageSize(pageSize)
+                    //        .SetTransactionPage(currentPage)
+                    //        .SetTransactionType(transaction.SyncMode)
+                    //        .Build();
 
-                        var paginationData = PaginationFactory.CreateDataPagination(driver.SyncDataSource.DbType, connection.CreateCommand());
-                        var commandDb = paginationData.CreateDataPage(paginationSettings);
+                    //    var paginationData = PaginationFactory.CreateDataPagination(driver.SyncDataSource.DbType, connection.CreateCommand());
+                    //    var commandDb = paginationData.CreateDataPage(paginationSettings);
 
 
-                        await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb, generator);
+                    //    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, commandDb, generator);
 
-                        //Release the resourses;         
-                        paginationData.Dispose();
-                        commandDb.Dispose();
-                    }
+                    //    //Release the resourses;         
+                    //    paginationData.Dispose();
+                    //    commandDb.Dispose();
+                    //}
+                    //Remove duplication
+                    var columngroups = syncColumns.Select(c => c.ColumnName).ToArray();
+                    var columnsList = columngroups.ToList();
+                    columnsList.Add(driver.PKName);
+                    columnsList.Add(driver.PasswordSuffix);                                      
+                    var columnsArray = columnsList.GroupBy(s => s).Select(s => s.First()).ToArray();
+                    var columnsString = string.Join(",", columnsArray.Where(s=>s!=null));
 
-                    //Create User builder
+                    if (command == null)
+                        command = connection.CreateCommand();
+                    command.CommandText = $"select {columnsString} from {driver.TableName}  where updaterequired=1 order by updaterequired offset {currentPage}*{pageSize} rows fetch next {pageSize} rows only";
+
+                    await itemMap.StartItemMapAsync(driver, transaction.SyncTransactionID, syncColumns, mapperList, command, generator);
 
                     //Create instance
                     if (mapperList.Count > 0)

@@ -132,8 +132,10 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncMapping = await _context.ColumnAttributeMappings
                    .Where(s => s.SyncDriverID == id).ToListAsync();
             ViewBag.MappingList = syncMapping;
-            var itemType = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).Select(s => s.SyncItemTypeOption).FirstOrDefaultAsync();
-            ViewBag.ItemType = itemType;
+            var itemDate = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).Select(s => new { s.TableName, s.SyncItemTypeOption }).FirstOrDefaultAsync();
+            ViewBag.ItemType = itemDate.SyncItemTypeOption;
+            ViewBag.TableName = itemDate.TableName;
+
             return View();
         }
 

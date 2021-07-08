@@ -6,11 +6,7 @@ namespace CL.ActiveEngine.Core.Models
     public class SyncSettingViewModel
     {
         [Required(ErrorMessage = "Select the Primary Key column")]
-        public string PKName { get; set; }
-        [Required(ErrorMessage = "Select Order by Column")]
-        public string OrderByName { get; set; }
-        [Required(ErrorMessage ="Select Checker Column")]
-        public string UpdateChecker { get; set; }
+        public string PKName { get; set; }        
         [Required(ErrorMessage = "Select Scheduling time")]
         public SchedulingOption Scheduling { get; set; }
         [Required(ErrorMessage = "Select Orgnization Unit")]
