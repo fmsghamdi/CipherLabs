@@ -438,9 +438,6 @@ namespace CL.ActiveEngine.Core.Migrations
                     b.Property<string>("OUName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("OrderByName")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("PKName")
                         .HasColumnType("nvarchar(max)");
 
@@ -481,12 +478,6 @@ namespace CL.ActiveEngine.Core.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("TableName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ToRun")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UpdateChekerName")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("SyncDriverID");

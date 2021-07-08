@@ -2,6 +2,7 @@
 using CL.ActiveEngine.AD.Jobs.Queues;
 using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Workflow.ADSync;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Synk.Identity.Management.Automation;
 
 namespace CL.ActiveEngine.AD.Jobs
 {
@@ -26,7 +28,7 @@ namespace CL.ActiveEngine.AD.Jobs
 
             //services.AddHostedService<DeprovisionUserHostedService>();
             //Adding User Hosted services
-            services.AddHostedService<UserHostedService>();
+            services.AddHostedService<ProvisionHostedService>();
             ////Adding Queue Receiver Hosted Service
             //services.AddHostedService<ReceiverHostedService>();
             //////Adding Queue Hosted service
@@ -39,6 +41,7 @@ namespace CL.ActiveEngine.AD.Jobs
             services.AddHttpClient<ITaskService, TaskWriterService>();
             services.AddHttpClient<IApiReaderService, ApiReaderService>();
             services.AddScoped<IQueueService, TaskQueueService>();
+            services.AddScoped(typeof(UserProvisioning));
             //Add Context to read the data
             //services.AddActiveEngineContext    
             //services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));

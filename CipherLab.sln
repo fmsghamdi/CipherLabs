@@ -5,19 +5,11 @@ VisualStudioVersion = 16.0.29609.76
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Web", "CL.ActiveEngine.Web\CL.ActiveEngine.Web.csproj", "{A1B0919E-E8C6-491E-A10F-D91A526F25BD}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Jobs", "Jobs", "{0EF7B8A1-6A3C-4A68-93CE-763C0BA68326}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Core", "CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj", "{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.AD.Jobs", "CL.ActiveEngine.AD.Jobs\CL.ActiveEngine.AD.Jobs.csproj", "{AEF60DDF-D801-4469-BC6F-F2014BD57629}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.ActiveEngine.Utility", "CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj", "{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Workflows", "Workflows", "{1791C78F-6130-4049-A762-C4CF961D18CC}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CL.ActiveEngine.Workflow.ADSync", "Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj", "{D37A5685-12F1-4B29-8F80-A33A0A02F556}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Entities", "Entities", "{F943C6EC-4058-4C96-9712-E7D04FB54867}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Utility", "CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj", "{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.Entity.SyncAD", "CL.Entity.SyncAD\CL.Entity.SyncAD.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
 EndProject
@@ -43,6 +35,8 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "UI", "UI\", "{2B5130EA-BD21
 		VWDPort = "57980"
 	EndProjectSection
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Identity.Management", "Synk.Identity.Management\Synk.Identity.Management.csproj", "{4A754FFC-17E5-4532-8E50-70417688ADEB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -65,10 +59,6 @@ Global
 		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C224788E-554D-407C-84F8-C55CBF21800C}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -77,14 +67,15 @@ Global
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Release|Any CPU.ActiveCfg = Debug|Any CPU
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{AEF60DDF-D801-4469-BC6F-F2014BD57629} = {0EF7B8A1-6A3C-4A68-93CE-763C0BA68326}
-		{D37A5685-12F1-4B29-8F80-A33A0A02F556} = {1791C78F-6130-4049-A762-C4CF961D18CC}
-		{C224788E-554D-407C-84F8-C55CBF21800C} = {F943C6EC-4058-4C96-9712-E7D04FB54867}
 		{2B5130EA-BD21-4B2A-8D25-ECA13875F8FF} = {37AB4361-77BC-4B5E-97E7-ED516104655D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution

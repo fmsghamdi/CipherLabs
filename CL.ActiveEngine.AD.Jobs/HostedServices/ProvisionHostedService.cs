@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Synk.Identity.Management.Automation;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,14 +17,14 @@ using System.Threading.Tasks;
 /// </summary>
 namespace CL.ActiveEngine.AD.Jobs.HostedServices
 {
-    internal class UserHostedService : IHostedService, IDisposable
+    internal class ProvisionHostedService : IHostedService, IDisposable
     {
       
         private Timer _timer;
         private readonly ILogger _logger;
         public IServiceProvider Services { get; }
 
-        public UserHostedService(IServiceProvider services,ILogger<UserHostedService> logger)
+        public ProvisionHostedService(IServiceProvider services,ILogger<ProvisionHostedService> logger)
         {
                   
             Services = services;
@@ -33,14 +34,14 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         {
             using (var scope = Services.CreateScope())
             {                  
-                var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
-                //Get service from service collection
-                var taskService = scope.ServiceProvider.GetRequiredService<ITaskService>();
-                var apiReader = scope.ServiceProvider.GetRequiredService<IApiReaderService>();
-                //Get the Queue service
-                var queueService = scope.ServiceProvider.GetRequiredService<IBackgroundTaskQueue>();
-                var factory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
-                DbUserWF workflow = new DbUserWF(context,taskService,queueService,Services,apiReader);
+                //var context = scope.ServiceProvider.GetRequiredService<ActiveContext>();
+                ////Get service from service collection
+                //var taskService = scope.ServiceProvider.GetRequiredService<ITaskService>();
+                //var apiReader = scope.ServiceProvider.GetRequiredService<IApiReaderService>();
+                ////Get the Queue service
+                //var queueService = scope.ServiceProvider.GetRequiredService<IBackgroundTaskQueue>();
+                //var factory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
+                var workflow = scope.ServiceProvider.GetRequiredService<UserProvisioning>();// new DbUserWF(context,taskService,queueService,Services,apiReader);
                 await workflow.StartProcessingAsync();
                 //Start timer      
                 _timer.Change(TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));

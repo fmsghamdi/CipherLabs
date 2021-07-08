@@ -6,7 +6,9 @@ using Newtonsoft.Json;
 using PasswordGenerator;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Common;
+using System.Data.SqlClient;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -21,11 +23,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
         {
             _context = context;
         }
-        public async Task<(object entryDate, object updateDate)> StartItemMapAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, DbCommand command, IPassword generator, bool runAsJob = true)
+        public DataTable  StartItemMapAsync(SyncDriver driver, int transactionID, List<ColumnAttributeMapping> syncColumns, Dictionary<string, BasicData> mapperList, IPassword generator,DataTable table, bool runAsJob = true)
         {
-            using (var reader = await command.ExecuteReaderAsync())
-            {
-                while (reader.Read())
+          
+    
+                foreach(DataRow reader in table.Rows)
                 {
                     //Reset flag
                     bool ItemValid = true;
@@ -113,13 +115,11 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         //basicData.Items.Add(map);
 
                         mapperList.Add(reader[driver.PKName].ToString(), basicData);
-                        if (!runAsJob) //If run from job no need for entryDate and editDate
-                            return (reader[driver.OrderByName], reader[driver.UpdateChekerName]);
-                    }
 
+                    }
                 }
-                return (null, null);
-            }
+            return table;
+          
         }
         public async Task<List<string>> StartItemDeprovisionAsync(string itemID, DbCommand command)
         {

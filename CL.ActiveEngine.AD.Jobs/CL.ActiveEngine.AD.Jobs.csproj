@@ -20,7 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj" />
     <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
-    <ProjectReference Include="..\Workflows\CL.ActiveEngine.Workflow.ADSync\CL.ActiveEngine.Workflow.ADSync.csproj" />
+    <ProjectReference Include="..\Synk.Identity.Management\Synk.Identity.Management.csproj" />
   </ItemGroup>
 
   <ItemGroup>

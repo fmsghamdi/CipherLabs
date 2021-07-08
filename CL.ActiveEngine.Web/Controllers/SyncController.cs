@@ -132,8 +132,10 @@ namespace CL.ActiveEngine.Web.Controllers
             var syncMapping = await _context.ColumnAttributeMappings
                    .Where(s => s.SyncDriverID == id).ToListAsync();
             ViewBag.MappingList = syncMapping;
-            var itemType = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).Select(s => s.SyncItemTypeOption).FirstOrDefaultAsync();
-            ViewBag.ItemType = itemType;
+            var itemDate = await _context.SyncDrivers.Where(s => s.SyncDriverID == id).Select(s => new { s.TableName, s.SyncItemTypeOption }).FirstOrDefaultAsync();
+            ViewBag.ItemType = itemDate.SyncItemTypeOption;
+            ViewBag.TableName = itemDate.TableName;
+
             return View();
         }
 
@@ -387,8 +389,6 @@ namespace CL.ActiveEngine.Web.Controllers
             settings.OUName = syncData.OUName;
             settings.Scheduling = syncData.Scheduling;
             settings.PKName = syncData.PKName;
-            settings.OrderByName = syncData.OrderByName;
-            settings.UpdateChecker = syncData.UpdateChekerName;
             settings.SyncItemTypeOption = syncData.SyncItemTypeOption;
             if (syncData.RunAt.HasValue)
                 settings.RunAt = syncData.RunAt.Value.ToString("HH:mm");
@@ -417,9 +417,6 @@ namespace CL.ActiveEngine.Web.Controllers
             driver.OUName = setting.OUName;
             driver.Scheduling = setting.Scheduling;
             driver.PKName = setting.PKName;
-            driver.OrderByName = setting.OrderByName;
-            driver.UpdateChekerName = setting.UpdateChecker;
-
             driver.SyncStatus = SyncStatus.Configured;
             driver.ConstraintOption = setting.ConstraintOption;
             //Save Changes
@@ -644,7 +641,6 @@ namespace CL.ActiveEngine.Web.Controllers
                     }
                     var driver = _context.SyncDrivers.Where(s => s.SyncDriverID == modeSetting.SyncID).FirstOrDefault();
                     driver.LastRun = modeSetting.StartFrom;
-                    driver.ToRun = endDate;
                     _context.Entry(driver).State = EntityState.Modified;
                 }
             }
@@ -759,7 +755,7 @@ namespace CL.ActiveEngine.Web.Controllers
             var dataSource = driver.SyncDataSource;
 
             // Tuple<Dictionary<string, BasicData>,object entryDate,object updatDate> itemList = new Dictionary<string, BasicData>();
-            Tuple<Dictionary<string, BasicData>, object, object> itemList;
+            Tuple<Dictionary<string, BasicData>> itemList;
             //Start sync user
             var userBbuilder = new UserBuilder();
             var officeBuilder = new OfficeUserBuilder();
@@ -804,21 +800,19 @@ namespace CL.ActiveEngine.Web.Controllers
                         transaction, driver.ConstraintOption.Value,
                         _taskService, _taskQueue, _service,
                         domainSettings.DomainName, domainSettings.DelegationAccountName,
-                        domainSettings.DelegationPassword);
+                        domainSettings.DelegationPassword,null,null);
                     //Set basic data as column vale
                     basicData.Items.ForEach(item =>
                     {
                         if (item.AttributeName != "whenCreated" && item.AttributeName != "whenChanged")
                             item.AttributeValue = item.ColumnValue;
                     });
-                    ////Set created date and update date
-                    var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();
-                    entryDate.ColumnName = driver.OrderByName;
-                    entryDate.ColumnValue = itemList.Item2;
+                    //////Set created date and update date
+                    //var entryDate = basicData.Items.Where(i => i.AttributeName == "whenCreated").FirstOrDefault();     
+                    //entryDate.ColumnValue = itemList.Item2;
 
-                    var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
-                    updateDate.ColumnName = driver.UpdateChekerName;
-                    updateDate.ColumnValue = itemList.Item3;
+                    //var updateDate = basicData.Items.Where(i => i.AttributeName == "whenChanged").FirstOrDefault();
+                    //updateDate.ColumnValue = itemList.Item3;
                 }
                 else
                 {
@@ -839,7 +833,7 @@ namespace CL.ActiveEngine.Web.Controllers
                     {
                         item.AttributeValue = item.ColumnValue;
                     });
-                    basicData.Items = basicData.Items.Where(item => item.ColumnName != driver.OrderByName && item.ColumnName != driver.UpdateChekerName).ToList();
+                    basicData.Items = basicData.Items.ToList();
 
                 }
                 //update transaction sync end
@@ -859,7 +853,7 @@ namespace CL.ActiveEngine.Web.Controllers
             basicData.SyncID = driver.SyncDriverID;
             return PartialView("_ItemSearch", basicData);
         }
-        public async Task<Tuple<Dictionary<string, BasicData>, object, object>> GetItemAsync(SyncDriver syncDriver, string itemID)
+        public async Task<Tuple<Dictionary<string, BasicData>>> GetItemAsync(SyncDriver syncDriver, string itemID)
         {
 
             //Declare MapperList
@@ -870,8 +864,6 @@ namespace CL.ActiveEngine.Web.Controllers
             var columnAttributes = syncColumns.Select(c => c.ColumnName).ToList();
             columnItems.AddRange(columnAttributes);
             columnItems.Add(syncDriver.PKName);
-            columnItems.Add(syncDriver.OrderByName);
-            columnItems.Add(syncDriver.UpdateChekerName);
 
             var columnList = string.Join(",", columnItems.GroupBy(column => column).Select(c => c.First()));
             using (var connection = await DbFactory.CreateConnectionAsync(syncDriver.SyncDataSource.DbType, syncDriver.SyncDataSource.MapConnection()))
@@ -892,8 +884,8 @@ namespace CL.ActiveEngine.Web.Controllers
                 ItemMap itemMap = new ItemMap(_context);
                 //Get password generator
                 var generator = PasswordFactory.CreatePasswordGenerator();
-                var (entryDate, editeDate) = await itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, command, generator, false);
-                return new Tuple<Dictionary<string, BasicData>, object, object>(mapperList, entryDate, editeDate);
+                 itemMap.StartItemMapAsync(syncDriver, 0, syncColumns, mapperList, generator,null, false);
+                return null;
 
             }
         }
