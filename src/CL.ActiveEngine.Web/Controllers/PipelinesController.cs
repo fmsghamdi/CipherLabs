@@ -27,9 +27,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             //Load All events
-            var pipeLineList = await _context.PipelineDefinitions
-                //.Include(s => s.SyncDriver)
-                //.Include(s=>s.PipeLineTasks)
+            var pipeLineList = await _context.PipelineDefinitions                
                 .Select(p => new PipelineSyncViewModel
                 {
                     PipelineID = p.PipelineDefinitionID,
