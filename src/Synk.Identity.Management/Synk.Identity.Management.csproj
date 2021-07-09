@@ -184,7 +184,7 @@
     <PackageReference Include="System.Management.Automation" Version="7.1.3" />
   </ItemGroup>  
   <ItemGroup>
-    <ProjectReference Include="..\CL.ActiveEngine.Core\Synk.Core.csproj" />
-    <ProjectReference Include="..\CL.Entity.SyncAD\Synk.Domain.csproj" />
+    <ProjectReference Include="..\Synk.Core\Synk.Core.csproj" />
+    <ProjectReference Include="..\Synk.Domain\Synk.Domain.csproj" />
   </ItemGroup>
 </Project>

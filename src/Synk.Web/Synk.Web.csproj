@@ -53,7 +53,7 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\CL.ActiveEngine.Core\Synk.Core.csproj" />
+    <ProjectReference Include="..\Synk.Core\Synk.Core.csproj" />
     <ProjectReference Include="..\Synk.Identity.Management\Synk.Identity.Management.csproj" />
   </ItemGroup>
 
