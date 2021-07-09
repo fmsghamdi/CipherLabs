@@ -3,15 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29609.76
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Web", "CL.ActiveEngine.Web\CL.ActiveEngine.Web.csproj", "{A1B0919E-E8C6-491E-A10F-D91A526F25BD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Web", "CL.ActiveEngine.Web\Synk.Web.csproj", "{A1B0919E-E8C6-491E-A10F-D91A526F25BD}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Core", "CL.ActiveEngine.Core\CL.ActiveEngine.Core.csproj", "{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Core", "CL.ActiveEngine.Core\Synk.Core.csproj", "{1C46CF5F-D8FE-4296-BCAF-F6D711CBF529}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.AD.Jobs", "CL.ActiveEngine.AD.Jobs\CL.ActiveEngine.AD.Jobs.csproj", "{AEF60DDF-D801-4469-BC6F-F2014BD57629}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Worker", "CL.ActiveEngine.AD.Jobs\Synk.Worker.csproj", "{AEF60DDF-D801-4469-BC6F-F2014BD57629}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.ActiveEngine.Utility", "CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj", "{4040D62D-0BC5-4FBC-B52F-886CEBA050F4}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CL.Entity.SyncAD", "CL.Entity.SyncAD\CL.Entity.SyncAD.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Domain", "CL.Entity.SyncAD\Synk.Domain.csproj", "{C224788E-554D-407C-84F8-C55CBF21800C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UI", "UI", "{37AB4361-77BC-4B5E-97E7-ED516104655D}"
 EndProject
@@ -36,6 +36,8 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "UI", "UI\", "{2B5130EA-BD21
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Synk.Identity.Management", "Synk.Identity.Management\Synk.Identity.Management.csproj", "{4A754FFC-17E5-4532-8E50-70417688ADEB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Synk.Application", "Synk.Application\Synk.Application.csproj", "{5FE11EF3-5539-4F7F-AAB7-A4E4BE4FB7DD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -71,6 +73,10 @@ Global
 		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4A754FFC-17E5-4532-8E50-70417688ADEB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5FE11EF3-5539-4F7F-AAB7-A4E4BE4FB7DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5FE11EF3-5539-4F7F-AAB7-A4E4BE4FB7DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5FE11EF3-5539-4F7F-AAB7-A4E4BE4FB7DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5FE11EF3-5539-4F7F-AAB7-A4E4BE4FB7DD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
