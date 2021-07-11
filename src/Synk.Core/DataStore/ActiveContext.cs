@@ -17,6 +17,8 @@ namespace CL.ActiveEngine.Core.Data
         public ActiveContext(DbContextOptions<ActiveContext> options) : base(options)
         {
         }
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.LogTo(Console.WriteLine);
+       
         public DbSet<SyncDriver> SyncDrivers { get; set; }
         public DbSet<ColumnAttributeMapping> ColumnAttributeMappings { get; set; }
         public DbSet<SyncTransaction> SyncTransactions { get; set; }

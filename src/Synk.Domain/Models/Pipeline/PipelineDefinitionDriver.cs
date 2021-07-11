@@ -14,11 +14,10 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         public int PipelineDriverID { get; set; }
 
         #region ForeignKey
-               
         public int SyncDriverID { get; set; }
         public SyncDriver SyncDriver { get; set; }
-       
-        public int PipelineDefinitionID{get;set;}
+
+        public int PipelineDefinitionID { get; set; }
         public PipelineDefinition PipelineDefinition { get; set; }
         #endregion
         public DateTime CreatedAt { get; set; }

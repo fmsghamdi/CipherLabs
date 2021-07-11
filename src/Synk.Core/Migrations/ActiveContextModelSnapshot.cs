@@ -254,7 +254,7 @@ namespace CL.ActiveEngine.Core.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<string>("PipeLineDescription")
+                    b.Property<string>("PipelineDescription")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PipelineName")

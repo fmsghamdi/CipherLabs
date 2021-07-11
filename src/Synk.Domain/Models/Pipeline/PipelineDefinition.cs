@@ -16,14 +16,10 @@ namespace CL.ActiveEngine.Core.Models.Pipeline
         [Required(ErrorMessage = "Set pipeline name")]
         [Display(Name = "Pipeline Name")]
         public string PipelineName { get; set; }
-        //[Required(ErrorMessage = "Select Synchronization Name")]
-        //[Display(Name = "SynchronizationName")]
-        //[ForeignKey("SyncDriver")]
-        //public int SyncID { get; set; }
-        //public SyncDriver SyncDriver { get; set; }
+       
 
         [Display(Name = "Description")]
-        public string PipeLineDescription { get; set; }
+        public string PipelineDescription { get; set; }
 
         #region Collections
         public ICollection<PipelineTask> PipeLineTasks { get; set; }

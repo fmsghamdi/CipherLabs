@@ -32,7 +32,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     PipelineID = p.PipelineDefinitionID,
                     PipelineName = p.PipelineName,
-                    PipelineDescription = p.PipeLineDescription,
+                    PipelineDescription = p.PipelineDescription,
                     NoOfTask = p.PipeLineTasks.Count()
                 }).ToListAsync();
 
@@ -218,7 +218,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 {
                     p.PipelineDefinition.PipelineDefinitionID,
                     p.PipelineDefinition.PipelineName,
-                    p.PipelineDefinition.PipeLineDescription,
+                    p.PipelineDefinition.PipelineDescription,
                     p.SyncDriverID
                 }).ToListAsync();
             //get current definition
@@ -226,7 +226,7 @@ namespace CL.ActiveEngine.Web.Controllers
             PipelineDefinition definition = new PipelineDefinition();
             definition.PipelineDefinitionID = currentDif.PipelineDefinitionID;
             definition.PipelineName = currentDif.PipelineName;
-            definition.PipeLineDescription = currentDif.PipeLineDescription;
+            definition.PipelineDescription = currentDif.PipelineDescription;
             definition.DriverList = data.Select(s => s.SyncDriverID).ToArray();
             await SetBagDriverAsync();
             return View(definition);
@@ -261,7 +261,7 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             //Update definition
             var defDb = await _context.PipelineDefinitions.Where(p => p.PipelineDefinitionID == 3).FirstOrDefaultAsync();
-                defDb.PipeLineDescription = definition.PipeLineDescription;
+                defDb.PipelineDescription = definition.PipelineDescription;
             defDb.PipelineName = definition.PipelineName;
             _context.Entry(defDb).State = EntityState.Modified;
             await _context.SaveChangesAsync();
