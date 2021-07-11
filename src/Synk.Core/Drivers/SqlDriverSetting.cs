@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.User;
+using Synk.Core.Extensions;
 
 namespace CL.ActiveEngine.Core.User
 {

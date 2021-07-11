@@ -5,4 +5,11 @@
   <ItemGroup>
     <Folder Include="Shared\" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Oracle.ManagedDataAccess" Version="19.11.0" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CL.ActiveEngine.Utility\CL.ActiveEngine.Utility.csproj" />
+  </ItemGroup>
 </Project>

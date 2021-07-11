@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using Synk.Core.Extensions;
 using System;
 using System.Collections.Generic;
 using System.DirectoryServices;

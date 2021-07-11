@@ -17,6 +17,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
+using Synk.Core.Extensions;
 
 namespace CL.ActiveEngine.Web.Controllers
 {

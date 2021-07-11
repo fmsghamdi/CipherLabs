@@ -1,11 +1,6 @@
 ﻿using CL.ActiveEngine.Core.Models;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
 using System.Data.Common;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Core.Package.Pagination
 {

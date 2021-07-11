@@ -1,8 +1,9 @@
-﻿using CL.ActiveEngine.Core.Extensions;
-using CL.ActiveEngine.Core.Models;
+﻿using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.User;
+using Synk.Core.Extensions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+
 
 namespace CL.ActiveEngine.Core.User
 {

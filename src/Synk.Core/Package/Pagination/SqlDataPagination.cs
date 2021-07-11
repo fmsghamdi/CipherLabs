@@ -1,6 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Utility.Filters;
-using System;
 using System.Data.Common;
 
 namespace CL.ActiveEngine.Core.Package.Pagination
@@ -87,33 +86,7 @@ namespace CL.ActiveEngine.Core.Package.Pagination
             //Build the command 
             //Remove the duplications of columsn
             _command.CommandText = _filter.RemoveFullPaginationDuplicatColumns(setting.PkName, setting.ColumnsName, setting.PasswordSuffixName, setting.OrderByName, setting.TableName, schemaDb.PaginationView);
-            var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);
-            //////Add pk
-            //var parmaDb = _command.CreateParameter();
-            //parmaDb.ParameterName = parmNameList.Pk;
-            //parmaDb.Value = setting.PkName;
-            //AddParameter(parmaDb);
-            ////add column list
-            //parmaDb = _command.CreateParameter();
-            //parmaDb.ParameterName = parmNameList.ColumnList;
-            //parmaDb.Value = setting.ColumnsName;
-            //AddParameter(parmaDb);
-            ////add password suffix value
-            //parmaDb = _command.CreateParameter();
-            //parmaDb.ParameterName = parmNameList.PasswordValue;
-            //parmaDb.Value = setting.PasswordSuffixName;
-            //AddParameter(parmaDb);
-            ////Add table name
-            //parmaDb = _command.CreateParameter();
-            //parmaDb.ParameterName = parmNameList.TableName;
-            //parmaDb.Value =setting.TableName;
-            //AddParameter(parmaDb);
-            ////Add order by name
-            //parmaDb = _command.CreateParameter();
-            //parmaDb.ParameterName = parmNameList.OrderBy;
-            //parmaDb.Value = setting.OrderByName;
-            //AddParameter(parmaDb);
-            //add current page
+            var parmNameList = DbFactory.CreateDbParameter(setting.DriverType);          
             var parmaDb = _command.CreateParameter();
             parmaDb.ParameterName = parmNameList.CurrentPage;
             parmaDb.Value = setting.CurrentPage;

@@ -12,6 +12,7 @@ using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Graph;
+using Synk.Core.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;

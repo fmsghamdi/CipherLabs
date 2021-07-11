@@ -3,10 +3,8 @@
 using CL.ActiveEngine.Core.Drivers;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Synchronize;
-using CL.ActiveEngine.Core.Package.Pagination;
-using CL.ActiveEngine.Core.ViewModel;
 
-namespace CL.ActiveEngine.Core.Extensions
+namespace Synk.Core.Extensions
 {
     //Map database settings to row settings
     public static class MapSetting
