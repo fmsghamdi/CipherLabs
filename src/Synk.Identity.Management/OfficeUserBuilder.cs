@@ -103,7 +103,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                             if (taskResult.TaskInfromation.Count() > 0)
                             {
-                                itemlist = taskResult.Item.DataItem.Items.ToList();
+                                itemlist = taskResult.CallbackItem.Items.ToList();
                             }
                             else
                             {
@@ -220,7 +220,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         if (taskResult.TaskInfromation.Count() > 0)
                         {
                             itemlist.Clear();//clear the old values
-                            itemlist = taskResult.Item.DataItem.Items.ToList();
+                            itemlist = taskResult.CallbackItem.Items.ToList();
                         }
                         //Save the values
                         user = BuildOfficeUser(itemlist);
@@ -333,7 +333,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                             if (taskResult.TaskInfromation.Count() > 0)
                             {
-                                itemlist = taskResult.Item.DataItem.Items.ToList();
+                                itemlist = taskResult.CallbackItem.Items.ToList();
                             }
                             else
                             {
@@ -398,7 +398,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         if (taskResult.TaskInfromation.Count() > 0)
                         {
                             itemlist.Clear();//clear the old values
-                            itemlist = taskResult.Item.DataItem.Items.ToList();
+                            itemlist = taskResult.CallbackItem.Items.ToList();
                         }
                         //Save the values                   
                         var finalUpdateScript = BuildFinalContactUpdateScript(emailID, itemlist);

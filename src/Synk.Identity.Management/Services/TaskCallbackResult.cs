@@ -13,8 +13,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
     {
 
         public List<TaskInfromation> TaskInfromation { get; set; } = new();
-        public PreDataResult Item { get; set; }
-        public PostDataResult ADItem { get; set; }
+        public WebHookItem CallbackItem { get; set; }
     }
     public class TaskInfromation
     {

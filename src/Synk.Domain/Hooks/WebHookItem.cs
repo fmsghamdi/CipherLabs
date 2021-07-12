@@ -6,11 +6,12 @@ using System.Threading.Tasks;
 
 namespace CL.Entity.SyncAD.Hooks
 {
-    public class PreDataItem
+    public class WebHookItem
     {
-        // public string ItemName { get; set; }
+        public string Message { get; set; }
         public string ItemID { get; set; }
         public List<Item> Items { get; set; }
+        public ADItem ActiveDirectoryItem { get; set; }
     }
     public class Item
     {

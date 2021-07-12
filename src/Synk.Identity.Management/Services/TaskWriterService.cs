@@ -39,7 +39,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         public async Task<TaskCallbackResult> GetInsertingTasksAsync(IEnumerable<PipelineTaskViewModel> tasks, string itemID, List<Item> item)
         {
             //Start mapping
-            PreDataItem dataItem = new PreDataItem();
+            WebHookItem dataItem = new WebHookItem();
             dataItem.ItemID = itemID; /*item.ItemID;*/
             dataItem.Items = item;
             //dataItem.Items = item.Items.Select(t => new Item
@@ -67,7 +67,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         {
             tasks = tasks.Where(t => t.CallWhen == CallOptions.OnUpdating);
             //Start mapping
-            PreDataItem dataItem = new PreDataItem();
+            WebHookItem dataItem = new WebHookItem();
             dataItem.ItemID = itemID;
             //dataItem.Items = item.Items.Select(t => new Item
             //{
@@ -81,7 +81,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         }
         #endregion
         #region WebHookCaller
-        private async Task<TaskCallbackResult> InvokeWebHook(IEnumerable<PipelineTaskViewModel> tasks, PreDataItem item)
+        private async Task<TaskCallbackResult> InvokeWebHook(IEnumerable<PipelineTaskViewModel> tasks, WebHookItem item)
         {
             foreach (var task in tasks)
             {
@@ -102,7 +102,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             if (response.IsSuccessStatusCode)
                             {
                                 string message = string.Empty;
-                                _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync(),
+                                _taskResult.CallbackItem = JsonConvert.DeserializeObject<WebHookItem>(await response.Content.ReadAsStringAsync(),
                                     new JsonSerializerSettings
                                     {
                                         Error = delegate (object sender, ErrorEventArgs args)
@@ -114,7 +114,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                 var info = new TaskInfromation();
                                 info.StatusCode = (int)response.StatusCode;
 
-                                if (_taskResult.Item == null)
+                                if (_taskResult.CallbackItem == null)
                                 {
                                     info.hasError = true;
                                     if (string.IsNullOrEmpty(message))
@@ -125,7 +125,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                         info.Message = message; //error form Json Seriliezer
                                 }
                                 else
-                                    info.Message = _taskResult.Item.Message;
+                                    info.Message = _taskResult.CallbackItem.Message;
 
                                 info.TaskID = task.TaskID;
                                 info.Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10);
@@ -135,7 +135,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             else
                             {
                                 var info = new TaskInfromation();
-                                _taskResult.Item = JsonConvert.DeserializeObject<PreDataResult>(await response.Content.ReadAsStringAsync(), new JsonSerializerSettings
+                                _taskResult.CallbackItem = JsonConvert.DeserializeObject<WebHookItem>(await response.Content.ReadAsStringAsync(), new JsonSerializerSettings
                                 {
                                     Error = delegate (object sender, ErrorEventArgs args)
                                     {
@@ -147,7 +147,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
 
                                 info.StatusCode = (int)response.StatusCode;
-                                info.Message = _taskResult.Item != null ? _taskResult.Item.Message : string.Empty;
+                                info.Message = _taskResult.CallbackItem != null ? _taskResult.CallbackItem.Message : string.Empty;
                                 info.hasError = true;
                                 info.TaskID = task.TaskID;
                                 info.Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10);
@@ -196,7 +196,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
                         string message = string.Empty;
                         var content = await response.Content.ReadAsStringAsync();
-                        _taskResult.ADItem = JsonConvert.DeserializeObject<PostDataResult>(content, new JsonSerializerSettings
+                        _taskResult.CallbackItem = JsonConvert.DeserializeObject<WebHookItem>(content, new JsonSerializerSettings
                         {
                             Error = delegate (object sender, ErrorEventArgs args)
                               {
@@ -211,7 +211,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             taskInfo.StatusCode = (int)response.StatusCode;
                             taskInfo.TaskID = task.TaskID;
                             taskInfo.Duration = string.Format("{0:00}:{1:00}:{2:00}.{3:00}", timeSpan.Hours, timeSpan.Minutes, timeSpan.Seconds, timeSpan.Milliseconds / 10);
-                            if (_taskResult.ADItem == null)
+                            if (_taskResult.CallbackItem == null)
                             {
                                 if (string.IsNullOrEmpty(message))
                                 {
@@ -224,7 +224,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                 taskInfo.hasError = true;
                             }
                             else
-                                taskInfo.Message = _taskResult.ADItem.Message;
+                                taskInfo.Message = _taskResult.CallbackItem.Message;
                             _taskResult.TaskInfromation.Add(taskInfo);
 
                         }
@@ -233,7 +233,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                             //Exist task if there is error
                             var taskInfo = new TaskInfromation();
                             taskInfo.StatusCode = (int)response.StatusCode;
-                            if (_taskResult.ADItem == null)
+                            if (_taskResult.CallbackItem == null)
                             {
                                 if (string.IsNullOrEmpty(message))
                                 {
@@ -243,7 +243,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                     taskInfo.Message = message;
                             }
                             else
-                                taskInfo.Message = _taskResult.ADItem.Message;
+                                taskInfo.Message = _taskResult.CallbackItem.Message;
 
                             taskInfo.hasError = true;
                             taskInfo.TaskID = task.TaskID;
@@ -273,7 +273,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         public void ClearTask()
         {
             _taskResult.TaskInfromation.Clear();
-            _taskResult.Item = null;
+            _taskResult.CallbackItem = null;
         }
 
         public async Task<TaskCallbackResult> GetInsertedOfficeTasksAsync(PipelineTaskViewModel task, OfficeItem item)
