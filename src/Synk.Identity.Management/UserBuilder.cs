@@ -109,15 +109,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                                 {
                                     //Now Log the pre task output
-                                    LogTask(context, syncTransaction, basicData, taskResult);
-                                    UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
-                                            , message: "Error occured at pipeline tasks");
-                                    //Exit iteration
+                                    var logItem = new NewItemLog();
+                                    logItem.ItemID = mapKey.Key;
+                                    logItem.NewItems = itemlist.Select(item => new CreatedItemProperty
+                                    {
+                                        ItemName = item.AttributeName,
+                                        ItemValue = item.ItemValue
+                                    }).ToList();
+                                    LogTask(context, syncTransaction, mapKey.Key, taskResult, logItem);
                                     continue;
                                 }
-                                //Log task if successfuly
-                                LogTask(context, syncTransaction, basicData, taskResult);
-
+                
                                 //List<Item> itemlist;
                                 if (taskResult.TaskInfromation.Count() > 0)
                                 {
@@ -181,7 +183,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                 user.Enabled = true;
                                 //Save the user to AD
                                 user.Save();
-                              
+
                                 //Now get the user entry
                                 var userEntry = user.GetUnderlyingObject() as DirectoryEntry;
 
@@ -230,17 +232,18 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     AttributeValue = userEntry.Properties["whenChanged"]?.Value
                                 });
 
-                               
-                              
+
+
                                 //Added background service after check if there is an exist service
                                 if (taskList.Where(t => t.CallWhen == CallOptions.OnInserted).Count() > 0)
                                 {   //Log Async Job for pipeline if exist only inserted
                                     var insertedTasks = taskList.Where(t => t.CallWhen == CallOptions.OnInserted).ToList();
                                     QueueItem(insertedTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
                                 }
-                                
+
 
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Create, newItemlog: itemLog);
+                                LogTask(context, syncTransaction, mapKey.Key, taskResult, newItemLog: itemLog);
                                 MarkUserAsUpdated(mapKey.Key);
                                 //Release the resources
                                 user.Dispose();
@@ -336,14 +339,21 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             var taskResult = await taskService.GetUpdatingTasksAsync(taskList, mapKey.Key, itemlist);
                             if (taskResult.TaskInfromation.Where(t => t.hasError).Count() > 0)
                             {
-                                LogTask(context, syncTransaction, basicData, taskResult);
+                                //Log task
+                                var logTask = new NewItemLog();
+                                logTask.ItemID = mapKey.Key;
+                                logTask.NewItems = itemlist.Select(item => new CreatedItemProperty
+                                {
+                                    ItemName = item.AttributeName,
+                                    ItemValue = item.ItemValue
+                                }).ToList();
+                                LogTask(context, syncTransaction, mapKey.Key, taskResult, newItemLog: logTask);
                                 UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Pipeline
                                         , message: "Error occured at pipeline tasks");
                                 //Exit iteration
                                 continue;
                             }
-                            //Log task 
-                            LogTask(context, syncTransaction, basicData, taskResult);
+
                             //Updated
 
                             try
@@ -379,7 +389,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
 
                                                 userEntry.Properties[item.AttributeName].Value = item.ItemValue;
                                                 userUpdated = true;
-                                                itemLog.Items.Add(new UpdatedItemProperty { ItemName = item.AttributeName, OldItemValue = null,NewItemValue=item.ItemValue });                                                
+                                                itemLog.Items.Add(new UpdatedItemProperty { ItemName = item.AttributeName, OldItemValue = null, NewItemValue = item.ItemValue });
                                             }
                                             else if (!userValidator.IsSingleValue(item.AttributeName)) //MultiValue
                                             {
@@ -400,26 +410,29 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                                 });
 
                                                 userEntry.Properties[item.AttributeName].Value = item.ItemValue;
-                                                userUpdated = true;                                      
-                                                
+                                                userUpdated = true;
+
                                             }
                                         }
                                 }
-                               
+
                                 if (userUpdated)
                                 {
-                                   
+
 
                                     //Enable User Account
                                     user.Save();
-                                   
+
 
                                     if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Any())
                                     {  //Queue the task only update
                                         var updateTasks = taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).ToList();
                                         QueueItem(updateTasks, taskQueue, services, basicData, syncTransaction.SyncDriverID);
                                     }
+
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, updatedItemLog: itemLog);
+                                    //Log task 
+                                    LogTask(context, syncTransaction, mapKey.Key, taskResult, updatedItemLog: itemLog);
                                     MarkUserAsUpdated(mapKey.Key);
                                 }
                                 basicData.Items.Add(new DbMapperAD
@@ -517,22 +530,26 @@ namespace CL.ActiveEngine.Workflow.ADSync
             });
         }
 
-        private static void LogTask(ActiveContext context, SyncTransaction syncTransaction, BasicData basicData, TaskCallbackResult taskResult)
+        private static void LogTask(ActiveContext context, SyncTransaction syncTransaction, string itemID, TaskCallbackResult taskResult, NewItemLog newItemLog = null, UpdatedItemLog updatedItemLog = null)
         {
 
             foreach (var task in taskResult.TaskInfromation)
             {
-                context.PipelineTaskOutputs.Add(new PipelineTaskOutput
-                {
-                    CreateAt = DateTime.Now,
-                    Duration = task.Duration,
-                    ItemID = basicData.ItemID,
-                    PipelineTaskID = task.TaskID,
-                    Body = JsonConvert.SerializeObject(basicData),
-                    TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success,
-                    Message = task.Message,
+                var pipelineOutput = new PipelineTaskOutput();
 
-                });
+                pipelineOutput.CreateAt = DateTime.Now;
+                pipelineOutput.Duration = task.Duration;
+                pipelineOutput.ItemID = itemID;
+                pipelineOutput.PipelineTaskID = task.TaskID;
+                if (newItemLog != null)
+                    pipelineOutput.Body = JsonConvert.SerializeObject(newItemLog);
+                if (updatedItemLog != null)
+                    pipelineOutput.Body = JsonConvert.SerializeObject(updatedItemLog);
+
+                pipelineOutput.TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success;
+                pipelineOutput.Message = task.Message;
+
+                context.PipelineTaskOutputs.Add(pipelineOutput);
             }
         }
 

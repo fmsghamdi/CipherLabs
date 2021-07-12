@@ -27,7 +27,7 @@ namespace CL.ActiveEngine.Web.Controllers
         public async Task<IActionResult> Index()
         {
             //Load All events
-            var pipeLineList = await _context.PipelineDefinitions                
+            var pipeLineList = await _context.PipelineDefinitions
                 .Select(p => new PipelineSyncViewModel
                 {
                     PipelineID = p.PipelineDefinitionID,
@@ -78,7 +78,9 @@ namespace CL.ActiveEngine.Web.Controllers
                 await SetBagDriverAsync();
                 return View(pipeline);
             }
+            using var transaction = _context.Database.BeginTransaction();
             _context.PipelineDefinitions.Add(pipeline);
+            await _context.SaveChangesAsync();
             ////Loop to save to sync driver table
             foreach (int driverId in pipeline.DriverList)
             {
@@ -90,6 +92,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 });
             }
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return RedirectToAction("index", "pipelines");
         }
@@ -261,7 +264,7 @@ namespace CL.ActiveEngine.Web.Controllers
             }
             //Update definition
             var defDb = await _context.PipelineDefinitions.Where(p => p.PipelineDefinitionID == 3).FirstOrDefaultAsync();
-                defDb.PipelineDescription = definition.PipelineDescription;
+            defDb.PipelineDescription = definition.PipelineDescription;
             defDb.PipelineName = definition.PipelineName;
             _context.Entry(defDb).State = EntityState.Modified;
             await _context.SaveChangesAsync();

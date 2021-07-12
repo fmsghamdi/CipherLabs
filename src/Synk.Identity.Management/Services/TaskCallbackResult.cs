@@ -11,11 +11,8 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
 
     public class TaskCallbackResult
     {
-        public TaskCallbackResult()
-        {
-            TaskInfromation = new List<TaskInfromation>();
-        }
-        public List<TaskInfromation> TaskInfromation { get; set; }
+
+        public List<TaskInfromation> TaskInfromation { get; set; } = new();
         public PreDataResult Item { get; set; }
         public PostDataResult ADItem { get; set; }
     }
