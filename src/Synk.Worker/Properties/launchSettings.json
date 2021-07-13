@@ -15,7 +15,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "CL.ActiveEngine.AD.Jobs": {
+    "Synk.Worker": {
       "commandName": "Project",
       "launchBrowser": true,
       "applicationUrl": "http://localhost:5600",

@@ -19,7 +19,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
         private Timer _timer;
         private readonly ILogger _logger;
         public IServiceProvider Services { get; }
-        public DeprovisionUserHostedService(IServiceProvider services, ILogger<ReceiverHostedService> logger)
+        public DeprovisionUserHostedService(IServiceProvider services, ILogger<AsynchronousHostedService> logger)
         {
             Services = services;
             _logger = logger;

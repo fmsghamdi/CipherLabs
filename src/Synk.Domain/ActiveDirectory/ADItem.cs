@@ -9,6 +9,6 @@ namespace CL.Entity.SyncAD
     public class ADItem
     {
         public string PrimaryKey { get; set; }       
-        public List<ActiveDirectoryData> Properties { get; set; }
+        public List<ActiveDirectoryData> ActiveDirectoryItems { get; set; }
     }
 }

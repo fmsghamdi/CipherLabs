@@ -30,9 +30,9 @@ namespace CL.ActiveEngine.AD.Jobs
             //Adding User Hosted services
             services.AddHostedService<ProvisionHostedService>();
             ////Adding Queue Receiver Hosted Service
-            //services.AddHostedService<ReceiverHostedService>();
+            services.AddHostedService<AsynchronousHostedService>();
             //////Adding Queue Hosted service
-            //services.AddHostedService<QueuedHostedService>();
+            services.AddHostedService<QueuedHostedService>();
             ////Adding Singelton Queue
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             //services.AddHostedService<TimersHostedService>();

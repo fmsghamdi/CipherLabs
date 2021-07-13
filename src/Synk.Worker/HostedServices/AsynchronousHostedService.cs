@@ -11,13 +11,13 @@ using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.AD.Jobs.HostedServices
 {
-    public class ReceiverHostedService : IHostedService, IDisposable
+    public class AsynchronousHostedService : IHostedService, IDisposable
     {
 
         private Timer _timer;
         private readonly ILogger _logger;
         public IServiceProvider Services { get; }
-        public ReceiverHostedService(IServiceProvider services, ILogger<ReceiverHostedService> logger)
+        public AsynchronousHostedService(IServiceProvider services, ILogger<AsynchronousHostedService> logger)
         {
             Services = services;
             _logger = logger;
@@ -35,7 +35,7 @@ namespace CL.ActiveEngine.AD.Jobs.HostedServices
 
                 //Start timer      
                 _timer.Change(TimeSpan.FromMinutes(30), TimeSpan.FromMinutes(30));
-                _logger.LogWarning("Sync Finshed at {Time}", DateTime.Now);
+                _logger.LogWarning("Asynchronous Sync Finshed at {Time}", DateTime.Now);
             }
         }
         public Task StartAsync(CancellationToken cancellationToken)

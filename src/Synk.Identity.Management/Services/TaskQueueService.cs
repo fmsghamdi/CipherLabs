@@ -1,4 +1,5 @@
 ﻿using CL.ActiveEngine.Core.Data;
+using CL.ActiveEngine.Core.Models.Logs;
 using CL.ActiveEngine.Core.Models.Pipeline;
 using CL.ActiveEngine.Core.Models.Synchronize;
 using CL.Entity.SyncAD;
@@ -58,20 +59,12 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                         DomainSourceID = t.SyncDriver.DomainSourceID.Value
                     })
                     .ToListAsync();
-                //Start calling and get result
-                //_taskService.GetInsertedTasksAsync()
-                //Now we need to loop 
-                //load Attribute Name 
 
-
-
-                //// Tell the PrincipalSearcher what to search for.
-                //user.EmployeeId==
                 foreach (var item in queueItems)
                 {
                     if (item.DomainSourceOption == DomainSourceOption.ActiveDirectory)
                     {
-                        var domainSettings =await _context.DomainSettings.Where(d => d.DomainSettingID == item.DomainSourceID).FirstOrDefaultAsync();
+                        var domainSettings = await _context.DomainSettings.Where(d => d.DomainSettingID == item.DomainSourceID).FirstOrDefaultAsync();
                         PrincipalContext context = new PrincipalContext(ContextType.Domain, domainSettings.DomainName, domainSettings.DelegationAccountName, domainSettings.DelegationPassword);
 
                         UserPrincipal user = new UserPrincipal(context);
@@ -93,7 +86,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                                 activeDirectoryDatas.Add(data);
                             }
                             itemData.PrimaryKey = item.ItemID;
-                            itemData.Properties = activeDirectoryDatas;
+                            itemData.ActiveDirectoryItems = activeDirectoryDatas;
 
                             //Now call inserted task
                             if (item.CallWhen == CallOptions.OnInserted)
@@ -112,7 +105,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     }
                     else
                     {
-                        var result =await _taskService.GetInsertedOfficeTasksAsync(item, new OfficeItem { UPN = item.ItemID });
+                        var result = await _taskService.GetInsertedOfficeTasksAsync(item, new OfficeItem { UPN = item.ItemID });
                         //await LogTaskAsync(item.TaskQueueID, itemData, result);
                     }
                     //Make sure to clear the task service
@@ -126,7 +119,14 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
         }
         private async Task LogTaskAsync(int taskQueueID, ADItem basicData, TaskCallbackResult taskResult)
         {
-
+            //sign new log
+            var logItem = new NewItemLog();
+            logItem.ItemID = basicData.PrimaryKey;
+            logItem.NewItems = basicData.ActiveDirectoryItems.Select(a => new CreatedItemProperty
+            { 
+                ItemName = a.AttributeName, 
+                ItemValue = a.AttributeValue?.ToString() 
+            }).ToList();
             foreach (var task in taskResult.TaskInfromation)
             {
                 _context.PipelineTaskOutputs.Add(new PipelineTaskOutput
@@ -135,14 +135,10 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services
                     ItemID = basicData.PrimaryKey,
                     PipelineTaskID = task.TaskID,
                     Message = task.Message,
-                    Body = JsonConvert.SerializeObject(basicData),
+                    Body = JsonConvert.SerializeObject(logItem),
                     TaskStatus = task.hasError ? TaskStatusOption.Error : TaskStatusOption.Success
-                }); ;
-                //save the queue update
-                //var taskQueueParm = new SqlParameter("@TaskQueueID", taskQueueID);
-                ////
-                //_context.Database.ExecuteSqlCommand("update PipelineTaskQueue set QueueStatus=1 where TaskQueueID=@TaskQueueID",taskQueueParm);
-                //load task queue
+                });
+             
                 var taskQueue = await _context.PipelineTaskQueues
                     .Where(t => t.TaskQueueID == taskQueueID)
                     .FirstOrDefaultAsync();
