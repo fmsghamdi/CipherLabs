@@ -85,7 +85,9 @@ else
         <span asp-validation-for="FixedValue" class="text-danger"></span>
 
         <div class="@hideDbValue" id="dbBox">
-            <select id="dbCols" asp-for="DbColumnName" asp-items="ViewBag.ColumnList" multiple="multiple" required class="form-control"></select>
+            <select id="dbCols" asp-for="DbColumnName" asp-items="ViewBag.ColumnList" class="form-control">
+                <option selected disabled>Select column</option>
+            </select>
             <span asp-validation-for="DbColumnName" class="text-danger"></span>
         </div>
     </div>

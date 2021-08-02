@@ -23,15 +23,21 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Schema;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using Synk.Core.Extensions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
 using System.DirectoryServices;
 using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.ActiveDirectory;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using DbType = CL.ActiveEngine.Core.Models.DbType;
 
 namespace CL.ActiveEngine.Web.Controllers
 {
@@ -312,7 +318,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 else
                 {
                     colMapping.DynamicType = true;
-                    colMapping.ColumnName = string.Join(",", mapping.DbColumnName);
+                    colMapping.ColumnName = mapping.DbColumnName;
                 }
                 _context.ColumnAttributeMappings.Add(colMapping);
             }
@@ -332,7 +338,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 else
                 {
                     colMapping.DynamicType = true;
-                    colMapping.ColumnName = string.Join(",", mapping.DbColumnName);
+                    colMapping.ColumnName =  mapping.DbColumnName;
                 }
                 _context.Entry(colMapping).State = EntityState.Modified;
             }
@@ -363,9 +369,8 @@ namespace CL.ActiveEngine.Web.Controllers
                      Prefix = c.Prefix,
                      MinLength = c.MinLength,
                      TitleCase = c.TitleCase == true ? "on" : "off",
-                     ValueType = c.DynamicType == true ? SyncMappingValueOptions.DataBaseValue : SyncMappingValueOptions.FixedValue
-                     //,
-                     //DbColumnName = c.ColumnName.Split(',')
+                     ValueType = c.DynamicType == true ? SyncMappingValueOptions.DataBaseValue : SyncMappingValueOptions.FixedValue,
+                     DbColumnName = c.ColumnName
                  })
                 .FirstOrDefaultAsync();
             await SetLookupBag(mapdata.SyncDriverID, dataSource.TableName);
@@ -707,6 +712,73 @@ namespace CL.ActiveEngine.Web.Controllers
             return orgUnits;
         }
 
+        #endregion
+        #region Emulate
+        public async Task<IActionResult> Print(int id)
+        {
+            var generator = PasswordFactory.CreatePasswordGenerator();
+            var driver = await _context.SyncDrivers
+                .Include(s => s.SyncDataSource)
+                .Where(s => s.SyncDriverID == id).AsNoTracking().FirstOrDefaultAsync();
+            var syncColumns = _context.ColumnAttributeMappings.Where(c => c.SyncDriverID == driver.SyncDriverID).ToList();
+            var columngroups = syncColumns.Select(c => c.ColumnName).ToArray();
+            var columnsList = columngroups.ToList();
+            columnsList.Add(driver.PKName);
+            var columnsArray = columnsList.GroupBy(s => s).Select(s => s.First()).ToArray();
+            var columnsString = string.Join(",", columnsArray.Where(s => s != null));
+            var connection = await DbFactory.CreateConnectionAsync(driver.SyncDataSource.DbType,
+                   driver.MapConnection());
+            string commandText = $"select top 10 {columnsString} from {driver.TableName}";
+            SqlDataAdapter adapter = new SqlDataAdapter();
+            adapter.SelectCommand = new SqlCommand(commandText, connection as SqlConnection);
+            DataTable table = new DataTable();
+            adapter.Fill(table);
+            ItemMap itemMap = new ItemMap(_context);
+            Dictionary<string, BasicData> mapperList = new Dictionary<string, BasicData>();
+            var dataTable = itemMap.StartItemMapAsync(driver, 0, syncColumns, mapperList, generator, table);
+            //Export excel
+            var file = new MemoryStream();
+            int row = 1,cols=1;
+            ExcelPackage.LicenseContext = OfficeOpenXml.LicenseContext.NonCommercial;
+            using (ExcelPackage package = new ExcelPackage(file))
+            {
+                ExcelWorksheet workSheet = package.Workbook.Worksheets.Add("Synk");
+                workSheet.Cells["A1:B1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                workSheet.Cells["A1:B1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Azure);
+                workSheet.Cells.AutoFitColumns();
+                workSheet.Cells[1, 1].Value = "ad Attribute";
+                workSheet.Cells[1, 2].Value = "ad Value";
+                var items=mapperList.Values.Select(v => v.Items).First();
+                var adAttributes = items.Select(s => s.AttributeName).ToList();
+                foreach(var attribute in adAttributes)
+                {
+                    workSheet.Cells[row, cols].Value = attribute;
+                    cols = cols + 1;
+
+                }
+                row = row + 1;
+                cols = 1;
+                foreach (var map in mapperList)
+                {
+
+                    foreach (var item in map.Value.Items)
+                    {
+                        workSheet.Cells[row, cols].Value = item.ColumnValue;
+                        cols = cols + 1;
+                    }
+                    row = row + 1;
+                    cols = 1;
+                }              
+                System.Net.Mime.ContentDisposition cd = new System.Net.Mime.ContentDisposition
+                {
+                    FileName = $"samples-{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx",
+                    Inline = true  // false = prompt the user for downloading;  true = browser to try to show the file inline
+                };
+                Response.Headers.Add("Content-Disposition", cd.ToString());
+                Response.Headers.Add("X-Content-Type-Options", "nosniff");
+                return File(package.GetAsByteArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            }
+        }
         #endregion
         #region IndividualSync
         [HttpPost]
