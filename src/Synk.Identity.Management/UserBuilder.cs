@@ -296,6 +296,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     AttributeName = "whenChanged",
                                     AttributeValue = userEntry.Properties["whenChanged"]?.Value
                                 });
+                                MarkUserAsUpdated(mapKey.Key); //updae any way
                                 continue;
                             }
                             //Run the attribute length validation
@@ -433,7 +434,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     UpdateLogsAsync(context, syncTransaction.SyncTransactionID, mapKey.Key, ActionTypeOption.Update, updatedItemLog: itemLog);
                                     //Log task 
                                     LogTask(context, syncTransaction, mapKey.Key, taskResult, updatedItemLog: itemLog);
-                                    MarkUserAsUpdated(mapKey.Key);
+                                   
                                 }
                                 basicData.Items.Add(new DbMapperAD
                                 {
@@ -445,6 +446,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                                     AttributeName = "whenChanged",
                                     AttributeValue = userEntry.Properties["whenChanged"]?.Value
                                 });
+                                MarkUserAsUpdated(mapKey.Key);
                                 //Dispose user
                                 user.Dispose();
                             }

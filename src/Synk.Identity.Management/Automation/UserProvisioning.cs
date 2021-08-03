@@ -168,7 +168,7 @@ namespace Synk.Identity.Management.Automation
                     var columngroups = syncColumns.Select(c => c.ColumnName).ToArray();
                     var columnsList = columngroups.ToList();
                     columnsList.Add(driver.PKName);
-                    columnsList.Add(driver.PasswordSuffix);
+                    //columnsList.Add(driver.PasswordSuffix);
                     var columnsArray = columnsList.GroupBy(s => s).Select(s => s.First()).ToArray();
                     var columnsString = string.Join(",", columnsArray.Where(s => s != null));
 
@@ -348,9 +348,9 @@ namespace Synk.Identity.Management.Automation
             }
             else
             {
-                if (isFullSync)
-                    totalRows = await TotalRowsAsync(connection, driver.TableName);
-                else
+                //if (isFullSync)
+                //    totalRows = await TotalRowsAsync(connection, driver.TableName);
+                //else
                     totalRows = await TotalRowsRequireUpdate(connection, driver);
             }
             return (existedSync, totalRows);
