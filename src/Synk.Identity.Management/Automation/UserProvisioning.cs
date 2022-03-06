@@ -3,12 +3,9 @@ using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Core.Data;
 using CL.ActiveEngine.Core.Data.Automation;
 using CL.ActiveEngine.Core.DBUtility;
-using CL.ActiveEngine.Core.Extensions;
 using CL.ActiveEngine.Core.Models;
 using CL.ActiveEngine.Core.Models.Synchronize;
-using CL.ActiveEngine.Core.Package.Pagination;
 using CL.ActiveEngine.Workflow.ADSync;
-using CL.ActiveEngine.Workflow.ADSync.Extensions;
 using CL.ActiveEngine.Workflow.ADSync.Services;
 using CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp;
 using CL.ActiveEngine.Workflow.ADSync.Utility;
@@ -22,7 +19,6 @@ using System.Data;
 using System.Data.Common;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Synk.Identity.Management.Automation
@@ -126,7 +122,9 @@ namespace Synk.Identity.Management.Automation
 
                 //Declare item Map
                 ItemMap itemMap = new ItemMap(_context);
-                for (int currentPage = lastPageSyncIndex; currentPage <= pages; currentPage++)
+                var updateRequired = totalRows > 0;
+                while(updateRequired)
+                //for (int currentPage = lastPageSyncIndex; currentPage <= pages; currentPage++)
                 {
                     //Clear mapper list for each sync driver
                     mapperList.Clear();
@@ -173,7 +171,8 @@ namespace Synk.Identity.Management.Automation
                     var columnsString = string.Join(",", columnsArray.Where(s => s != null));
 
 
-                    string commandText = $"select {columnsString},UpdateRequired from {driver.TableName}  where updaterequired=1 order by {driver.PKName} offset {currentPage}*{pageSize} rows fetch next {pageSize} rows only";
+                    string commandText = $"select top 1000 {columnsString},UpdateRequired from {driver.TableName}  where updaterequired=1";
+                    //order by {driver.PKName} offset {currentPage}*{pageSize} rows fetch next {pageSize} rows only";
 
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = new SqlCommand(commandText, connection as SqlConnection);
@@ -227,7 +226,7 @@ namespace Synk.Identity.Management.Automation
 
                         }
                     }
-                    await UpdateSyncTransactionAsync(transaction, currentPage);
+                    //await UpdateSyncTransactionAsync(transaction, currentPage);
                     //Update Etl table
 
 
@@ -237,10 +236,12 @@ namespace Synk.Identity.Management.Automation
                     adapter.UpdateCommand.UpdatedRowSource = UpdateRowSource.None;
 
 
-
+                    
                     // Set the batch size.  
                     adapter.UpdateBatchSize = pageSize;
                     adapter.Update(dataTable);
+                    //Check again if there are any rwo to update
+                    updateRequired = await TotalRowsRequireUpdate(connection, driver) > 0;
                 }
                 //Release the resourses
                 if (connection != null)
