@@ -1,0 +1,66 @@
+﻿@model PipelineDefinition
+@{
+    ViewBag.Title = "SYNK | New Pipline";
+}
+<div class="card card-custom gutter-b">
+    <div class="card-header flex-wrap py-3">
+        <div class="card-title">
+            <h3 class="card-label">
+                Pipelines
+                <span class="d-block text-muted pt-2 font-size-sm">New pipeline</span>
+            </h3>
+        </div>
+    </div>
+
+    <form asp-action="New" method="post">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert">
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="PipelineName">
+                    Pipeline Name <span class="required text-danger">*</span>
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <input type="text" asp-for="PipelineName" class="form-control" />
+                    <span asp-validation-for="PipelineName" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="DriverList">
+                    Job Name <span class="required text-danger">*</span>
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <select asp-for="DriverList" multiple="multiple" asp-items="ViewBag.DriverList" class="form-control">
+                    </select>
+                    <span asp-validation-for="DriverList" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-form-label col-lg-2 col-sm-12" asp-for="PipelineDescription">
+                    Description
+                </label>
+                <div class="col-lg-4 col-sm-12">
+                    <textarea asp-for="PipelineDescription" class="form-control"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary mr-2">Submit</button>
+            <a asp-action="index" asp-controller="pipelines" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
+    <script>    
+        $("#DriverList").select2({
+            width: '100%',
+            placeholder: 'Select jobs',
+            allowClear: true
+        });
+
+    </script>
+}

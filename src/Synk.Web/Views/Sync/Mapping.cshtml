@@ -1,0 +1,328 @@
+﻿@{
+    var syncID = ViewContext.RouteData.Values["id"];
+    var mappingList = ViewBag.MappingList as List<ColumnAttributeMapping>;
+    var itemType = (SyncItemTypeOption)ViewBag.ItemType;
+    ViewBag.Title = "Synk | Mapping";
+}
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <!--begin: Wizard-->
+        <div class="wizard wizard-3" id="kt_wizard_v3" data-wizard-state="first" data-wizard-clickable="true">
+            <!--begin: Wizard Nav-->
+            <div class="wizard-nav">
+                <div class="wizard-steps px-8 py-8 px-lg-15 py-lg-3">
+                    <!--begin::Wizard Step 1 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>1.</span> Setup Location
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 1 Nav-->
+                    <!--begin::Wizard Step 2 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>2.</span> Mapping settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 2 Nav-->
+                    <!--begin::Wizard Step 3 Nav-->
+                    <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                        <div class="wizard-label">
+                            <h3 class="wizard-title">
+                                <span>3.</span> Job Settings
+                            </h3>
+                            <div class="wizard-bar"></div>
+                        </div>
+                    </div>
+                    <!--end::Wizard Step 3 Nav-->
+                    @if (itemType == SyncItemTypeOption.User)
+                    {
+                        <!--begin::Wizard Step 4 Nav-->
+                        <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                            <div class="wizard-label">
+                                <h3 class="wizard-title">
+                                    <span>4.</span> Password Settings
+                                </h3>
+                                <div class="wizard-bar"></div>
+                            </div>
+                        </div>
+                        <!--end::Wizard Step 4 Nav-->
+                    }
+                </div>
+            </div>
+            <!--end: Wizard Nav-->
+            <div class="row  px-5">
+                <div class="col-xl-12 col-xxl-7">
+                    <div class="d-flex align-items-center">
+                        <!--begin::Button-->
+                        <button type="button" id="add_map" data-sync-name="@syncID" class="btn btn-fh btn-white btn-hover-primary font-weight-bold px-2 px-lg-5 mr-2">
+                            <span class="svg-icon svg-icon-primary">
+                                <!--begin::Svg Icon | path:/metronic/themes/metronic/theme/html/demo5/dist/assets/media/svg/icons/Communication/Add-user.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                        <polygon points="0 0 24 0 24 24 0 24"></polygon>
+                                        <path d="M18,8 L16,8 C15.4477153,8 15,7.55228475 15,7 C15,6.44771525 15.4477153,6 16,6 L18,6 L18,4 C18,3.44771525 18.4477153,3 19,3 C19.5522847,3 20,3.44771525 20,4 L20,6 L22,6 C22.5522847,6 23,6.44771525 23,7 C23,7.55228475 22.5522847,8 22,8 L20,8 L20,10 C20,10.5522847 19.5522847,11 19,11 C18.4477153,11 18,10.5522847 18,10 L18,8 Z M9,11 C6.790861,11 5,9.209139 5,7 C5,4.790861 6.790861,3 9,3 C11.209139,3 13,4.790861 13,7 C13,9.209139 11.209139,11 9,11 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"></path>
+                                        <path d="M0.00065168429,20.1992055 C0.388258525,15.4265159 4.26191235,13 8.98334134,13 C13.7712164,13 17.7048837,15.2931929 17.9979143,20.2 C18.0095879,20.3954741 17.9979143,21 17.2466999,21 C13.541124,21 8.03472472,21 0.727502227,21 C0.476712155,21 -0.0204617505,20.45918 0.00065168429,20.1992055 Z" fill="#000000" fill-rule="nonzero"></path>
+                                    </g>
+                                </svg><!--end::Svg Icon-->
+                            </span> New Map
+                        </button>
+                        <!--end::Button-->
+                        <!--begin::Button-->
+                        <button type="button" id="cancel_map" class="d-none btn btn-fh btn-white btn-hover-primary font-weight-bold px-2 px-lg-5 mr-2">
+                            <span class="svg-icon svg-icon-primary">
+                                <!--begin::Svg Icon | path:/home/keenthemes/www/metronic/themes/metronic/theme/html/demo2/dist/../src/media/svg/icons/Navigation/Arrow-from-right.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                        <polygon points="0 0 24 0 24 24 0 24" />
+                                        <rect fill="#000000" opacity="0.3" transform="translate(10.000000, 12.000000) scale(-1, 1) rotate(-90.000000) translate(-10.000000, -12.000000) " x="9" y="5" width="2" height="14" rx="1" />
+                                        <rect fill="#000000" opacity="0.3" x="19" y="3" width="2" height="18" rx="1" />
+                                        <path d="M1.7071045,15.7071045 C1.3165802,16.0976288 0.683415225,16.0976288 0.292890933,15.7071045 C-0.0976333589,15.3165802 -0.0976333589,14.6834152 0.292890933,14.2928909 L6.29289093,8.29289093 C6.67146987,7.914312 7.28105631,7.90106637 7.67572234,8.26284357 L13.6757223,13.7628436 C14.0828413,14.136036 14.1103443,14.7686034 13.7371519,15.1757223 C13.3639594,15.5828413 12.7313921,15.6103443 12.3242731,15.2371519 L7.03007346,10.3841355 L1.7071045,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(7.000001, 11.999997) scale(-1, -1) rotate(90.000000) translate(-7.000001, -11.999997) " />
+                                    </g>
+                                </svg><!--end::Svg Icon-->
+                            </span> Back
+                        </button>
+                        <!--end::Button-->
+                    </div>
+                    <hr />
+                </div>
+            </div>
+            <!--begin: Wizard Body-->
+            <div class="row  py-5 px-8 py-lg-5 px-lg-10">
+                <div class="col-xl-12">
+                    <!--begin: Wizard Form-->
+                    <form method="post" asp-action="addmapping" asp-route-id="@syncID" class="form fv-plugins-bootstrap fv-plugins-framework" id="mapping_form">
+                        <!--begin: Wizard Step 1-->
+                        <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                            <!--begin::Input-->
+                            <div id="map_form">
+
+                            </div>
+
+                            <!--end::Input-->
+                            <!--begin::Input-->
+                            <div class="row">
+                                <div class="col-xl-12">
+                                    <table id="list_map" class="table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">Item Name</th>
+                                                <th scope="col">Map From</th>
+                                                <th scope="col">Value</th>
+                                                <th scope="col">AD attribute</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var mapping in mappingList)
+                                            {
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>@mapping.ItemName</td>
+                                                    <td>@ViewBag.TableName</td>
+                                                    <td>@mapping.ColumnName</td>
+                                                    <td>@mapping.AttributeName</td>
+                                                    <td>
+                                                        <span style="overflow: visible; position: relative; width: 125px;">
+                                                            <a href="#" data-item-id="@mapping.MappingID" class="edit btn btn-sm btn-clean btn-icon mr-2" title="Edit item">
+                                                                <i class="flaticon-edit"></i>
+                                                            </a>
+                                                            <a data-href="/sync/delete/@mapping.SyncDriverID?item=@mapping.MappingID" data-toggle="modal" data-target="#confirm-delete" class="btn btn-sm btn-clean btn-icon mr-2" title="Delete item">
+                                                                <i class="flaticon-delete text-danger"></i>
+                                                            </a>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                    <div class="modal fade" id="confirm-delete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h4 class="modal-title" id="myModalLabel">Delete Pipeline</h4>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                                                </div>
+
+                                                <div class="modal-body">
+                                                    <p>Are you sure ! This action cannot be undo</p>
+                                                    <p>Do you want to proceed?</p>
+                                                    <p class="debug-url"></p>
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-light-dark" data-dismiss="modal">Cancel</button>
+                                                    <a class="btn btn-light-danger btn-ok">Delete</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--end: Wizard Step 1-->
+                        <!--begin: Wizard Actions-->
+                        <div class="d-flex justify-content-between border-top mt-5 pt-10">
+                            <div class="mr-2">
+                                <a asp-action="editsync" asp-route-id="@syncID" class="btn btn-light-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Previous
+                                </a>
+                            </div>
+                            <div>
+                                <a asp-action="settings" asp-route-id="@syncID" class="btn btn-primary font-weight-bold text-uppercase px-9 py-4">
+                                    Next
+                                </a>
+                            </div>
+                        </div>
+                        <!--end: Wizard Actions-->
+                        <div></div><div></div><div></div><div></div>
+                    </form>
+                    <!--end: Wizard Form-->
+                </div>
+            </div>
+            <!--end: Wizard Body-->
+        </div>
+        <!--end: Wizard-->
+    </div>
+</div>
+@section Scripts{
+    <script src="~/assets/js/our/jquery.validate.js"></script>
+    <script src="~/assets/js/our/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        //Show Tables Columns
+        $("#tableList").change(function () {
+            var tableName = $(this).val();
+            var syncID = $("#saveMapping").data('sync-id');
+
+            //Fetch coloumns
+            $.get("/sync/getcolumns/" + syncID + "?t=" + tableName, function (data) {
+                $("#columns").html(data);
+            });
+            //Show modal
+            $("#exampleModal").modal("show");
+        });
+        $("#add_map").click(function () {
+            var syncID = $(this).data('sync-name');
+            //Hide this
+            $(this).addClass("d-none");
+            //Show Back
+            $("#cancel_map").removeClass("d-none");
+            //Hide map list
+            $("#list_map").addClass("d-none");
+            //Fetch coloumns
+            $.get("/sync/getcolumns/" + syncID, function (data) {
+
+            }).done(function (data) {
+                $("#map_form").html(data);
+            });
+
+        });
+        $("#cancel_map").click(function () {
+            //Hide this
+            $(this).addClass("d-none");
+            $("#add_map").removeClass("d-none");
+            $("#list_map").removeClass("d-none");
+            $("#map_form").empty();
+        });
+        $(".edit").click(function () {
+            var mapID = $(this).data("item-id");
+            //Hide Add
+            $("#add_map").addClass("d-none");
+            //Show Back
+            $("#cancel_map").removeClass("d-none");
+            //Hide map list
+            $("#list_map").addClass("d-none");
+            $.get("/sync/edit/" + mapID, function (data) {
+
+            }).done(function (data) {
+                $("#map_form").html(data);
+            });
+
+        });
+
+        //----Ajax Complete----//
+        $(document).ajaxComplete(function () {
+            //Form Validation
+            $.validator.unobtrusive.parse("#mapping_form");
+
+            //Prevent order of tags
+            $("select").on("select2:select", function (evt) {
+                var element = evt.params.data.element;
+                var $element = $(element);
+
+                $element.detach();
+                $(this).append($element);
+                $(this).trigger("change");
+            });
+
+            //Get columns
+            $("#TableName").on('change', function () {
+                var viewName = $(this).val();
+                var id = $(this).data("sync-name");
+                $.post("/sync/columns/" + id, { viewName: viewName }, function (data) {
+                    $("#dbCols").empty();
+                    $.each(data, function (key, model) {
+                        //Use the Option() constructor to create a new HTMLOptionElement.
+                        var option = new Option(model.columnName, model.columnName);
+                        //Convert the HTMLOptionElement into a JQuery object that can be used with the append method.
+                        $(option).html(model.columnName);
+                        //Append the option to our Select element.
+                        $("#dbCols").append(option);
+                    });
+                });
+            });
+            //----Value Type
+            $("#ValueType").change(function () {
+                var value = $(this).val();
+                if (value == 1) {
+                    $("#valueBox").removeClass('d-none');
+                    $("#ad").removeClass('d-none');
+                    $("#FixedValue").removeClass('d-none');
+                    $("#dbBox").addClass('d-none');
+
+                }
+                else if (value == 2) {
+
+                    $("#valueBox").removeClass('d-none');
+                    $("#ad").removeClass('d-none');
+                    $("#dbBox").removeClass('d-none');
+                    $("#ad").removeClass('d-none');
+                    $("#FixedValue").addClass('d-none');
+                }
+                else {
+                    $("#valueBox").addClass('d-none');
+                    $("#FixedValue").addClass('d-none');
+                    $("#dbBox").addClass('d-none');
+                    $("#ad").addClass('d-none');
+                }
+            });
+            //Add select2 to each AD attribute for easy search
+            $("#ad").select2({
+                width: '100%'
+            });
+            $("#TableName").select2({
+                width: '100%'
+            });
+
+            $("#dbCols").select2({
+                width: '100%',
+                placeholder: 'Select Column',
+            });
+            $("#cancel_form").click(function () {
+                //Hide this
+                $("#cancel_map").addClass("d-none");
+                $("#add_map").removeClass("d-none");
+                $("#list_map").removeClass("d-none");
+                $("#map_form").empty();
+            });
+        });
+        $('#confirm-delete').on('show.bs.modal', function (e) {
+            $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+        });
+    </script>
+}
