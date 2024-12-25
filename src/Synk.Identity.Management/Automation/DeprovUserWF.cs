@@ -140,7 +140,7 @@ namespace CL.ActiveEngine.Workflow.ADSync.Deprovision
             {
                 try
                 {
-                    await _graphClient.Users[itemName].Request().DeleteAsync(); //remove user
+                    await _graphClient.Users[itemName].DeleteAsync(); //remove user
                     deprovItem.UserRemoved = true;
                     userDeleted = true;
                     LogItem(itemName, userDeleted, userLicenseDeleted, userGroupDelete, deprovSettings.SyncDeprovisionID);

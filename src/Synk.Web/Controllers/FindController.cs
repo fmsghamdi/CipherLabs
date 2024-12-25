@@ -88,7 +88,7 @@ namespace CL.ActiveEngine.Web.Controllers
                             data.Add(new ItemData
                             {
                                 ItemName = syncDriver.PKName,
-                                ItemValue = reader[syncDriver.PKName].ToString(),                              
+                                ItemValue = reader[syncDriver.PKName].ToString(),
                                 SyncDriverID = query.SyncName
 
 
@@ -118,7 +118,7 @@ namespace CL.ActiveEngine.Web.Controllers
                 .ToListAsync();
             var noDuplicatColumns = new List<string>();
             //Add main columns
-            noDuplicatColumns.AddRange(syncColumns.Select(c => c.ColumnName));            
+            noDuplicatColumns.AddRange(syncColumns.Select(c => c.ColumnName));
             noDuplicatColumns.Add(syncDriver.PKName);
             var columnlist = string.Join(",", noDuplicatColumns.GroupBy(c => c).Select(c => c.First()).ToList());
 
@@ -240,12 +240,15 @@ namespace CL.ActiveEngine.Web.Controllers
                     .SetTenantId(officeApp.TenantID)
                     .SetAppScopes(_scopes)
                     .Build();
-                var userFilter = await graph.Users.Request()
-                    .Filter($"{userPrinciplName} eq '{emailID}'")
-                    .GetAsync();
-                if (userFilter.Count > 0)
+                var userFilter = await graph.Users.GetAsync((requestFilter =>
                 {
-                    var user = userFilter[0];
+                    requestFilter.QueryParameters.Filter = $"{userPrinciplName} eq '{emailID}'";
+                    requestFilter.QueryParameters.Count = true;
+                }));
+
+                if (userFilter.OdataCount > 0)
+                {
+                    var user = userFilter.Value.FirstOrDefault();
                     var props = user.GetType()
                                 .GetProperties(BindingFlags.Public | BindingFlags.Instance)
                                 .Select(prop => new

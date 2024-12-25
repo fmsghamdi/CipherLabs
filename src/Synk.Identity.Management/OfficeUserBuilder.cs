@@ -9,6 +9,8 @@ using CL.Entity.SyncAD;
 using CL.Entity.SyncAD.Hooks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Graph;
+using Microsoft.Graph.Models;
+using Microsoft.Kiota.Abstractions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -60,12 +62,17 @@ namespace CL.ActiveEngine.Workflow.ADSync
                         .Where(i => i.AttributeName.ToLower() == userPrincipalName)
                         .Select(s => s.ColumnValue).FirstOrDefault();
 
-                    var userFilter = await graphClient.Users.Request()
-                         .Filter($"{userPrincipalName} eq '{emailID}'")
-                         .GetAsync();
+                    var userFilter = await graphClient.Users
+                         //.Request()
+                         // .Filter($"{userPrincipalName} eq '{emailID}'")
+                         .GetAsync((requestFilter =>
+                         {
+                             requestFilter.QueryParameters.Filter = $"{userPrincipalName} eq '{emailID}'";
+                             requestFilter.QueryParameters.Count = true;
+                         }));
 
-                    if (userFilter.Count() > 0)
-                        user = userFilter[0];
+                    if (userFilter.OdataCount > 0)
+                        user = userFilter.Value.FirstOrDefault();
                     //Grouping itemlist
                     var itemlist = basicData.Items
                                     .Select(i => new Item
@@ -138,8 +145,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             //Save user to office 365;
                             var createdUser = await graphClient
                                 .Users
-                                .Request()
-                                .AddAsync(user);
+                                .PostAsync(user);
                             //createdUser = await graphClient.Users[createdUser.Id]
                             //         .AssignLicense(licenseList, new List<Guid>())
                             //         .Request()
@@ -230,8 +236,7 @@ namespace CL.ActiveEngine.Workflow.ADSync
                             .Select(item => item.ItemValue).FirstOrDefault();
                         //Update user on office 365
                         await graphClient.Users[emailID]
-                            .Request()
-                            .UpdateAsync(user);
+                            .PatchAsync(user);
 
                         //Run the background process
                         if (taskList.Where(t => t.CallWhen == CallOptions.OnUpdated).Count() > 0)
@@ -272,12 +277,12 @@ namespace CL.ActiveEngine.Workflow.ADSync
                 //Create powershell script
                 var ps = PowerShell.Create();
                 //disconnect any connection first
-               //await ps.AddScript("Disconnect-ExchangeOnline").InvokeAsync();
+                //await ps.AddScript("Disconnect-ExchangeOnline").InvokeAsync();
                 //Connect to exchange online 
                 ps.AddCommand("Connect-ExchangeOnline")
                                 .AddParameter("CertificateThumbPrint", Thumbprint)
                                 .AddParameter("AppID", appID)
-                                .AddParameter("Organization", $"{orgName}.onmicrosoft.com");       
+                                .AddParameter("Organization", $"{orgName}.onmicrosoft.com");
                 foreach (KeyValuePair<string, BasicData> mapKey in mapperList)
                 {
 
@@ -291,12 +296,14 @@ namespace CL.ActiveEngine.Workflow.ADSync
                     emailID = basicData.Items.Where(i => i.AttributeName.ToLower() == contactMail)
                         .Select(s => s.ColumnValue).FirstOrDefault();
 
-                    var userFilter = await graphClient.Contacts.Request()
-                         .Filter($"startswith(mail, '{emailID}')")
-                         .GetAsync();
+                    var userFilter = await graphClient.Contacts.GetAsync((requestFilter =>
+                    {
+                        requestFilter.QueryParameters.Filter = $"startswith(mail, '{emailID}')";
+                        requestFilter.QueryParameters.Count = true;
+                    }));
 
-                    if (userFilter.Count() > 0)
-                        contact = userFilter[0];
+                    if (userFilter.OdataCount > 0)
+                        contact = userFilter.Value.FirstOrDefault();
                     //Grouping itemlist
                     var itemlist = basicData.Items
                                     .Select(i => new Item

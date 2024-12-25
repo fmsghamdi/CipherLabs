@@ -1,5 +1,7 @@
-﻿using Microsoft.Graph;
+﻿
 using Microsoft.Identity.Client;
+using Microsoft.Kiota.Abstractions;
+using Microsoft.Kiota.Abstractions.Authentication;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +9,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp
@@ -48,6 +51,11 @@ namespace CL.ActiveEngine.Workflow.ADSync.Services.OfficeApp
         {
             request.Headers.Authorization =
                 new AuthenticationHeaderValue("bearer", await GetToken());
+        }
+
+        public Task AuthenticateRequestAsync(RequestInformation request, Dictionary<string, object> additionalAuthenticationContext = null, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
         }
     }
 }
