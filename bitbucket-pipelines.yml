@@ -1,0 +1,46 @@
+image: mcr.microsoft.com/dotnet/sdk:6.0
+
+options:
+  max-time: 30
+
+pipelines:
+  default:
+    - step:
+        name: Restore & Build
+        caches:
+          - dotnetcore
+        script:
+          - dotnet --info
+          - dotnet restore CipherLab.sln
+          - dotnet build CipherLab.sln -c Release --no-restore
+  branches:
+    develop:
+      - step:
+          name: Build (Develop)
+          caches:
+            - dotnetcore
+          script:
+            - dotnet restore CipherLab.sln
+            - dotnet build CipherLab.sln -c Release --no-restore
+    main:
+      - step:
+          name: Build (Main)
+          caches:
+            - dotnetcore
+          script:
+            - dotnet restore CipherLab.sln
+            - dotnet build CipherLab.sln -c Release --no-restore
+  pull-requests:
+    '**':
+      - step:
+          name: PR Build & Validate
+          caches:
+            - dotnetcore
+          script:
+            - dotnet restore CipherLab.sln
+            - dotnet build CipherLab.sln -c Release --no-restore
+            # Add test commands here if/when test projects are added
+
+definitions:
+  caches:
+    dotnetcore: ~/.nuget/packages
