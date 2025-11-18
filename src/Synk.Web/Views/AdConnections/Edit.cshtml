@@ -1,0 +1,38 @@
+@model Synk.Domain.Config.AdConnection
+@{
+    ViewData["Title"] = "Edit AD Connection";
+}
+<h2>Edit AD Connection</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="DomainName"></label>
+        <input asp-for="DomainName" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="LdapPath"></label>
+        <input asp-for="LdapPath" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Username"></label>
+        <input asp-for="Username" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="PasswordSecret"></label>
+        <input asp-for="PasswordSecret" class="form-control" />
+    </div>
+    <div class="form-group form-check">
+        <input asp-for="UseSsl" class="form-check-input" />
+        <label asp-for="UseSsl" class="form-check-label"></label>
+    </div>
+    <div class="form-group form-check">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

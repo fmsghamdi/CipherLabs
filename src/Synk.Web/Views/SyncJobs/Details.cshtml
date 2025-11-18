@@ -1,0 +1,42 @@
+@model IEnumerable<Synk.Domain.Config.SyncJobDetail>
+@{
+    ViewData["Title"] = "Sync Job Details";
+    var job = ViewBag.Job as Synk.Domain.Config.SyncJob;
+}
+<h2>Sync Job Details</h2>
+@if (job != null)
+{
+    <div>
+        <strong>Job Id:</strong> @job.Id
+        <br />
+        <strong>Status:</strong> @job.Status
+        <br />
+        <strong>StartedAt (UTC):</strong> @job.StartedAt
+        <br />
+        <strong>FinishedAt (UTC):</strong> @job.FinishedAt
+        <br />
+        <strong>TotalPersons:</strong> @job.TotalPersons
+    </div>
+}
+<hr />
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>PersonId</th>
+            <th>ActionTaken</th>
+            <th>Message</th>
+            <th>CreatedAt (UTC)</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr>
+            <td>@d.PersonId</td>
+            <td>@d.ActionTaken</td>
+            <td>@d.Message</td>
+            <td>@d.CreatedAt</td>
+        </tr>
+    }
+    </tbody>
+</table>

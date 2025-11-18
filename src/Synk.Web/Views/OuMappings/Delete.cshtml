@@ -1,0 +1,18 @@
+@model Synk.Domain.Config.OuMapping
+@{
+    ViewData["Title"] = "Delete OU Mapping";
+}
+<h2>Delete OU Mapping</h2>
+<div class="alert alert-warning">Are you sure you want to delete this mapping?</div>
+<dl class="row">
+    <dt class="col-sm-3">Id</dt><dd class="col-sm-9">@Model.Id</dd>
+    <dt class="col-sm-3">EmployeeTypeId</dt><dd class="col-sm-9">@Model.EmployeeTypeId</dd>
+    <dt class="col-sm-3">GenderId</dt><dd class="col-sm-9">@Model.GenderId</dd>
+    <dt class="col-sm-3">DepartmentPattern</dt><dd class="col-sm-9">@Model.DepartmentPattern</dd>
+    <dt class="col-sm-3">OU Path</dt><dd class="col-sm-9">@Model.TargetOuDn</dd>
+</dl>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

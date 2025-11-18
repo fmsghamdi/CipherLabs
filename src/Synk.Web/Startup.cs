@@ -2,6 +2,7 @@
 using CL.ActiveEngine.Core.Connectors;
 using CL.ActiveEngine.Web.Services;
 using CL.ActiveEngine.Workflow.ADSync.Services;
+using CL.ActiveEngine.Core.Data;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -31,6 +32,8 @@ namespace CL.ActiveEngine.Web
                 options.MinimumSameSitePolicy = SameSiteMode.None;
             });
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
+            // Register SynkConfigDbContext for read-only sync jobs UI
+            services.AddSynkConfigDb(Configuration.GetConnectionString("SynkConfigDb"));
             //services.AddActiveEngineContext<ActiveContext>(options =>
             //        options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
             //Load Modules of Active Engine 

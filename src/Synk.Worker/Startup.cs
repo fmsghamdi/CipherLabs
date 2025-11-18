@@ -28,7 +28,11 @@ namespace CL.ActiveEngine.AD.Jobs
 
             //services.AddHostedService<DeprovisionUserHostedService>();
             //Adding User Hosted services
-            services.AddHostedService<ProvisionHostedService>();
+            // Disabled legacy AD sync for this SQL-only demo run
+            // services.AddHostedService<ProvisionHostedService>();
+
+            // Register the demo sync job that runs once and then exits
+            services.AddHostedService<HostedServices.SyncOnceHostedService>();
             //////Adding Queue Receiver Hosted Service
             //services.AddHostedService<AsynchronousHostedService>();
             ////////Adding Queue Hosted service
@@ -37,6 +41,13 @@ namespace CL.ActiveEngine.AD.Jobs
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             //services.AddHostedService<TimersHostedService>();
             services.AddActiveEngineContext(Configuration.GetConnectionString("DefaultConnection"));
+
+            // New SQL Server contexts for demo sync (non-breaking registrations)
+            services.AddUniversitySourceDb(Configuration.GetConnectionString("UniversitySourceDb"));
+            services.AddSynkConfigDb(Configuration.GetConnectionString("SynkConfigDb"));
+
+            // Sync runner
+            services.AddScoped<Services.ISyncRunner, Services.SyncRunner>();
             //Adding HttpClient
             services.AddHttpClient<ITaskService, TaskWriterService>();
             services.AddHttpClient<IApiReaderService, ApiReaderService>();
